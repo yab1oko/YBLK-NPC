@@ -1,0 +1,15 @@
+# Navigation runtime fixture
+
+This fixture builds a stone test platform in a disposable world. A separate Forge mod spawns NPCs with normal movement, combat and schedule settings. The regular client moves the test player with the forward and sneak key bindings. Each physical client records independently interpolated positions and limb motion. The server records actual pathfinder searches, positions, rotation, active goals and waypoints each tick for 480 ticks.
+
+From the repository root, with Java 17 and Python 3, run `python qa/bugfix9/build_sidecar.py --fixture path102 <empty-external-scratch-directory>`. Install the resulting `navqa102.jar` and the regular YBLK NPC JAR into the disposable Forge 1.20.1 instance. The fixture also works with the Dwarven Automatons test pack described in `qa/bugfix9/README.md`. With that pack present, the patrol uses a Dwarven Sphere disguise.
+
+All game processes must share a new, empty result directory on the same machine. Pass `-Dnavqa.session=<absolute-result-directory>` to every JVM. Give the editing client the profile name `PlayerQA9` and JVM argument `-Dnavqa.role=editor`.
+
+* For singleplayer, open a disposable world with cheats enabled. Use `-Dnavqa.peers=1 -Dyblk_npc.pathDiagnostics=true` and leave the normal server setting `navigation.pathDebugOverlay` at its default. The editor receives a wand after recording the player's slow and normal movement. It must receive the normal wand overlay with zero navigation snapshots.
+* For dedicated multiplayer, use a loopback server and two clients with separate game directories. Prepare both test accounts with operator permission level 2 or greater. Set `pathDebugOverlay = true` in the world's server config under `[navigation]`. Pass `-Dnavqa.peers=2 -Dnavqa.hud=true` to all three JVMs. Give the second client `-Dnavqa.role=observer` and the server `-Dnavqa.role=server`. The production config enables counters for this run. The clients aim their wands at the patrol, record the received node list and save screenshots to their game directories.
+* For a pre-fix comparison, use the stage 1 instrumented JAR with `-Dnavqa.baseline=true -Dyblk_npc.pathDiagnostics=true` in an independent singleplayer directory. This run uses baseline goals, excludes newly introduced per-NPC settings and records the same movement stimuli.
+
+After all processes have exited, run `python qa/path102/analyze.py <result-directory>`. The script writes `analysis.json` and returns a nonzero code for failed assertions. The server log records actual melee damage and the opening of a previously closed fence gate. Six caged NPCs test jitter and recovery when a cell opens. A further NPC uses an explicit 60-tick interval and zero jitter. A compact legacy Behavior tag checks inheritance of all four new path defaults.
+
+Two grounded NPCs receive a second script walk command 1.8 blocks beyond the first destination. One route is still active and the other has completed naturally. The fixture records the command ticks and actual displacement in `script-walk.txt`.
