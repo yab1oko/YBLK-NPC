@@ -17,6 +17,7 @@ public final class NpcItemUser {
     /** What the borrowed hand held before (the weapon), given back after eating or drinking. */
     private ItemStack stashed = ItemStack.EMPTY;
     private boolean borrowed;
+    private boolean copiedPotion;
     private InteractionHand borrowedHand = InteractionHand.MAIN_HAND;
     private int blockTicks;
     private int potionCooldown;
@@ -68,7 +69,11 @@ public final class NpcItemUser {
         if (stack.isEmpty() || borrowed) {
             return false;
         }
-        ItemStack single = stack.split(1);
+        boolean potion = stack.getItem() instanceof net.minecraft.world.item.PotionItem;
+        if (potion && !potionAttackReady()) return false;
+        copiedPotion = potion && npc.inventorySettings().unlimitedPotions;
+        ItemStack single = copiedPotion ? stack.copyWithCount(1) : stack.split(1);
+        if (potion) reservePotionAttack();
         inventory.setChanged();
         stashed = npc.getMainHandItem();
         borrowed = true;
@@ -95,7 +100,9 @@ public final class NpcItemUser {
         npc.setItemInHand(borrowedHand, stashed);
         stashed = ItemStack.EMPTY;
         borrowed = false;
-        if (!leftover.isEmpty()) {
+        boolean restoreLeftover = !copiedPotion;
+        copiedPotion = false;
+        if (restoreLeftover && !leftover.isEmpty()) {
             ItemStack rest = npc.inventory().add(leftover);
             if (!rest.isEmpty()) {
                 npc.spawnAtLocation(rest);
@@ -107,6 +114,14 @@ public final class NpcItemUser {
     public void block(int ticks) {
         blockTicks = ticks;
         npc.startUsingItem(InteractionHand.OFF_HAND);
+    }
+
+    public boolean potionAttackReady() {
+        return npc.rangedState().ready(npc.level().getGameTime());
+    }
+
+    public void reservePotionAttack() {
+        npc.rangedState().fired(npc.level().getGameTime(), npc.combat().rangedCooldown);
     }
 
     public boolean potionReady() {
@@ -146,6 +161,7 @@ public final class NpcItemUser {
     /** The item the borrowed hand held, so the weapon is not lost if the world is saved mid-meal. */
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean("CopiedPotion", copiedPotion);
         tag.putBoolean("Borrowed", borrowed);
         if (borrowed) {
             tag.putString("Hand", borrowedHand == InteractionHand.MAIN_HAND ? "main" : "off");
@@ -157,6 +173,7 @@ public final class NpcItemUser {
     }
 
     public void load(CompoundTag tag) {
+        copiedPotion = tag.getBoolean("CopiedPotion");
         borrowed = tag.getBoolean("Borrowed");
         if (!borrowed) {
             stashed = ItemStack.EMPTY;

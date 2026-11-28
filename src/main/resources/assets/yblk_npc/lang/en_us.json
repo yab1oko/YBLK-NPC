@@ -618,6 +618,7 @@
   "gui.yblk_npc.editor.inventory.size": "Inventory size",
   "gui.yblk_npc.editor.inventory.size.tooltip": "Number of inventory slots; items in removed slots are dropped",
   "gui.yblk_npc.editor.inventory.size.slots": "%s slots",
+  "gui.yblk_npc.editor.inventory.unlimited_potions": "Unlimited potions",
   "gui.yblk_npc.editor.inventory.infinite_ammo": "Infinite ammo",
   "gui.yblk_npc.editor.inventory.infinite_ammo.tooltip": "Shooting never uses up arrows, bolts, cartridges or thrown items",
   "gui.yblk_npc.editor.inventory.use": "Using items",

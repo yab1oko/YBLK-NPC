@@ -56,7 +56,7 @@ public final class ThrowableWeapon implements RangedWeapon {
         npc.playSound(stack.getItem() instanceof ThrowablePotionItem ? SoundEvents.SPLASH_POTION_THROW : SoundEvents.SNOWBALL_THROW,
                 0.5F, 0.4F / (npc.getRandom().nextFloat() * 0.4F + 0.8F));
         npc.level().addFreshEntity(projectile);
-        npc.consumeHeld(stack);
+        if (!(stack.getItem() instanceof ThrowablePotionItem && npc.inventorySettings().unlimitedPotions)) npc.consumeHeld(stack);
         state.fired(now, npc.combat().rangedCooldown);
     }
 }

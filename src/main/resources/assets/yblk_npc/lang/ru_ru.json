@@ -618,6 +618,7 @@
   "gui.yblk_npc.editor.inventory.size": "Размер инвентаря",
   "gui.yblk_npc.editor.inventory.size.tooltip": "Число слотов инвентаря; предметы из убранных слотов выпадут",
   "gui.yblk_npc.editor.inventory.size.slots": "%s слотов",
+  "gui.yblk_npc.editor.inventory.unlimited_potions": "Не расходовать зелья",
   "gui.yblk_npc.editor.inventory.infinite_ammo": "Бесконечные боеприпасы",
   "gui.yblk_npc.editor.inventory.infinite_ammo.tooltip": "Стрельба не расходует стрелы, болты, патроны и метательные предметы",
   "gui.yblk_npc.editor.inventory.use": "Использование предметов",
