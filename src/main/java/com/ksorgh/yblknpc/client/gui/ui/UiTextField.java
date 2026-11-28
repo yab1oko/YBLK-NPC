@@ -130,7 +130,6 @@ public class UiTextField extends UiElement {
         box.setX(x + 5);
         box.setY(y + (height - 8) / 2 + 1);
         box.setWidth(Math.max(1, width - 10));
-        box.setHeight(8);
     }
 
     @Override

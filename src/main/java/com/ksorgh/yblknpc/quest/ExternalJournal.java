@@ -5,10 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.api.journal.JournalApi;
@@ -25,7 +21,6 @@ import java.util.Map;
  * Journal entries of addons on the server: collected from the providers addons register and sent to the player's
  * journal. Entry ids are namespaced, quest ids never contain ':', so a tracked id tells which one it is.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class ExternalJournal {
     public static final String CHANNEL_SYNC = "journal_entries";
     private static final int MAX_ENTRIES = 256;
@@ -96,10 +91,4 @@ public final class ExternalJournal {
         NbtTransfer.sendToPlayer(player, CHANNEL_SYNC, tag);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            refresh(player);
-        }
-    }
 }

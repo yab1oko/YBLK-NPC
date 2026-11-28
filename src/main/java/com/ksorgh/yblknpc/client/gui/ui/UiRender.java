@@ -300,7 +300,10 @@ public final class UiRender {
         if ((color >>> 24) < 5) {
             return;
         }
-        g.drawString(font, text, snapX(g, x), snapY(g, y), color, false);
+        g.pose().pushPose();
+        g.pose().translate(snapX(g, x), snapY(g, y), 0);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
     }
 
     public static void textShadowed(GuiGraphics g, Font font, FormattedCharSequence text, float x, float y, int color) {
@@ -308,7 +311,10 @@ public final class UiRender {
         if ((color >>> 24) < 5) {
             return;
         }
-        g.drawString(font, text, snapX(g, x), snapY(g, y), color, true);
+        g.pose().pushPose();
+        g.pose().translate(snapX(g, x), snapY(g, y), 0);
+        g.drawString(font, text, 0, 0, color, true);
+        g.pose().popPose();
     }
 
     /** Text inside a field, dropdown or list: the theme's field color, with a shadow where the theme wants one. */

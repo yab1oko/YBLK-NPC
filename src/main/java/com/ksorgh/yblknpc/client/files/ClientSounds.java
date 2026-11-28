@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.data.FileKind;
 import com.ksorgh.yblknpc.network.CustomSoundPacket;
@@ -36,7 +36,7 @@ public final class ClientSounds {
             return file != null ? new FileSoundInstance(file, source, volume, pitch, x, y, z, relative) : null;
         }
         ResourceLocation key = ResourceLocation.tryParse(id);
-        SoundEvent event = key != null ? ForgeRegistries.SOUND_EVENTS.getValue(key) : null;
+        SoundEvent event = key != null ? BuiltInRegistries.SOUND_EVENT.getOptional(key).orElse(null) : null;
         if (event == null) {
             return null;
         }

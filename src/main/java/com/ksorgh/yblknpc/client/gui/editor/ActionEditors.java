@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.action.ActionType;
 import com.ksorgh.yblknpc.action.Actions;
 import com.ksorgh.yblknpc.action.Compare;
@@ -194,7 +194,7 @@ public final class ActionEditors {
             case DIMENSION -> stringChoice(form, formKey, entry, key, ActionEditors::dimensionIds, Component::literal);
             case ENTITY_TYPE -> stringChoice(form, formKey, entry, key, ActionEditors::entityTypeIds, id -> {
                 ResourceLocation rl = ResourceLocation.tryParse(id);
-                EntityType<?> type = rl != null ? ForgeRegistries.ENTITY_TYPES.getValue(rl) : null;
+                EntityType<?> type = rl != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(rl).orElse(null) : null;
                 return type != null ? type.getDescription() : Component.literal(id);
             });
         }
@@ -222,7 +222,7 @@ public final class ActionEditors {
 
     public static List<String> entityTypeIds() {
         List<String> ids = new ArrayList<>();
-        for (ResourceLocation id : ForgeRegistries.ENTITY_TYPES.getKeys()) {
+        for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
             ids.add(id.toString());
         }
         ids.sort(null);

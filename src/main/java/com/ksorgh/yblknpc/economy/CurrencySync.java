@@ -7,13 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.config.ServerConfig;
@@ -27,7 +20,6 @@ import com.ksorgh.yblknpc.util.NpcPermissions;
  * lets admins change the currency in game: {@code currency_set} with the item (and whether its NBT must match) and
  * whether money rewards are handed out as items. Changes are written to the server config.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class CurrencySync {
     public static final String CHANNEL_SYNC = "currency_sync";
     public static final String CHANNEL_SET = "currency_set";
@@ -47,7 +39,7 @@ public final class CurrencySync {
         }
         ItemStack stack = NbtUtil.getItem(tag, "Item");
         boolean coin = tag.getBoolean("Coin") || stack.isEmpty();
-        ResourceLocation id = coin ? null : ForgeRegistries.ITEMS.getKey(stack.getItem());
+        ResourceLocation id = coin ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         ServerConfig.CURRENCY_ITEM.set(id != null ? id.toString() : "");
         ServerConfig.CURRENCY_NBT.set(!coin && tag.getBoolean("MatchNbt") && stack.hasTag() ? stack.getTag().toString() : "");
         ServerConfig.CURRENCY_AS_ITEMS.set(tag.getBoolean("AsItems"));
@@ -77,18 +69,4 @@ public final class CurrencySync {
         }
     }
 
-    @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            sendTo(player);
-        }
-    }
-
-    /** Mod bus: the server config file was edited by hand. */
-    public static void onConfigReloading(ModConfigEvent.Reloading event) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (event.getConfig().getType() == ModConfig.Type.SERVER && event.getConfig().getModId().equals(YblkNpc.MODID) && server != null) {
-            server.execute(() -> broadcast(server));
-        }
-    }
 }

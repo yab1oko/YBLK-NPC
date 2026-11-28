@@ -13,7 +13,7 @@ import com.ksorgh.yblknpc.client.gui.ui.UiScreen;
 import com.ksorgh.yblknpc.client.gui.ui.UiScrollPanel;
 import com.ksorgh.yblknpc.economy.Currency;
 import com.ksorgh.yblknpc.network.NbtTransfer;
-import com.ksorgh.yblknpc.role.RoleService;
+import com.ksorgh.yblknpc.role.RoleChannels;
 import com.ksorgh.yblknpc.util.Lang;
 
 /** A transporter's list of destinations and their prices. */
@@ -56,7 +56,7 @@ public class TransportScreen extends UiScreen {
                 tag.putInt("Npc", offer.getInt("Npc"));
                 tag.putInt("Index", index);
                 tag.putString("Template", destination.getString("Id"));
-                NbtTransfer.sendToServer(recruiting ? "recruit_buy" : RoleService.CHANNEL_TRAVEL, tag);
+                NbtTransfer.sendToServer(recruiting ? "recruit_buy" : RoleChannels.TRAVEL, tag);
                 onClose();
             })).setEnabled(money >= price && destination.getString("Lock").isEmpty()).tooltip(recruiting ? (destination.getString("Lock").isEmpty() ? label : Lang.gui("recruit." + destination.getString("Lock"))) : Component.literal(destination.getString("Dimension")))
                     .setBounds(px + 10, y, w - 26, Theme.CONTROL_HEIGHT);

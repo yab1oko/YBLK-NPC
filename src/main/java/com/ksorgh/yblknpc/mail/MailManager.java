@@ -11,9 +11,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.action.ActionType;
 import com.ksorgh.yblknpc.action.Actions;
@@ -36,7 +33,6 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Letters between players and from NPCs, with up to four attached items ({@code data/yblk_npc_mail.dat}). */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class MailManager extends SavedData {
     public static final String CHANNEL_OPEN = "mail_open";
     public static final String CHANNEL_BOX = "mail_box";
@@ -260,14 +256,11 @@ public final class MailManager extends SavedData {
         sendBox(player);
     }
 
-    @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+    public static void onLogin(ServerPlayer player) {
             long unread = get(player.server).box(player.getUUID()).stream().filter(letter -> !letter.read).count();
             if (unread > 0) {
                 player.sendSystemMessage(Lang.msg("mail.unread", unread).withStyle(style -> style.withColor(ChatFormatting.GOLD)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/npcmail"))));
             }
-        }
     }
 }

@@ -15,8 +15,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import com.ksorgh.yblknpc.ai.combat.NpcCombat;
-import com.ksorgh.yblknpc.ai.combat.NpcTargeting;
+import com.ksorgh.yblknpc.ai.combat.MeleeDamage;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 import com.ksorgh.yblknpc.network.AttackAnimationPacket;
 import com.ksorgh.yblknpc.network.ModNetwork;
@@ -87,7 +86,7 @@ public final class BetterCombatBridge {
         }
         WeaponAttributes.Attack attack = swing.hand().attack();
         List<Entity> targets = BcTargetFinder.findTargets(npc, aimed, attack, swing.hand().attributes().attackRange(), npc.getXRot(),
-                npc.getYHeadRot(), entity -> entity == aimed || entity instanceof LivingEntity living && NpcTargeting.isEnemy(npc, living));
+                npc.getYHeadRot(), entity -> entity == aimed || entity instanceof LivingEntity living && npc.isCombatEnemy(living));
         if (attack.swingSound() != null) {
             SoundHelper.playSound(level, npc, attack.swingSound());
         }
@@ -101,7 +100,7 @@ public final class BetterCombatBridge {
     /** An offhand attack hits with the offhand weapon's damage, as Better Combat swaps the hands' modifiers for players. */
     private static void strike(NpcEntity npc, LivingEntity victim, double multiplier, boolean offHand) {
         if (!offHand) {
-            NpcCombat.strike(npc, victim, multiplier);
+            MeleeDamage.strike(npc, victim, multiplier);
             return;
         }
         Multimap<Attribute, AttributeModifier> main = npc.getMainHandItem().getAttributeModifiers(EquipmentSlot.MAINHAND);
@@ -109,7 +108,7 @@ public final class BetterCombatBridge {
         npc.getAttributes().removeAttributeModifiers(main);
         npc.getAttributes().addTransientAttributeModifiers(off);
         try {
-            NpcCombat.strike(npc, victim, multiplier);
+            MeleeDamage.strike(npc, victim, multiplier);
         } finally {
             npc.getAttributes().removeAttributeModifiers(off);
             npc.getAttributes().addTransientAttributeModifiers(main);

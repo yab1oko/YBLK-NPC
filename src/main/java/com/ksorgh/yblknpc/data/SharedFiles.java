@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import com.ksorgh.yblknpc.config.ServerConfig;
 import com.ksorgh.yblknpc.network.NbtTransfer;
 import com.ksorgh.yblknpc.util.NpcPermissions;
-import com.ksorgh.yblknpc.migration.LegacyMigration;
+import com.ksorgh.yblknpc.platform.AssetFolders;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,7 +36,7 @@ public final class SharedFiles {
 
     /** The server's folder for a kind; files of the old folder are moved over the first time. */
     public static Path folder(FileKind kind) {
-        Path folder = LegacyMigration.gameFolder().resolve(kind.folder());
+        Path folder = AssetFolders.gameFolder().resolve(kind.folder());
         migrate(kind, folder);
         return folder;
     }

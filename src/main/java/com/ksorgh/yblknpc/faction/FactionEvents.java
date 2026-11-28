@@ -27,37 +27,7 @@ public final class FactionEvents {
     private FactionEvents() {
     }
 
-    public static void init() {
-        NbtTransfer.registerServer(CHANNEL_RULES, (player, tag) -> {
-            if (!allowed(player)) return;
-            FactionManager manager = FactionManager.get(player.server);
-            manager.rules().load(tag);
-            manager.changed();
-        });
-        NbtTransfer.registerServer(CHANNEL_CREATE, (player, tag) -> {
-            if (allowed(player)) {
-                Faction created = FactionManager.get(player.server).create(tag.getString("Name"), tag.getInt("Color") & 0xFFFFFF);
-                if (created == null) {
-                    player.displayClientMessage(Lang.msg("faction.exists").withStyle(ChatFormatting.RED), true);
-                }
-            }
-        });
-        NbtTransfer.registerServer(CHANNEL_UPDATE, (player, tag) -> {
-            if (allowed(player)) {
-                FactionManager.get(player.server).update(tag.getString("Id"), tag);
-            }
-        });
-        NbtTransfer.registerServer(CHANNEL_DELETE, (player, tag) -> {
-            if (allowed(player)) {
-                FactionManager.get(player.server).delete(tag.getString("Id"));
-            }
-        });
-        NbtTransfer.registerServer(CHANNEL_MOBS, (player, tag) -> {
-            if (allowed(player)) {
-                FactionManager.get(player.server).updateMobs(tag);
-            }
-        });
-    }
+    public static void init() { FactionEditing.init(); }
 
     /** Entity type tags changed with a datapack reload: mob factions given by tag are looked up again. */
     @SubscribeEvent
@@ -66,14 +36,6 @@ public final class FactionEvents {
         if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD && server != null) {
             FactionManager.get(server).mobs().clearCache();
         }
-    }
-
-    private static boolean allowed(ServerPlayer player) {
-        if (!NpcPermissions.canEdit(player)) {
-            NpcEditing.denyPermission(player);
-            return false;
-        }
-        return true;
     }
 
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)

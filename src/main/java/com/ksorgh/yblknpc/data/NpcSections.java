@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.entity.NpcEntity;
-import com.ksorgh.yblknpc.spawn.NpcRespawns;
+
 import com.ksorgh.yblknpc.util.Lang;
 
 import java.util.HashMap;
@@ -71,26 +71,10 @@ public final class NpcSections {
         register(BEHAVIOR, BehaviorData::new, NpcEntity::behavior, (npc, data, editor) -> npc.setBehavior(data));
         register(FACTION, FactionData::new, NpcEntity::factionData, (npc, data, editor) -> npc.setFactionData(data));
         register(COMBAT, CombatData::new, NpcEntity::combat, (npc, data, editor) -> npc.setCombat(data));
-        register(MAGIC,MagicConfigData::new,NpcEntity::magic,(npc,data,editor)->npc.setMagic(data));
         register(INVENTORY, InventoryData::new, NpcEntity::inventorySettings, (npc, data, editor) -> npc.setInventorySettings(data));
         register(DROPS, DropsData::new, NpcEntity::drops, (npc, data, editor) -> npc.setDrops(data));
         register(TRADING, TradeData::new, NpcEntity::trades, (npc, data, editor) -> npc.setTrades(data));
-        register(DIALOGS, DialogLinkData::new, NpcEntity::dialog, (npc, data, editor) -> npc.setDialog(data));
-        register(SCRIPTS, ScriptData::new, NpcEntity::scripts, (npc, data, editor) -> npc.setScripts(data));
-        register(QUESTS, QuestLinkData::new, NpcEntity::questLink, (npc, data, editor) -> npc.setQuestLink(data));
-        register(ROLE, RoleData::new, NpcEntity::roleForEditor, (npc, data, editor) -> npc.setRole(data));
-        register(EXTRAS, ExtrasData::new, NpcEntity::extras, (npc, data, editor) -> npc.setExtras(data));
-        register(ABILITIES, AbilitiesData::new, NpcEntity::abilities, (npc, data, editor) -> npc.setAbilities(data));
-        register(SPAWN, SpawnData::new, npc -> {
-            SpawnData data = npc.spawnData().copy();
-            data.spawner = npc.spawner();
-            return data;
-        }, (npc, data, editor) -> {
-            npc.setSpawner(NpcRespawns.validSpawner(npc, data.spawner));
-            data.spawner = null;
-            npc.setSpawnData(data);
-            NpcRespawns.syncNaturalRule(npc);
-        });
+        AdditionalSections.install();
     }
 
     private NpcSections() {
@@ -142,7 +126,7 @@ public final class NpcSections {
         }
         CompoundTag before=section.write(npc);
         section.apply(npc, tag, editor);
-        npc.boss().edited(id,before,section.write(npc));
+        npc.sectionEdited(id,before,section.write(npc));
         return true;
     }
 }

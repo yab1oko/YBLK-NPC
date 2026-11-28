@@ -60,28 +60,7 @@ public final class LegacyMigration {
 
     // ---- files -------------------------------------------------------------------------------------------------
 
-    private static boolean folderChecked;
-
-    /**
-     * The mod's folder in the game directory (skins, sounds, images and the like). The earlier version's folder is
-     * renamed to it the first time it is asked for, if there is no new folder yet.
-     */
-    public static synchronized Path gameFolder() {
-        Path folder = FMLPaths.GAMEDIR.get().resolve(YblkNpc.MODID);
-        if (!folderChecked) {
-            folderChecked = true;
-            Path old = FMLPaths.GAMEDIR.get().resolve(OLD_ID);
-            if (Files.isDirectory(old) && !Files.exists(folder)) {
-                try {
-                    Files.move(old, folder);
-                    LOGGER.info("Moved {} to {}", old, folder);
-                } catch (IOException e) {
-                    LOGGER.warn("Could not move {} to {}", old, folder, e);
-                }
-            }
-        }
-        return folder;
-    }
+    public static Path gameFolder() { return com.ksorgh.yblknpc.platform.AssetFolders.gameFolder(); }
 
     // ---- registries --------------------------------------------------------------------------------------------
 

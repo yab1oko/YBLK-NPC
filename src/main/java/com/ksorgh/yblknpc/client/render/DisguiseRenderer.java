@@ -61,7 +61,7 @@ public final class DisguiseRenderer {
     }
 
     /** Renders the NPC as its disguise; false means the caller should fall back to the player model. */
-    static boolean render(NpcEntity npc, AppearanceData appearance, float entityYaw, float partialTick, PoseStack poseStack,
+    public static boolean render(NpcEntity npc, AppearanceData appearance, float entityYaw, float partialTick, PoseStack poseStack,
                           MultiBufferSource buffers, int packedLight) {
         EntityType<?> type = appearance.disguiseType();
         if (type == null || BROKEN.contains(type)) {

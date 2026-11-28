@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
+
 import com.ksorgh.yblknpc.api.journal.JournalEntry;
 import com.ksorgh.yblknpc.client.gui.JournalLayout;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
@@ -32,7 +32,7 @@ public final class QuestTracker {
     private QuestTracker() {
     }
 
-    public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int screenWidth, int screenHeight) {
+    public static void render(GuiGraphics g, float partialTick, int screenWidth, int screenHeight) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.options.renderDebug || mc.player == null
                 || !Theme.config(ClientConfig.QUEST_TRACKER, true) || !ClientFactions.player().questHud()) {

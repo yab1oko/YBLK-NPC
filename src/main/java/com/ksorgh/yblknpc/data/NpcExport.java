@@ -30,7 +30,7 @@ public final class NpcExport {
     }
 
     public static Path folder(MinecraftServer server) {
-        return net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("yblk_npc/export").toAbsolutePath().normalize();
+        return com.ksorgh.yblknpc.platform.ModelPaths.config().resolve("yblk_npc/export").toAbsolutePath().normalize();
     }
 
     public static Path write(MinecraftServer server, String name, String type, CompoundTag content) throws IOException {

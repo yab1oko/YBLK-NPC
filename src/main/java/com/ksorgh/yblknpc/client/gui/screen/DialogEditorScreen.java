@@ -657,7 +657,7 @@ public class DialogEditorScreen extends UiScreen {
     }
 
     private static Path exportFolder() {
-        return ClientFolders.ensure(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("npc_exports").resolve("dialogs"));
+        return ClientFolders.ensure(com.ksorgh.yblknpc.platform.ModelPaths.game().resolve("npc_exports").resolve("dialogs"));
     }
 
     private void exportTree() {

@@ -233,36 +233,16 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     private List<NpcCurios.Worn> wornCurios = List.of();
 
     /** Progress along the waypoints; kept apart from the editable behavior so editing restarts it cleanly. */
-    public static final class PathState {
-        public int index;
-        public int direction = 1;
-        public boolean finished;
-        /** Ticks still to wait at the current point; -1 while walking. Kept so a fight does not restart the wait. */
-        public int waitLeft = -1;
-
-        public void reset() {
-            index = 0;
-            direction = 1;
-            finished = false;
-            waitLeft = -1;
+    @Nullable
+    public net.minecraft.world.phys.Vec3 trackedFollowDestination() {
+        if (goals().getRunningGoals().anyMatch(g -> g.getGoal() instanceof com.ksorgh.yblknpc.ai.NpcFollowGoal)) {
+            var target = followTarget();
+            if (target != null) return com.ksorgh.yblknpc.role.NpcSquads.destination(this, target);
         }
-
-        CompoundTag toTag() {
-            CompoundTag tag = new CompoundTag();
-            tag.putInt("Index", index);
-            tag.putInt("Direction", direction);
-            tag.putBoolean("Finished", finished);
-            tag.putInt("WaitLeft", waitLeft);
-            return tag;
-        }
-
-        void load(CompoundTag tag) {
-            index = Math.max(0, tag.getInt("Index"));
-            direction = tag.getInt("Direction") < 0 ? -1 : 1;
-            finished = tag.getBoolean("Finished");
-            waitLeft = tag.contains("WaitLeft") ? Math.max(-1, tag.getInt("WaitLeft")) : -1;
-        }
+        return null;
     }
+
+    public static final class PathState extends NpcPathState {}
 
     public NpcEntity(EntityType<? extends NpcEntity> type, Level level) {
         super(type, level);
@@ -281,6 +261,12 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new NpcNavigation(this, level);
+    }
+
+    public void resetTemplateEncounter(CompoundTag tag) { boss.resetSnapshot(tag); }
+
+    public boolean isCombatEnemy(LivingEntity other) {
+        return com.ksorgh.yblknpc.ai.combat.NpcTargeting.isEnemy(this, other);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -955,6 +941,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     }
 
     /** Edited offers keep the sales counter of offers that did not change, so editing does not restock everything. */
+    public void sectionEdited(String id, CompoundTag before, CompoundTag after) { boss().edited(id, before, after); }
+
     public void setTrades(TradeData data) {
         TradeData edited = data.copy();
         for (int i = 0; i < edited.offers.size() && i < trades.offers.size(); i++) {
@@ -1034,7 +1022,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
 
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        NpcLoot.dropEntries(this, source, looting);
+        com.ksorgh.yblknpc.loot.NpcDropEntries.dropEntries(this, source, looting);
         if (drops.dropEquipment) {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 ItemStack stack = getItemBySlot(slot);
@@ -1133,6 +1121,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
         }
         return null;
     }
+
+    public double formationSpacing() { return role.formationSpacing; }
 
     public float followDistance() {
         return behavior.followDistance;

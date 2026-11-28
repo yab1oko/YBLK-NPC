@@ -36,8 +36,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * them so changed files are picked up without restarting the game.
  */
 public final class NpcSkins {
-    public static final ResourceLocation STEVE = ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
-    public static final ResourceLocation ALEX = ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
+    public static final ResourceLocation STEVE = new ResourceLocation("minecraft", "textures/entity/player/wide/steve.png");
+    public static final ResourceLocation ALEX = new ResourceLocation("minecraft", "textures/entity/player/slim/alex.png");
 
     private static final Logger LOGGER = LogUtils.getLogger();
 

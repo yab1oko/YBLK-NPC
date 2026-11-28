@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
+
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.data.AppearanceData;
 import com.ksorgh.yblknpc.data.SpawnData;
@@ -211,7 +211,7 @@ public class CorpseEntity extends Entity {
             serverPlayer.displayClientMessage(Lang.msg("corpse.denied").withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
         }
-        NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((id, inventory, opener) -> ChestMenu.sixRows(id, inventory, items),
+        serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, opener) -> ChestMenu.sixRows(id, inventory, items),
                 getDisplayName()));
         return InteractionResult.CONSUME;
     }
@@ -278,7 +278,7 @@ public class CorpseEntity extends Entity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return com.ksorgh.yblknpc.platform.SpawnPacket.of(this);
     }
 
     /** The loot, which knows whether someone has it open (an emptied corpse waits until it is closed). */

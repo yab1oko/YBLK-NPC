@@ -3,10 +3,6 @@ package com.ksorgh.yblknpc.data;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -21,9 +17,7 @@ import java.util.Set;
  * quest progress, read dialogs, bank storage and money. Attached to players as a capability, copied over on
  * death and partly mirrored to the owning client.
  */
-public final class PlayerNpcData {
-    public static final Capability<PlayerNpcData> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {
-    });
+public final class PlayerNpcData extends PlayerDataAccess {
     public static final int MAX_FLAGS = 1024;
     public static final int MAX_VARIABLES = 1024;
 
@@ -42,11 +36,6 @@ public final class PlayerNpcData {
     /** When this player last received something from each resource giver (by NPC UUID). */
     private final CompoundTag gifts = new CompoundTag();
     private boolean dirty;
-
-    /** The data of a player; a detached empty instance if the capability is missing (should not happen). */
-    public static PlayerNpcData get(Player player) {
-        return player.getCapability(CAPABILITY).orElseGet(PlayerNpcData::new);
-    }
 
     // ---- reputation ----------------------------------------------------------------------------------------
 

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.client.ClientIndex;
 import com.ksorgh.yblknpc.client.gui.editor.ActionEditors;
@@ -345,7 +345,7 @@ public class QuestEditorScreen extends UiScreen {
             return Lang.gui("quest_editor.entity.any");
         }
         ResourceLocation key = ResourceLocation.tryParse(id);
-        EntityType<?> type = key != null ? ForgeRegistries.ENTITY_TYPES.getValue(key) : null;
+        EntityType<?> type = key != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null) : null;
         return type != null ? Component.empty().append(type.getDescription()).append(Component.literal("  " + id)) : Component.literal(id);
     }
 

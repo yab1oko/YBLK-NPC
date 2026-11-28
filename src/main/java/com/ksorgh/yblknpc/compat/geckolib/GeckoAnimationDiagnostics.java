@@ -6,7 +6,7 @@ import com.ksorgh.yblknpc.util.Lang;
 import net.minecraft.network.chat.Component;
 import com.ksorgh.yblknpc.data.ModelAnimationProfile;
 import com.ksorgh.yblknpc.data.ModelAnimationData;
-import com.ksorgh.yblknpc.client.debug.GeoAnimationHud;
+
 import com.ksorgh.yblknpc.entity.NpcEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,6 +49,12 @@ public final class GeckoAnimationDiagnostics {
     private static final Map<NpcEntity, Applied> APPLIED = new WeakHashMap<>();
     private static final Map<NpcEntity, List<String>> ACTIVE = new WeakHashMap<>();
 
+    private static java.util.function.Predicate<NpcEntity> watched = npc -> false;
+
+    public static void watchWhen(java.util.function.Predicate<NpcEntity> predicate) {
+        watched = predicate;
+    }
+
     public static void afterRender(NpcEntity npc, LivingEntity dummy, Object renderer, SourceModels.Source source) {
         if (source == null) return;
         var data = npc.appearance();
@@ -57,7 +63,7 @@ public final class GeckoAnimationDiagnostics {
                 + data.animations.mappings.hashCode();
         boolean changed = prior == null || prior.source() != source || prior.settings() != settings
                 || !prior.type().equals(data.entityType) || !prior.variant().equals(data.entityNbt);
-        boolean trace = Boolean.getBoolean("yblk_npc.animationDiagnostics") || GeoAnimationHud.isWatching(npc);
+        boolean trace = Boolean.getBoolean("yblk_npc.animationDiagnostics") || watched.test(npc);
         if (!changed && !trace) return;
         List<String> active = playing(dummy, renderer);
         ACTIVE.put(npc, active);

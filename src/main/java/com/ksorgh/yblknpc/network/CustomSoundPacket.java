@@ -2,10 +2,10 @@ package com.ksorgh.yblknpc.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.network.NetworkEvent;
+
 
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+
 
 /**
  * Plays (or stops) a sound given by id on a client: a registered sound or a user's {@code file:} sound, at an entity
@@ -43,7 +43,7 @@ public record CustomSoundPacket(String sound, SoundSource source, float volume, 
                 buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readUtf(64), buf.readBoolean());
     }
 
-    public static void handle(CustomSoundPacket packet, Supplier<NetworkEvent.Context> context) {
+    public static void handle(CustomSoundPacket packet) {
         clientHandler.accept(packet);
     }
 }

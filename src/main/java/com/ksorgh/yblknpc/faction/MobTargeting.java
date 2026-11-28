@@ -6,9 +6,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 
@@ -17,7 +14,6 @@ import com.ksorgh.yblknpc.entity.NpcEntity;
  * attack players), and any mob attacks NPCs of a faction its own faction is at war with. Switched off together with
  * "hostile mobs attack NPCs" in the faction manager.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class MobTargeting {
     /** After the usual player targeting of most monsters (priority 2). */
     private static final int PRIORITY = 3;
@@ -25,9 +21,8 @@ public final class MobTargeting {
     private MobTargeting() {
     }
 
-    @SubscribeEvent
-    public static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide || !(event.getEntity() instanceof Mob mob) || mob instanceof NpcEntity) {
+    public static void onJoin(net.minecraft.world.entity.Entity entity) {
+        if (entity.level().isClientSide || !(entity instanceof Mob mob) || mob instanceof NpcEntity) {
             return;
         }
         // Only monsters and mobs given a faction of their own look for NPCs; others keep their usual targets.

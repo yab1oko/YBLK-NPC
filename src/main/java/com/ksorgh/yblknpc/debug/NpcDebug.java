@@ -13,9 +13,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.data.BehaviorData;
 import com.ksorgh.yblknpc.data.CombatData;
@@ -43,7 +40,6 @@ import java.util.UUID;
  * their actions on single NPCs or whole groups (each request is checked here), and feeds the in-world overlay of
  * wand holders.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class NpcDebug {
     public static final String CHANNEL_LIST = "debug_list";
     public static final String CHANNEL_REQUEST = "debug_request";
@@ -259,12 +255,11 @@ public final class NpcDebug {
 
     // ---- overlay -----------------------------------------------------------------------------------------------
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 20 != 0) {
+    public static void onServerTick(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) {
             return;
         }
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (NpcDebugWandItem.isHolding(player) && allowed(player)) {
                 sendOverlay(player);
             }

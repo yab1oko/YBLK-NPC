@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.client.gui.editor.EditorTab;
 import com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
@@ -58,7 +58,7 @@ public final class AppearanceTab extends EditorTab {
         if (data.model == AppearanceData.Model.ENTITY) {
             UiDropdown<EntityType<?>> type = new UiDropdown<>(DisguiseTypes::all, EntityType::getDescription,
                     () -> entityType(data), value -> {
-                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(value);
+                ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(value);
                 if (id != null) {
                     data.entityType = id.toString();
                     data.texture = "";
@@ -67,7 +67,7 @@ public final class AppearanceTab extends EditorTab {
                     changedShape.run();
                 }
             });
-            type.icon(DisguiseTypes::icon).secondary(value -> Component.literal(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(value))))
+            type.icon(DisguiseTypes::icon).secondary(value -> Component.literal(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(value))))
                     .popupWidth(Math.max(200, width * 2 / 3));
             form.row("entity_type", type);
             UiTextField nbt = new UiTextField(form.label("entity_nbt"));

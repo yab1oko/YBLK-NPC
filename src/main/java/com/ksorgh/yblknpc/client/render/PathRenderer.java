@@ -17,10 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import com.ksorgh.yblknpc.YblkNpc;
@@ -36,7 +32,6 @@ import java.util.List;
 import java.util.UUID;
 
 /** Draws the selected NPC's waypoints, the lines between them and their numbers while a Path Tool is held. */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID, value = Dist.CLIENT)
 public final class PathRenderer {
     private static final long REFRESH_MS = 3000L;
 
@@ -52,6 +47,9 @@ public final class PathRenderer {
 
     private PathRenderer() {
     }
+
+    private static java.util.function.Predicate<ItemStack> additionalTool = stack -> false;
+    public static void setAdditionalTool(java.util.function.Predicate<ItemStack> check) { additionalTool = check; }
 
     public static void onView(CompoundTag tag) {
         if (!tag.hasUUID("Npc")) {
@@ -77,18 +75,14 @@ public final class PathRenderer {
     @Nullable
     private static UUID heldSelection(Player player) {
         for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
-            if (stack.getItem() instanceof PathToolItem||stack.getItem() instanceof com.ksorgh.yblknpc.item.NpcDebugWandItem) {
+            if (stack.getItem() instanceof PathToolItem||additionalTool.test(stack)) {
                 return PathToolItem.selected(stack);
             }
         }
         return null;
     }
 
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-            return;
-        }
+    public static void draw(PoseStack poses, Vec3 camera) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.level == null) {
@@ -112,7 +106,7 @@ public final class PathRenderer {
                 || !current.dimension().equals(minecraft.level.dimension().location().toString())) {
             return;
         }
-        render(event.getPoseStack(), event.getCamera().getPosition(), current, minecraft);
+        render(poses, camera, current, minecraft);
     }
 
     private static void render(PoseStack poseStack, Vec3 camera, View current, Minecraft minecraft) {

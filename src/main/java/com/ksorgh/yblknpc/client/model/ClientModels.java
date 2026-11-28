@@ -1,10 +1,7 @@
 package com.ksorgh.yblknpc.client.model;
 
-import com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen;
-import com.ksorgh.yblknpc.client.gui.ui.Theme;
 import com.ksorgh.yblknpc.model.*;
 import com.ksorgh.yblknpc.network.NbtTransfer;
-import com.ksorgh.yblknpc.util.Lang;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -26,6 +23,14 @@ public final class ClientModels {
     private static final Set<String> missing = new HashSet<>();
     private static boolean initialized, share;
     private static long generation;
+    public interface Listener {
+        default void reloaded() {}
+        default void catalogChanged() {}
+        default void received(String modelName) {}
+    }
+    private static Listener listener = new Listener() {};
+    public static void setListener(Listener listener) { ClientModels.listener = listener; }
+
     private ClientModels() { }
 
     public static long generation() { return generation; }
@@ -38,7 +43,7 @@ public final class ClientModels {
         local = ModelLibrary.scan(ModelLibrary.folder(), ModelLibrary.HARD_LIMIT);
         initialized = true; generation++;
         textures.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id)); textures.clear();
-        SourceModels.clear(); missing.clear();
+        listener.reloaded(); missing.clear();
         BedrockRenderer.clear();requested.clear();sent.clear();
     }
 
@@ -93,7 +98,7 @@ public final class ClientModels {
         }
         if(!catalog.equals(next)) {requested.clear();sent.clear();nextRequest=0;generation++;}
         catalog.clear();catalog.putAll(next);
-        if(Minecraft.getInstance().screen instanceof NpcEditorScreen editor)editor.rebuildTab();
+        listener.catalogChanged();
     }
 
     private static void receive(CompoundTag tag) {
@@ -114,7 +119,7 @@ public final class ClientModels {
                 Files.createDirectories(target.getParent());Files.write(target,file.getValue());
             }
             downloaded.put(id,pack);missing.remove(id);generation++;
-            if(Minecraft.getInstance().screen instanceof NpcEditorScreen editor) {editor.ui().toast(Lang.gui("models.received",name(id)),Theme.SUCCESS);editor.rebuildTab();}
+            listener.received(name(id));
         }catch(RuntimeException|IOException exception){LogUtils.getLogger().warn("Rejected imported model {} from server: {}",id,exception.getMessage());}
     }
 

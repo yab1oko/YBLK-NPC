@@ -18,10 +18,9 @@ import com.ksorgh.yblknpc.client.gui.ui.UiScrollPanel;
 import com.ksorgh.yblknpc.client.gui.ui.UiTextField;
 import com.ksorgh.yblknpc.data.NpcSections;
 import com.ksorgh.yblknpc.entity.NpcAdmin;
-import com.ksorgh.yblknpc.network.ModNetwork;
+import com.ksorgh.yblknpc.network.ClientNpcActions;
 import com.ksorgh.yblknpc.role.RoleTypes;
 import com.ksorgh.yblknpc.network.NbtTransfer;
-import com.ksorgh.yblknpc.network.NpcActionPacket;
 import com.ksorgh.yblknpc.util.Lang;
 
 import java.util.ArrayList;
@@ -80,7 +79,7 @@ public class AdminScreen extends UiScreen {
     private void action(CompoundTag npc, String action) {
         CompoundTag data = new CompoundTag();
         data.putUUID("Uuid", npc.getUUID("Uuid"));
-        ModNetwork.sendToServer(new NpcActionPacket(npc.getInt("Id"), action, data));
+        ClientNpcActions.send(npc.getInt("Id"), action, data);
     }
 
     @Override

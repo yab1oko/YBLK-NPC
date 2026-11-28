@@ -32,7 +32,7 @@ public final class HealingHandler implements ItemUseHandler {
             int bestNutrition = 0;
             for (int i = 0; i < inventory.activeSize(); i++) {
                 ItemStack stack = inventory.getItem(i);
-                FoodProperties food = stack.isEmpty() ? null : stack.getFoodProperties(npc);
+                FoodProperties food = stack.isEmpty() ? null : com.ksorgh.yblknpc.platform.ItemPlatform.food(stack, npc);
                 if (food != null && food.getNutrition() > bestNutrition) {
                     best = i;
                     bestNutrition = food.getNutrition();

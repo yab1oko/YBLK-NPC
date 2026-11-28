@@ -14,29 +14,23 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.config.ServerConfig;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 
 /** Periodically tries every spawn rule around every player. Naturally spawned NPCs vanish when nobody is near. */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class NaturalSpawner {
     private static int ticks;
 
     private NaturalSpawner() {
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !ServerConfig.NATURAL_SPAWNING.get()
+    public static void onServerTick(MinecraftServer server) {
+        if (!ServerConfig.NATURAL_SPAWNING.get()
                 || ++ticks < ServerConfig.NATURAL_SPAWN_INTERVAL.get() * 20) {
             return;
         }
         ticks = 0;
-        MinecraftServer server = event.getServer();
         SpawnRules rules = SpawnRules.get(server);
         if (rules.rules().isEmpty()) {
             return;

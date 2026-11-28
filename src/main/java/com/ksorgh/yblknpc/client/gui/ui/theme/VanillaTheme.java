@@ -2,7 +2,6 @@ package com.ksorgh.yblknpc.client.gui.ui.theme;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.resources.ResourceLocation;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
@@ -16,9 +15,10 @@ import com.ksorgh.yblknpc.client.gui.ui.UiRender;
  * corners, and everything on whole pixels so it stays crisp at every GUI scale.
  */
 public class VanillaTheme implements UiTheme {
-    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/demo_background.png");
-    private static final ResourceLocation CHECKBOX = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/checkbox.png");
-    private static final ResourceLocation CONTAINER = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/generic_54.png");
+    private static final ResourceLocation SLIDER = new ResourceLocation("minecraft", "textures/gui/slider.png");
+    private static final ResourceLocation PANEL = new ResourceLocation("minecraft", "textures/gui/demo_background.png");
+    private static final ResourceLocation CHECKBOX = new ResourceLocation("minecraft", "textures/gui/checkbox.png");
+    private static final ResourceLocation CONTAINER = new ResourceLocation("minecraft", "textures/gui/container/generic_54.png");
     /** Vanilla label gray. */
     private static final int LABEL = 0xFF404040;
     /** EditBox colors: black inside, gray frame (white while focused), light text with a shadow. */
@@ -162,8 +162,8 @@ public class VanillaTheme implements UiTheme {
         int handleX = x + (int) (fraction * (w - 8));
         int handleY = (enabled && hover > 0.5F ? 3 : 2) * 20;
         blit(() -> {
-            g.blitNineSliced(AbstractSliderButton.SLIDER_LOCATION, x, y, w, h, 20, 4, 200, 20, 0, 0);
-            g.blitNineSliced(AbstractSliderButton.SLIDER_LOCATION, handleX, y, 8, h, 20, 4, 200, 20, 0, handleY);
+            g.blitNineSliced(SLIDER, x, y, w, h, 20, 4, 200, 20, 0, 0);
+            g.blitNineSliced(SLIDER, handleX, y, 8, h, 20, 4, 200, 20, 0, handleY);
         });
         return true;
     }

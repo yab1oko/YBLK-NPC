@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class InventoryData implements SectionData {
     /** Whether the pickup filter lets this item through. */
     public boolean allows(ItemStack stack) {
         boolean listed = false;
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         for (String filter : filters) {
             if (filter.startsWith("#")) {
                 ResourceLocation tag = ResourceLocation.tryParse(filter.substring(1));

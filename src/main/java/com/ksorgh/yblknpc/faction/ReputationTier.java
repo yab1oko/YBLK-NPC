@@ -49,7 +49,7 @@ public enum ReputationTier {
 
     public int minimum(int[] t) {
         return switch (this) {
-            case HATED -> Reputation.MIN;
+            case HATED -> ReputationRules.MIN;
             case UNFRIENDLY -> t[0] + 1;
             case NEUTRAL -> t[1] + 1;
             case FRIENDLY -> t[2];

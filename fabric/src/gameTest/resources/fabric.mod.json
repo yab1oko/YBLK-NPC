@@ -10,11 +10,9 @@
       "com.ksorgh.yblknpc.ai.FabricRouteTests"
     ],
     "main": [
-      "com.ksorgh.yblknpc.network.NbtTransport::register",
       "com.ksorgh.yblknpc.qa.TransferProbe::server"
     ],
     "client": [
-      "com.ksorgh.yblknpc.network.ClientNbtTransport::register",
       "com.ksorgh.yblknpc.qa.ClientTransferProbe::init"
     ]
   },

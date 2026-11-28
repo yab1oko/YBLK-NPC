@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.client.gui.editor.EditorTab;
 import com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen;
 import com.ksorgh.yblknpc.client.gui.ui.ItemPickerPopup;
@@ -78,7 +78,7 @@ public final class InventoryTab extends EditorTab {
             UiRow add = new UiRow();
             UiButton[] addItem = new UiButton[1];
             addItem[0] = new UiButton(form.label("filters.add_item"), () -> ItemPickerPopup.open(editor.ui(), addItem[0], stack -> {
-                ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 if (id != null && !data.filters.contains(id.toString())) {
                     data.filters.add(id.toString());
                     editor.markDirty(NpcSections.INVENTORY);

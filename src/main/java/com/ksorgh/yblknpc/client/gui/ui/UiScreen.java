@@ -16,9 +16,11 @@ public abstract class UiScreen extends Screen {
     private boolean opened;
     private final java.util.List<UiForm.Entry> settings=new java.util.ArrayList<>();
     private void buildTracked(){
-        settings.clear();if(this instanceof com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen){build();return;}
+        settings.clear();if(!collectSettings()){build();return;}
         var previous=UiForm.recorder;UiForm.recorder=entry->{settings.add(entry);if(previous!=null)previous.accept(entry);};try{build();}finally{UiForm.recorder=previous;}
     }
+
+    protected boolean collectSettings() { return true; }
 
     protected UiScreen(Component title, @Nullable Screen parent) {
         super(title);

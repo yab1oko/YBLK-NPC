@@ -17,25 +17,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.action.ActionContext;
 import com.ksorgh.yblknpc.action.Placeholders;
 import com.ksorgh.yblknpc.data.ExtrasData;
-import com.ksorgh.yblknpc.migration.LegacyMigration;
+
 
 /**
  * Random lines, ambient particles and the mount of an NPC. A mount is marked with an entity tag and its rider's UUID;
  * it never drops the saddle or anything of the NPC, drops its own loot only if the NPC allows it, and disappears
  * when it is left without its rider.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class NpcExtras {
     private static final String RIDER_KEY = "yblk_npc:rider";
     private static final String LOOT_KEY = "yblk_npc:mount_loot";
@@ -78,7 +72,7 @@ public final class NpcExtras {
         }
         if (!extras.particle.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(extras.particle);
-            ParticleType<?> type = id != null ? ForgeRegistries.PARTICLE_TYPES.getValue(id) : null;
+            ParticleType<?> type = id != null ? BuiltInRegistries.PARTICLE_TYPE.getOptional(id).orElse(null) : null;
             if (type instanceof SimpleParticleType simple) {
                 level.sendParticles(simple, npc.getX(), npc.getY() + npc.getBbHeight() * 0.6, npc.getZ(), extras.particleRate,
                         npc.getBbWidth() * 0.6, npc.getBbHeight() * 0.3, npc.getBbWidth() * 0.6, 0.01);
@@ -103,7 +97,7 @@ public final class NpcExtras {
 
     private static void spawnMount(NpcEntity npc, ServerLevel level, ExtrasData extras) {
         ResourceLocation id = ResourceLocation.tryParse(extras.mountType);
-        EntityType<?> type = id != null ? ForgeRegistries.ENTITY_TYPES.getValue(id) : null;
+        EntityType<?> type = id != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null) : null;
         Entity entity = type != null ? type.create(level) : null;
         if (!(entity instanceof Mob mount) || entity instanceof NpcEntity) {
             if (entity != null) {
@@ -124,8 +118,8 @@ public final class NpcExtras {
             saddleable.equipSaddle(null);
         }
         mount.addTag(MOUNT_TAG);
-        mount.getPersistentData().putUUID(RIDER_KEY, npc.getUUID());
-        mount.getPersistentData().putBoolean(LOOT_KEY, extras.mountLoot);
+        com.ksorgh.yblknpc.platform.EntityTags.get(mount).putUUID(RIDER_KEY, npc.getUUID());
+        com.ksorgh.yblknpc.platform.EntityTags.get(mount).putBoolean(LOOT_KEY, extras.mountLoot);
         if (level.addFreshEntity(mount) && !npc.startRiding(mount, true)) {
             mount.discard();
         }
@@ -136,7 +130,7 @@ public final class NpcExtras {
         AABB area = npc.getBoundingBox().inflate(REMOUNT_RANGE);
         for (Mob mount : level.getEntitiesOfClass(Mob.class, area, entity -> entity.getTags().contains(MOUNT_TAG) && isOwnMount(npc, entity))) {
             if (!mount.isVehicle() && npc.startRiding(mount, true)) {
-                mount.getPersistentData().remove(ORPHAN_KEY);
+                com.ksorgh.yblknpc.platform.EntityTags.get(mount).remove(ORPHAN_KEY);
                 return true;
             }
         }
@@ -148,21 +142,23 @@ public final class NpcExtras {
         Entity vehicle = npc.getVehicle();
         if (isOwnMount(npc, vehicle)) {
             vehicle.addTag(MOUNT_TAG);
-            vehicle.getPersistentData().putBoolean(LOOT_KEY, npc.extras().mountLoot);
+            com.ksorgh.yblknpc.platform.EntityTags.get(vehicle).putBoolean(LOOT_KEY, npc.extras().mountLoot);
         }
     }
 
     /** Mounts saved under the earlier mod id get the current tag and keys. */
+    private static String legacyKey(String key) { return key.replace(YblkNpc.MODID,String.join("","npc","studio")); }
+
     private static void migrate(Entity mount) {
-        String oldTag = LegacyMigration.oldKey(MOUNT_TAG);
+        String oldTag = legacyKey(MOUNT_TAG);
         if (!mount.getTags().contains(oldTag)) {
             return;
         }
         mount.removeTag(oldTag);
         mount.addTag(MOUNT_TAG);
-        CompoundTag data = mount.getPersistentData();
+        CompoundTag data = com.ksorgh.yblknpc.platform.EntityTags.get(mount);
         for (String key : new String[]{RIDER_KEY, LOOT_KEY, ORPHAN_KEY}) {
-            String old = LegacyMigration.oldKey(key);
+            String old = legacyKey(key);
             if (data.contains(old)) {
                 data.put(key, data.get(old));
                 data.remove(old);
@@ -175,8 +171,8 @@ public final class NpcExtras {
         if (vehicle != null) {
             migrate(vehicle);
         }
-        return vehicle != null && vehicle.getPersistentData().hasUUID(RIDER_KEY)
-                && vehicle.getPersistentData().getUUID(RIDER_KEY).equals(npc.getUUID());
+        return vehicle != null && com.ksorgh.yblknpc.platform.EntityTags.get(vehicle).hasUUID(RIDER_KEY)
+                && com.ksorgh.yblknpc.platform.EntityTags.get(vehicle).getUUID(RIDER_KEY).equals(npc.getUUID());
     }
 
     /** Leaves and removes its own mount (mount turned off, or the NPC died or was deleted). */
@@ -189,9 +185,7 @@ public final class NpcExtras {
     }
 
     /** A mount left without its rider is removed after a while, without drops. */
-    @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
+    public static void onLivingTick(LivingEntity entity) {
         if (entity.tickCount % 20 != 0 || entity.level().isClientSide) {
             return;
         }
@@ -199,7 +193,7 @@ public final class NpcExtras {
         if (!entity.getTags().contains(MOUNT_TAG)) {
             return;
         }
-        CompoundTag data = entity.getPersistentData();
+        CompoundTag data = com.ksorgh.yblknpc.platform.EntityTags.get(entity);
         if (entity.isVehicle()) {
             data.remove(ORPHAN_KEY);
             return;
@@ -213,24 +207,8 @@ public final class NpcExtras {
     }
 
     /** A mount drops its own loot only if its NPC allows it, and never the saddle the NPC put on it. */
-    @SubscribeEvent
-    public static void onMountDrops(LivingDropsEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (!entity.getTags().contains(MOUNT_TAG)) {
-            return;
-        }
-        if (!entity.getPersistentData().getBoolean(LOOT_KEY)) {
-            event.setCanceled(true);
-            return;
-        }
-        event.getDrops().removeIf(drop -> drop.getItem().is(Items.SADDLE));
-    }
-
-    @SubscribeEvent
-    public static void onMountExperience(LivingExperienceDropEvent event) {
-        if (event.getEntity().getTags().contains(MOUNT_TAG) && !event.getEntity().getPersistentData().getBoolean(LOOT_KEY)) {
-            event.setCanceled(true);
-        }
+    public static boolean denyLoot(LivingEntity entity) {
+        return entity.getTags().contains(MOUNT_TAG) && !com.ksorgh.yblknpc.platform.EntityTags.get(entity).getBoolean(LOOT_KEY);
     }
 
     /**

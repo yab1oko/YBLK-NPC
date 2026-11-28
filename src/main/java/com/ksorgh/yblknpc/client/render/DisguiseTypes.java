@@ -6,8 +6,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraftforge.common.ForgeSpawnEggItem;
-import net.minecraftforge.registries.ForgeRegistries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,7 +24,7 @@ public final class DisguiseTypes {
         Minecraft minecraft = Minecraft.getInstance();
         if (cached == null && minecraft.level != null) {
             List<EntityType<?>> list = new ArrayList<>();
-            for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES) {
+            for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 if (!DisguiseRenderer.isUsable(type)) {
                     continue;
                 }
@@ -46,7 +46,7 @@ public final class DisguiseTypes {
 
     public static ItemStack icon(EntityType<?> type) {
         // Covers both mod eggs and vanilla ones.
-        SpawnEggItem egg = ForgeSpawnEggItem.fromEntityType(type);
+        SpawnEggItem egg = com.ksorgh.yblknpc.platform.ItemPlatform.spawnEgg(type);
         return egg != null ? new ItemStack(egg) : ItemStack.EMPTY;
     }
 }

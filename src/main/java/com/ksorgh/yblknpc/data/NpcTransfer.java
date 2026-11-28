@@ -14,7 +14,7 @@ import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.io.IOException;
 import java.util.*;
 
@@ -50,13 +50,13 @@ public final class NpcTransfer {
     }
     public static List<String> warnings(CompoundTag content){
         List<String> warnings=new ArrayList<>();var npc=content.getCompound("Data").getCompound(NpcEntity.TAG_NPC);var appearance=npc.getCompound("Appearance");
-        if("ENTITY".equals(appearance.getString("Model"))){var id=ResourceLocation.tryParse(appearance.getString("EntityType"));if(id==null||!ForgeRegistries.ENTITY_TYPES.containsKey(id))warnings.add("Entity: "+appearance.getString("EntityType"));}
-        if(npc.getCompound("Magic").getBoolean("Enabled")&&!net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks"))warnings.add("Iron's Spells 'n Spellbooks");
-        if(net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks"))warnings.addAll(com.ksorgh.yblknpc.compat.irons.IronsBridge.missingSpells(npc.getCompound("Magic")));
-        for(var phase:NbtUtil.getCompounds(npc.getCompound("Combat").getCompound("Boss"),"Phases",16))if(phase.getInt("MinionCount")>0){var id=ResourceLocation.tryParse(phase.getString("Minion"));if(id==null||!ForgeRegistries.ENTITY_TYPES.containsKey(id))warnings.add("Entity: "+phase.getString("Minion"));}
+        if("ENTITY".equals(appearance.getString("Model"))){var id=ResourceLocation.tryParse(appearance.getString("EntityType"));if(id==null||!BuiltInRegistries.ENTITY_TYPE.containsKey(id))warnings.add("Entity: "+appearance.getString("EntityType"));}
+        if(npc.getCompound("Magic").getBoolean("Enabled")&&!com.ksorgh.yblknpc.compat.CompatHooks.isLoaded("irons_spellbooks"))warnings.add("Iron's Spells 'n Spellbooks");
+        if(com.ksorgh.yblknpc.compat.CompatHooks.isLoaded("irons_spellbooks"))warnings.addAll(com.ksorgh.yblknpc.compat.CompatHooks.missingSpells(npc.getCompound("Magic")));
+        for(var phase:NbtUtil.getCompounds(npc.getCompound("Combat").getCompound("Boss"),"Phases",16))if(phase.getInt("MinionCount")>0){var id=ResourceLocation.tryParse(phase.getString("Minion"));if(id==null||!BuiltInRegistries.ENTITY_TYPE.containsKey(id))warnings.add("Entity: "+phase.getString("Minion"));}
         inspectItems(content,warnings,0);return warnings.stream().distinct().limit(32).toList();
     }
-    private static void inspectItems(Tag value,List<String> warnings,int depth){if(depth>64||warnings.size()>64)return;if(value instanceof CompoundTag tag){if(tag.contains("id",Tag.TAG_STRING)&&tag.contains("Count")){var id=ResourceLocation.tryParse(tag.getString("id"));if(id==null||!ForgeRegistries.ITEMS.containsKey(id))warnings.add("Item: "+tag.getString("id"));}for(var key:tag.getAllKeys())if(!key.equals("NpcSNBT"))inspectItems(tag.get(key),warnings,depth+1);}else if(value instanceof ListTag list)for(var child:list)inspectItems(child,warnings,depth+1);else if(value instanceof StringTag string){String text=string.getAsString();if(text.length()<16384&&text.startsWith("{")&&text.contains("id:"))try{inspectItems(TagParser.parseTag(text),warnings,depth+1);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}}}
+    private static void inspectItems(Tag value,List<String> warnings,int depth){if(depth>64||warnings.size()>64)return;if(value instanceof CompoundTag tag){if(tag.contains("id",Tag.TAG_STRING)&&tag.contains("Count")){var id=ResourceLocation.tryParse(tag.getString("id"));if(id==null||!BuiltInRegistries.ITEM.containsKey(id))warnings.add("Item: "+tag.getString("id"));}for(var key:tag.getAllKeys())if(!key.equals("NpcSNBT"))inspectItems(tag.get(key),warnings,depth+1);}else if(value instanceof ListTag list)for(var child:list)inspectItems(child,warnings,depth+1);else if(value instanceof StringTag string){String text=string.getAsString();if(text.length()<16384&&text.startsWith("{")&&text.contains("id:"))try{inspectItems(TagParser.parseTag(text),warnings,depth+1);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}}}
     public static int importFile(CommandSourceStack source,String name,boolean template){
         try{
             var content=NpcExport.read(source.getServer(),name);if(!NpcPermissions.canUseCommands(source,content)){source.sendFailure(Lang.msg("no_command_permission"));return 0;}String type=content.getString("Type");

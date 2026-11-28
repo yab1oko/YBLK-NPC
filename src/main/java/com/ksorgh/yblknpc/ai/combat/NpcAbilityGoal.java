@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.action.ActionContext;
 import com.ksorgh.yblknpc.action.Actions;
 import com.ksorgh.yblknpc.action.Conditions;
@@ -165,7 +165,7 @@ public class NpcAbilityGoal extends Goal {
     private boolean summon(ServerLevel level, AbilitiesData.Ability ability, LivingEntity target) {
         NpcTemplates.Template template = ability.template.isEmpty() ? null : NpcTemplates.get(level.getServer()).template(ability.template);
         ResourceLocation id = ResourceLocation.tryParse(ability.entity);
-        EntityType<?> type = template == null && id != null ? ForgeRegistries.ENTITY_TYPES.getValue(id) : null;
+        EntityType<?> type = template == null && id != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null) : null;
         if (template == null && type == null) {
             return false;
         }

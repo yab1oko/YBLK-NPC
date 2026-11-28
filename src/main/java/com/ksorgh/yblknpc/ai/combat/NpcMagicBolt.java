@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /** Vanilla tracked snowball transport with an original, faction-aware magic hit. No extra dependency. */
 public final class NpcMagicBolt extends Snowball {
@@ -18,7 +18,7 @@ public final class NpcMagicBolt extends Snowball {
     @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){super.readAdditionalSaveData(tag);power=com.ksorgh.yblknpc.data.NbtUtil.getFloat(tag,"Power",6,.1F,1000);effect=com.ksorgh.yblknpc.data.NbtUtil.getString(tag,"Effect","minecraft:slowness",128);}
     @Override protected void onHitEntity(EntityHitResult hit){
         if(!level().isClientSide&&getOwner() instanceof NpcEntity npc&&hit.getEntity() instanceof LivingEntity victim&&victim!=npc&&!NpcTargeting.isAlly(npc,victim)){
-            if(victim.hurt(npc.damageSources().indirectMagic(this,npc),power)){var id=ResourceLocation.tryParse(effect);var status=id==null?null:ForgeRegistries.MOB_EFFECTS.getValue(id);if(status!=null)victim.addEffect(new MobEffectInstance(status,60,0),npc);}
+            if(victim.hurt(npc.damageSources().indirectMagic(this,npc),power)){var id=ResourceLocation.tryParse(effect);var status=id==null?null:BuiltInRegistries.MOB_EFFECT.getOptional(id).orElse(null);if(status!=null)victim.addEffect(new MobEffectInstance(status,60,0),npc);}
         }
     }
     @Override protected boolean canHitEntity(net.minecraft.world.entity.Entity entity){return super.canHitEntity(entity)&&!(getOwner() instanceof NpcEntity npc&&entity instanceof LivingEntity living&&NpcTargeting.isAlly(npc,living));}

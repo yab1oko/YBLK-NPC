@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ksorgh.yblknpc.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "CombatTrackerMixin",
+    "LivingEffectMixin",
+    "MobTargetMixin",
+    "ProjectileImpactMixin",
+    "HealthRangeAccessor",
+    "PlayerLanguageMixin",
+    "MountTickMixin",
+    "MountSaddleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "HudScrollMixin",
+    "InventoryBounds"
+  ]
+}

@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.action.ActionContext;
 import com.ksorgh.yblknpc.config.ServerConfig;
@@ -150,7 +150,7 @@ public final class ScriptApiImpl {
         @Nullable
         private static Item item(String id) {
             ResourceLocation key = ResourceLocation.tryParse(id);
-            return key != null && ForgeRegistries.ITEMS.containsKey(key) ? ForgeRegistries.ITEMS.getValue(key) : null;
+            return key != null && BuiltInRegistries.ITEM.containsKey(key) ? BuiltInRegistries.ITEM.get(key) : null;
         }
 
         @Override
