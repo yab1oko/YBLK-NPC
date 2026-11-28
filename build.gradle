@@ -77,6 +77,7 @@ minecraft {
 
         client {
             property 'forge.enabledGameTestNamespaces', mod_id
+            if (project.hasProperty('qaR4Gui')) property 'yblk_npc.qaR4Gui', 'true'
             if (project.hasProperty('qaUser')) args '--username', project.property('qaUser')
             // `gradlew runClient -PquickPlay=<world folder>` boots straight into that singleplayer world.
             if (project.hasProperty('quickPlay')) {
