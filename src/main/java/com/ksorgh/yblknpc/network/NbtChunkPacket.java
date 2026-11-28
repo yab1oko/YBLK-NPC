@@ -1,10 +1,10 @@
 package com.ksorgh.yblknpc.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
+
+
+
 
 /**
  * One piece of a compressed NBT payload; see {@link NbtTransfer}. Serverbound and clientbound chunks are separate
@@ -27,13 +27,6 @@ public record NbtChunkPacket(String channel, int transferId, int index, int tota
                 buf.readByteArray(MAX_CHUNK));
     }
 
-    public static void handleOnServer(NbtChunkPacket packet, Supplier<NetworkEvent.Context> context) {
-        ServerPlayer sender = context.get().getSender();
-        if (sender != null) {
-            NbtTransfer.receiveOnServer(sender, packet);
-        }
-    }
-
     /** The clientbound twin of {@link NbtChunkPacket}. */
     public record ToClient(NbtChunkPacket chunk) {
         public void encode(FriendlyByteBuf buf) {
@@ -44,8 +37,5 @@ public record NbtChunkPacket(String channel, int transferId, int index, int tota
             return new ToClient(NbtChunkPacket.decode(buf));
         }
 
-        public static void handle(ToClient packet, Supplier<NetworkEvent.Context> context) {
-            NbtTransfer.receiveOnClient(packet.chunk());
-        }
     }
 }

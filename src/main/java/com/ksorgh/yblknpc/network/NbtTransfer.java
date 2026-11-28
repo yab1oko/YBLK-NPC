@@ -52,13 +52,13 @@ public final class NbtTransfer {
 
     public static void sendToServer(String channel, CompoundTag tag) {
         for (NbtChunkPacket packet : split(channel, tag)) {
-            ModNetwork.sendToServer(packet);
+            NbtTransport.toServer(packet);
         }
     }
 
     public static void sendToPlayer(ServerPlayer player, String channel, CompoundTag tag) {
         for (NbtChunkPacket packet : split(channel, tag)) {
-            ModNetwork.sendTo(player, new NbtChunkPacket.ToClient(packet));
+            NbtTransport.toClient(player, packet);
         }
     }
 

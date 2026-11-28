@@ -3,7 +3,7 @@ package com.ksorgh.yblknpc.data;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -71,7 +71,7 @@ public final class AppearanceData implements SectionData {
             return null;
         }
         ResourceLocation id = ResourceLocation.tryParse(entityType);
-        return id != null && ForgeRegistries.ENTITY_TYPES.containsKey(id) ? ForgeRegistries.ENTITY_TYPES.getValue(id) : null;
+        return id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? BuiltInRegistries.ENTITY_TYPE.get(id) : null;
     }
 
     /** A built-in texture id such as {@code minecraft:textures/entity/zombie/husk.png}. */
