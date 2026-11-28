@@ -1,0 +1,269 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+// Release jar name: "<mod name>_<loader>_<version>.jar", e.g. "YBLK NPC_forge_1.0.jar".
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_name}_forge_${mod_version}.jar"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Development integration checks live in a separate source set and are never packaged in the release jar.
+sourceSets {
+    devManifest {
+        resources.srcDir layout.buildDirectory.dir('generated/devManifest')
+    }
+    qa {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+configurations.qaImplementation.extendsFrom configurations.implementation
+configurations.qaCompileOnly.extendsFrom configurations.compileOnly
+configurations.qaRuntimeOnly.extendsFrom configurations.runtimeOnly
+
+println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+
+    // Required so IDE launches pick up processed resources (mods.toml expansion).
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            if (project.hasProperty('qa6')) property 'yblk_npc.qa6', 'true'
+            if (project.hasProperty('qa6native')) property 'yblk_npc.qa6native', 'true'
+            if (project.hasProperty('qa7')) property 'yblk_npc.qa7', 'true'
+            if (project.hasProperty('qa7server')) property 'yblk_npc.qa7server', 'true'
+            if (project.hasProperty('qa7reload')) property 'yblk_npc.qa7reload', 'true'
+            if (project.hasProperty('qa7observer')) property 'yblk_npc.qa7observer', 'true'
+            if (project.hasProperty('qa8')) property 'yblk_npc.qa8', 'true'
+            if (project.hasProperty('qaFull')) property 'yblk_npc.qaFull', 'true'
+            if (project.hasProperty('qaFullClient')) property 'yblk_npc.qaFullClient', 'true'
+            if (project.hasProperty('qa8server')) property 'yblk_npc.qa8server', 'true'
+            if (project.hasProperty('qaFactionGui')) property 'yblk_npc.qaFactionGui', 'true'
+            if (project.hasProperty('qaFactionR3')) property 'yblk_npc.qaFactionR3', 'true'
+            if (project.hasProperty('qa8boot')) property 'yblk_npc.qa8boot', 'true'
+            if (project.hasProperty('qa8mp')) property 'yblk_npc.qa8mp', 'true'
+            if (project.hasProperty('qaFullMP')) property 'yblk_npc.qaFullMP', 'true'
+            if (project.hasProperty('qa8observer')) property 'yblk_npc.qa8observer', 'true'
+            if (project.hasProperty('animationDiagnostics')) property 'yblk_npc.animationDiagnostics', 'true'
+            // Needed when optional mods with mixins run in the dev environment.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                    source sourceSets.devManifest
+                    if (project.hasProperty('qa')) source sourceSets.qa
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            if (project.hasProperty('qaUser')) args '--username', project.property('qaUser')
+            // `gradlew runClient -PquickPlay=<world folder>` boots straight into that singleplayer world.
+            if (project.hasProperty('quickPlay')) {
+                args '--quickPlaySingleplayer', project.property('quickPlay')
+            }
+            // `-PclientDir=run-client` runs the client in its own folder, so it can join a runServer started from run/;
+            // `-PquickServer=host:port` joins a server, `-PwindowSize=1920x1080` sets the window size.
+            if (project.hasProperty('clientDir')) {
+                workingDirectory project.file(project.property('clientDir'))
+            }
+            if (project.hasProperty('quickServer')) {
+                args '--quickPlayMultiplayer', project.property('quickServer')
+            }
+            if (project.hasProperty('windowSize')) {
+                def size = project.property('windowSize').toString().split('x')
+                args '--width', size[0], '--height', size[1]
+            }
+        }
+
+        server {
+            if (project.hasProperty('serverDir')) {
+                workingDirectory project.file(project.property('serverDir'))
+            }
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// ${file.jarVersion} must resolve in exploded runClient/runServer directories as well as in the release jar.
+// This source set belongs to development runs only, so the release jar still has Gradle's own single manifest.
+tasks.register('writeDevManifest') {
+    def target = layout.buildDirectory.file('generated/devManifest/META-INF/MANIFEST.MF')
+    inputs.property('modVersion', mod_version)
+    outputs.file(target)
+    doLast {
+        def file = target.get().asFile
+        file.parentFile.mkdirs()
+        file.text = "Manifest-Version: 1.0\r\nImplementation-Version: ${mod_version}\r\n\r\n"
+    }
+}
+tasks.named('processDevManifestResources') { dependsOn 'writeDevManifest' }
+
+repositories {
+    // No exclusiveContent{} here: it would hide ForgeGradle's local repository of deobfuscated mods.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+// Optional integrations. They are compiled against but not required at runtime; to test one in the dev client
+// pass its key, e.g. `gradlew runClient -Pcompat=epicfight,bettercombat` (or -Pcompat=all).
+def compatMods = [
+        bettercombat: ['maven.modrinth:better-combat:1.9.0+1.20.1-forge',
+                       'maven.modrinth:playeranimator:1.0.2-rc1+1.20-forge',
+                       'maven.modrinth:cloth-config:11.1.136+forge'],
+        epicfight   : ['maven.modrinth:epic-fight:20.14.17-mc1.20.1-forge'],
+        tacz        : ['maven.modrinth:timeless-and-classics-zero:1.1.8-hotfix2'],
+        cgm         : ['curse.maven:mrcrayfishs-gun-mod-unofficial-945471:8399743',
+                       'curse.maven:framework-549225:7573740'],
+        curios      : ['maven.modrinth:curios:5.14.1+1.20.1'],
+        irons       : ['maven.modrinth:irons-spells-n-spellbooks:cBUZsds9',
+                       'maven.modrinth:irons-lib:GxKHQobH',
+                       'maven.modrinth:curios:5.14.1+1.20.1',
+                       'maven.modrinth:geckolib:aC5KMoNg',
+                       'maven.modrinth:playeranimator:1.0.2-rc1+1.20-forge'],
+        // Pin the Forge 1.20.1 file ID: the version-number coordinate can resolve to another loader/Java 21.
+        geckolib    : ['maven.modrinth:geckolib:aC5KMoNg'], // geckolib-forge-1.20.1-4.8.4.jar, Java 17
+        // Representative GeoEntity for integration checks; never required by the release jar.
+        geckotest   : ['maven.modrinth:enderman-overhaul:yjxych8u',
+                       'maven.modrinth:resourceful-lib:OhsHaCcW',
+                       'maven.modrinth:resourceful-config:DERs8u7v'],
+        geckotest8  : ['maven.modrinth:the-graveyard-forge:Q66WyQ3F',
+                       'maven.modrinth:creeper-overhaul:Ap1DSAzz'],
+]
+def enabledCompat = (project.findProperty('compat') ?: '').toString().split(',')*.trim().findAll { it }
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    compatMods.each { key, coordinates ->
+        coordinates.each { coordinate ->
+            compileOnly fg.deobf(coordinate)
+            if (enabledCompat.contains(key) || (enabledCompat.contains('all') && !key.startsWith('geckotest'))) {
+                runtimeOnly fg.deobf(coordinate)
+            }
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+// Both language files must define exactly the same keys; checked on every resource build.
+tasks.register('checkLang') {
+    def langDir = file("src/main/resources/assets/${mod_id}/lang")
+    inputs.dir langDir
+    doLast {
+        def slurper = new groovy.json.JsonSlurper()
+        def en = slurper.parse(new File(langDir, 'en_us.json')).keySet()
+        def ru = slurper.parse(new File(langDir, 'ru_ru.json')).keySet()
+        def onlyEn = en - ru
+        def onlyRu = ru - en
+        if (onlyEn || onlyRu) {
+            throw new GradleException("Language files differ. Only in en_us: ${onlyEn}; only in ru_ru: ${onlyRu}")
+        }
+    }
+}
+tasks.named('processResources') { dependsOn 'checkLang' }
+
+tasks.register('checkSettingsSearch', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.ksorgh.yblknpc.client.gui.editor.search.SettingsSearchTest'
+}
+tasks.named('check') { dependsOn 'checkSettingsSearch' }
+tasks.register('checkModels', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.ksorgh.yblknpc.model.ModelsTest'
+}
+tasks.named('check') { dependsOn 'checkModels' }
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+
+    finalizedBy 'reobfJar'
+}
+
+// Addons (YBLK Traders) develop against this mod from the local Maven repository: `gradlew publishToMavenLocal`
+// publishes the reobfuscated jar as com.ksorgh.yblknpc:yblk_npc:<version>, which they add with fg.deobf.
+tasks.withType(AbstractPublishToMaven).configureEach { dependsOn 'reobfJar' }
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifact jar
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/mcmodsrepo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:removal']
+}
