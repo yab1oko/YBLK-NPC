@@ -143,7 +143,21 @@ public class UiTextField extends UiElement {
             applyColors();
         }
         UiRender.pushScissor(g, x + 2, y, width - 4, height);
-        box.render(g, mouseX, mouseY, partialTick);
+        if ("light".equals(Theme.current().id())) {
+            // EditBox always asks for shadowed text, even on a light field. Keep its cursor and selection logic.
+            GuiGraphics field = new GuiGraphics(net.minecraft.client.Minecraft.getInstance(), g.bufferSource()) {
+                @Override public int drawString(net.minecraft.client.gui.Font font, net.minecraft.util.FormattedCharSequence text,
+                                                int x, int y, int color) { return g.drawString(font, text, x, y, color, false); }
+                @Override public int drawString(net.minecraft.client.gui.Font font, Component text, int x, int y, int color) {
+                    return g.drawString(font, text, x, y, color, false);
+                }
+                @Override public int drawString(net.minecraft.client.gui.Font font, String text, int x, int y, int color) {
+                    return g.drawString(font, text, x, y, color, false);
+                }
+            };
+            field.pose().last().pose().set(g.pose().last().pose());
+            box.render(field, mouseX, mouseY, partialTick);
+        } else box.render(g, mouseX, mouseY, partialTick);
         UiRender.popScissor(g);
     }
 
