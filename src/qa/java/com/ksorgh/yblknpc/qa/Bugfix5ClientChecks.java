@@ -69,6 +69,7 @@ public final class Bugfix5ClientChecks {
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
+        if(Boolean.getBoolean("yblk_npc.qaR4Gui")) return;
         if(Boolean.getBoolean("yblk_npc.qaFull")||Boolean.getBoolean("yblk_npc.qaFullClient"))return;
         if (Boolean.getBoolean("yblk_npc.qa6") || Boolean.getBoolean("yblk_npc.qa7") || Boolean.getBoolean("yblk_npc.qa8")) return;
         if (event.phase != TickEvent.Phase.END || finished) return;

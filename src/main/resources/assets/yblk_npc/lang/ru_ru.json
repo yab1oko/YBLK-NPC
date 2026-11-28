@@ -1,4 +1,10 @@
 {
+  "yblk_npc.navigation.surface": "Y ног %s · Y узла %s · %s",
+  "yblk_npc.navigation.velocity": "Скорость %s · медленных тиков %s · %s",
+  "yblk_npc.navigation.airborne": "в воздухе",
+  "yblk_npc.navigation.blocked": "упёрся",
+  "yblk_npc.navigation.ground": "на земле",
+
   "gui.yblk_npc.editor.role.type.recruiter": "Рекрутёр",
   "gui.yblk_npc.editor.role.type.recruiter.hint": "Предлагает спутников из выбранной вкладки шаблонов.",
   "gui.yblk_npc.role.recruiter.title": "%s · Набор спутников",

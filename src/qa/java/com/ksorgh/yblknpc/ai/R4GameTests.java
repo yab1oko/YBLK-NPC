@@ -64,6 +64,8 @@ public final class R4GameTests {
         h.assertTrue(units.size()==1 && wallet.money()==4,"purchase or ownership failed");
         com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
         h.assertTrue(wallet.money()==4 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"cap bypassed");
+        com.ksorgh.yblknpc.role.RoleService.tick(units.get(0));
+        h.assertTrue(units.get(0).hire()!=null,"companion lost contract on role tick");
         units.get(0).kill();
         h.runAfterDelay(30,()->{
             com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
