@@ -151,16 +151,9 @@ public class VanillaTheme implements UiTheme {
     /** The game's checkbox texture at its own 20x20 size (scaled down it loses pixels), centered on the control. */
     @Override
     public boolean drawToggle(GuiGraphics g, float x, float y, float w, float h, boolean on, float hover, boolean enabled) {
-        int size = 20;
-        int bx = Math.round(x + w - size);
-        int by = Math.round(y + (h - size) / 2.0F);
-        blit(() -> {
-            if (!enabled) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, UiRender.alpha() * 0.5F);
-            }
-            g.blit(CHECKBOX, bx, by, size, size, hover > 0.5F ? 20.0F : 0.0F, on ? 20.0F : 0.0F, 20, 20, 64, 64);
-        });
-        return true;
+        int trackHeight = Math.min(14, Math.round(h));
+        return drawSlider(g, Math.round(x), Math.round(y + (h - trackHeight) / 2),
+                Math.round(w), trackHeight, on ? 1 : 0, hover, enabled);
     }
 
     /** The game's slider: its track texture and the button-like handle. */
