@@ -769,6 +769,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     }
 
     public void setHire(@Nullable HireState state) {
+        if (state == null && hire != null && level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
+            com.ksorgh.yblknpc.role.Recruiter.release(serverLevel, getUUID());
         hire = state;
     }
 
@@ -1282,6 +1284,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
+            if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
+                com.ksorgh.yblknpc.role.Recruiter.release(serverLevel, getUUID());
             boss.close();
             RoleService.stopMusic(this);
             if (reason == RemovalReason.DISCARDED) {

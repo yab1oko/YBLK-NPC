@@ -55,7 +55,16 @@ public final class RoleTab extends EditorTab {
         } else if (type == RoleTypes.BANK) {
             form.text("bank_id", () -> data.bankId, value -> data.bankId = value.trim()).maxLength(64);
             form.integer("bank_rows", 1, 6, () -> data.bankRows, value -> data.bankRows = value);
-        } else if (type == RoleTypes.FOLLOWER) {
+         } else if (type == RoleTypes.RECRUITER) {
+            form.text("recruitTab", () -> data.recruitTab, value -> data.recruitTab = value.trim()).maxLength(32);
+            form.text("recruitFaction", () -> data.recruitFaction, value -> data.recruitFaction = value.trim()).maxLength(64);
+            form.number("hire_price", 0, 1000000000, 1, () -> data.hirePrice, value -> data.hirePrice = (long)value);
+            form.integer("recruitOwnerLimit", 1, 1024, () -> data.recruitOwnerLimit, value -> data.recruitOwnerLimit = value);
+            form.integer("recruitTotalLimit", 0, 1024, () -> data.recruitTotalLimit, value -> data.recruitTotalLimit = value);
+            form.integer("recruitCooldown", 0, 72000, () -> data.recruitCooldown, value -> data.recruitCooldown = value);
+            form.integer("recruitDaily", 0, 1024, () -> data.recruitDaily, value -> data.recruitDaily = value);
+            form.integer("recruitReputation", -100000, 100000, () -> data.recruitReputation, value -> data.recruitReputation = value);
+            } else if (type == RoleTypes.FOLLOWER) {
             form.item("hire_item", () -> data.hireItem, stack -> data.hireItem = stack);
             form.number("hire_price", 0, 1_000_000_000, 1, () -> data.hirePrice, value -> data.hirePrice = (long) value);
             form.integer("hire_minutes", 0, 525600, () -> data.hireMinutes, value -> data.hireMinutes = value);

@@ -64,6 +64,7 @@ public final class RoleService {
 
     public static void init() {
         NpcSquads.init();
+        NbtTransfer.registerServer("recruit_buy", Recruiter::buy);
         NbtTransfer.registerServer(CHANNEL_FOLLOWER_ACTION, RoleService::followerAction);
         NbtTransfer.registerServer(CHANNEL_TRAVEL, RoleService::travel);
         ResourceGiver.init();
@@ -73,6 +74,7 @@ public final class RoleService {
     public static boolean interact(ServerPlayer player, NpcEntity npc) {
         RoleData role = npc.role();
         RoleType<?> type = role.type;
+        if (type == RoleTypes.RECRUITER) { Recruiter.open(player, npc); return true; }
         if (type == RoleTypes.BANK) {
             // Sneak-clicking a banker with currency in hand puts it into the wallet.
             if (player.isShiftKeyDown() && Currency.matches(player.getMainHandItem())) {
@@ -148,7 +150,7 @@ public final class RoleService {
         return entity instanceof NpcEntity npc && npc.isAlive() && npc.distanceToSqr(player) < 100.0 ? npc : null;
     }
 
-    private static boolean hostile(NpcEntity npc, ServerPlayer player) {
+    static boolean hostile(NpcEntity npc, ServerPlayer player) {
         Faction faction = FactionManager.get(player.server).getOrNeutral(npc.factionId());
         return faction.isHostileTo(Reputation.tier(player, faction.id()));
     }

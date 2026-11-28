@@ -7,6 +7,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class ServerConfig {
     public static final ForgeConfigSpec.BooleanValue SHARE_MODELS;
     public static final ForgeConfigSpec.IntValue MAX_MODEL_KB;
+    public static final ForgeConfigSpec.IntValue GLOBAL_RECRUITS;
     public static final ForgeConfigSpec SPEC;
 
     public static final ForgeConfigSpec.IntValue EDIT_PERMISSION_LEVEL;
@@ -181,6 +182,7 @@ public final class ServerConfig {
                 .defineInRange("intervalSeconds", 30, 1, 3600);
         builder.pop();
 
+        GLOBAL_RECRUITS = builder.defineInRange("recruiter.globalPlayerLimit", 16, 1, 1024);
         SPEC = builder.build();
     }
 
