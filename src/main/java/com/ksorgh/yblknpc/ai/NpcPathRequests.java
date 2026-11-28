@@ -170,11 +170,15 @@ public final class NpcPathRequests {
     }
 
     private boolean stalled(Path current, long now) {
-        if (current != progressPath || progressNode != current.getNextNodeIndex()
-                || progressPos == null || npc.position().distanceToSqr(progressPos) >= 0.0625) {
+        boolean pushing = npc.horizontalCollision && npc.getNavigation() instanceof NpcNavigation;
+        Vec3 delta = progressPos == null ? Vec3.ZERO : npc.position().subtract(progressPos);
+        double movement = pushing ? delta.horizontalDistanceSqr() : delta.lengthSqr();
+        if (current != progressPath || progressPos == null || movement >= 0.0625
+                || !pushing && progressNode != current.getNextNodeIndex()) {
             resetProgress(current, now);
         }
-        return now - progressTick >= npc.behavior().pathStuckTimeout();
+        int timeout = npc.behavior().pathStuckTimeout();
+        return now - progressTick >= (pushing ? Math.min(timeout, 20) : timeout);
     }
 
     private void resetProgress(@Nullable Path current, long now) {
