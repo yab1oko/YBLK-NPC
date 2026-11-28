@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "yblk_npc_fabric_qa",
+  "name": "YBLK NPC Fabric tests",
+  "version": "1.0.0",
+  "environment": "*",
+  "license": "MIT",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.ksorgh.yblknpc.ai.FabricRouteTests"
+    ],
+    "main": [
+      "com.ksorgh.yblknpc.network.NbtTransport::register",
+      "com.ksorgh.yblknpc.qa.TransferProbe::server"
+    ],
+    "client": [
+      "com.ksorgh.yblknpc.network.ClientNbtTransport::register",
+      "com.ksorgh.yblknpc.qa.ClientTransferProbe::init"
+    ]
+  },
+  "depends": {
+    "fabric-api": "*",
+    "minecraft": "1.20.1"
+  }
+}

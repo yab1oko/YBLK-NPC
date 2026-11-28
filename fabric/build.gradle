@@ -1,0 +1,106 @@
+plugins { id 'fabric-loom' version '1.9-SNAPSHOT' }
+
+def release = new Properties()
+file('../gradle.properties').withInputStream { release.load(it) }
+version = release.mod_version
+group = release.mod_group_id
+base.archivesName = 'yblk_npc-fabric'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${release.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.9'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.1+1.20.1'
+}
+
+// Compile the original implementations against unpatched Minecraft with Loom.
+sourceSets.main.java {
+    srcDir '../src/main/java'
+    include 'com/ksorgh/yblknpc/network/Nbt*.java','com/ksorgh/yblknpc/network/ClientNbtTransport.java'
+    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/network/NbtTransport.java').canonicalFile }
+    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/platform/ModelPaths.java').canonicalFile }
+    include 'com/ksorgh/yblknpc/platform/ModelPaths.java','com/ksorgh/yblknpc/model/ModelLibrary.java','com/ksorgh/yblknpc/model/ClipMapping.java','com/ksorgh/yblknpc/data/AppearanceData.java','com/ksorgh/yblknpc/data/ModelMobData.java','com/ksorgh/yblknpc/data/ModelAnimationProfile.java','com/ksorgh/yblknpc/client/gui/editor/search/SettingsSearch.java'
+    include 'com/ksorgh/yblknpc/data/SectionData.java', 'com/ksorgh/yblknpc/data/NbtUtil.java',
+            'com/ksorgh/yblknpc/data/AttackAnimations.java','com/ksorgh/yblknpc/data/ModelAnimationData.java',
+            'com/ksorgh/yblknpc/model/ModelClipNames.java','com/ksorgh/yblknpc/model/ModelDefinition.java',
+            'com/ksorgh/yblknpc/model/AnimationCurves.java','com/ksorgh/yblknpc/model/BlockbenchImporter.java',
+            'com/ksorgh/yblknpc/fabric/**'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar { from('../LICENSE') }
+
+sourceSets.test.java {
+    srcDir '../src/test/java'
+    include 'com/ksorgh/yblknpc/model/**','com/ksorgh/yblknpc/client/gui/editor/search/SettingsSearchTest.java'
+}
+['checkModels':'com.ksorgh.yblknpc.model.ModelsTest','checkSettingsSearch':'com.ksorgh.yblknpc.client.gui.editor.search.SettingsSearchTest'].each { taskName, entry ->
+    tasks.register(taskName, JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = entry
+        workingDir '..'
+    }
+    check.dependsOn taskName
+}
+
+sourceSets.main.java.include 'com/ksorgh/yblknpc/ai/FlatWalkSegment.java'
+sourceSets {
+    gameTest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+loom {
+    mods {
+        yblk_npc_fabric_qa { sourceSet sourceSets.gameTest }
+    }
+    runs {
+        gameTestServer {
+            server()
+            name "Fabric GameTest"
+            source sourceSets.gameTest
+            runDir "build/gametest"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${file('build/gametest/results.xml').absolutePath}"
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach { javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) } }
+repositories { maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } } }
+dependencies {
+    modCompileOnly 'maven.modrinth:better-combat:OtwNg4r4'
+    modCompileOnly 'maven.modrinth:geckolib:rt5We1KU'
+}
+
+loom.runs {
+    gameTestClient {
+        client()
+        name "Fabric integrated networking test"
+        source sourceSets.gameTest
+        runDir "build/qa-client"
+        programArgs '--quickPlaySingleplayer', 'NetworkQA'
+    }
+}
+tasks.named('runGameTestClient') {
+    dependsOn 'runGameTestServer'
+    doFirst {
+        def sourceWorld = file('build/gametest/world')
+        if (!new File(sourceWorld,'level.dat').isFile()) throw new GradleException('Missing Fabric GameTest world')
+        copy {
+            from sourceWorld
+            into file('build/qa-client/saves/NetworkQA')
+            exclude 'session.lock'
+        }
+    }
+}
+
+if (providers.gradleProperty('withCombatAndGecko').isPresent()) {
+    dependencies {
+        modRuntimeOnly 'maven.modrinth:better-combat:OtwNg4r4'
+        modRuntimeOnly 'maven.modrinth:playeranimator:yDqYTUaf'
+        modRuntimeOnly 'maven.modrinth:cloth-config:2xQdCMyG'
+        modRuntimeOnly 'maven.modrinth:geckolib:rt5We1KU'
+    }
+}

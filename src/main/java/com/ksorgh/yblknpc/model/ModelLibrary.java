@@ -1,7 +1,7 @@
 package com.ksorgh.yblknpc.model;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.fml.loading.FMLPaths;
+import com.ksorgh.yblknpc.platform.ModelPaths;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -16,7 +16,7 @@ public final class ModelLibrary {
     private ModelLibrary() { }
 
     public static Path folder() {
-        Path path = FMLPaths.CONFIGDIR.get().resolve("yblk_npc/models");
+        Path path = ModelPaths.config().resolve("yblk_npc/models");
         try {
             Files.createDirectories(path);
             Path readme = path.resolve("README_models.txt");

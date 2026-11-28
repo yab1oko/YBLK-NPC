@@ -62,17 +62,17 @@ public final class ModelsTest {
         settings.mode = com.ksorgh.yblknpc.data.ModelAnimationData.Mode.ORIGINAL;
         settings.overrides.add(State.WALK);
         settings.mappings.put(State.WALK, "SM-MOVE-FORWARD");
-        check(com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.mapped(settings, source, State.WALK).equals("SM-MOVE-FORWARD"), "explicit original-mode override");
+        check(ClipMapping.mapped(settings, source, State.WALK).equals("SM-MOVE-FORWARD"), "explicit original-mode override");
         settings.mappings.put(State.WALK, "removed_clip");
-        check(com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.mapped(settings, source, State.WALK).equals("move_forward"), "missing saved clip resolves to Auto");
+        check(ClipMapping.mapped(settings, source, State.WALK).equals("move_forward"), "missing saved clip resolves to Auto");
         settings.mode = com.ksorgh.yblknpc.data.ModelAnimationData.Mode.AUTO;
         settings.overrides.clear();
         settings.mappings.put(State.WALK, "animation.test.attack");
-        check(com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.mapped(settings, fixture, State.WALK).equals("animation.test.attack")
-                && com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.hasOverride(settings, fixture, State.WALK), "imported legacy selection remains visible and active");
+        check(ClipMapping.mapped(settings, fixture, State.WALK).equals("animation.test.attack")
+                && ClipMapping.hasOverride(settings, fixture, State.WALK), "imported legacy selection remains visible and active");
         settings.mappings.put(State.WALK, "-");
-        check(com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.mapped(settings, fixture, State.WALK).isEmpty()
-                && com.ksorgh.yblknpc.client.model.ModelAnimationPlayer.hasOverride(settings, fixture, State.WALK), "imported legacy None remains selected");
+        check(ClipMapping.mapped(settings, fixture, State.WALK).isEmpty()
+                && ClipMapping.hasOverride(settings, fixture, State.WALK), "imported legacy None remains selected");
     }
     private static void check(boolean value,String label){if(!value)throw new AssertionError(label);checks++;}
     private static void reject(Runnable action,String label){try{action.run();throw new AssertionError(label);}catch(IllegalArgumentException expected){checks++;}}
