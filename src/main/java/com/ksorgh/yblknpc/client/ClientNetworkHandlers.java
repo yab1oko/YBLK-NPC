@@ -127,6 +127,7 @@ public final class ClientNetworkHandlers {
             }
         });
         NbtTransfer.registerClient(com.ksorgh.yblknpc.quest.QuestRewardChoices.OFFER,tag->Minecraft.getInstance().setScreen(new com.ksorgh.yblknpc.client.gui.screen.QuestRewardScreen(tag)));
+        NbtTransfer.registerClient("recruit_open", tag -> Minecraft.getInstance().setScreen(new TransportScreen(tag)));
         NbtTransfer.registerClient(RoleService.CHANNEL_TRANSPORT, tag -> Minecraft.getInstance().setScreen(new TransportScreen(tag)));
         NbtTransfer.registerClient(NpcTemplates.CHANNEL_INDEX, tag -> {
             ClientIndex.onTemplates(tag.getList("Templates", 10));

@@ -21,7 +21,7 @@ public class TransportScreen extends UiScreen {
     private final CompoundTag offer;
 
     public TransportScreen(CompoundTag offer) {
-        super(Lang.gui("role.transporter.title", offer.getString("Name")), null);
+        super(Lang.gui(offer.getBoolean("Recruit") ? "role.recruiter.title" : "role.transporter.title", offer.getString("Name")), null);
         this.offer = offer;
     }
 
@@ -36,7 +36,8 @@ public class TransportScreen extends UiScreen {
         UiPanel panel = ui.root().add(new UiPanel().title(title));
         panel.setBounds(px, py, w, h);
         int top = panel.contentTop() + 4;
-        long money = ClientFactions.balance();
+        boolean recruiting = offer.getBoolean("Recruit");
+        long money = recruiting ? offer.getLong("Balance") : ClientFactions.balance();
         panel.add(new UiLabel(Lang.gui("trade.money", Currency.format(money))).color(Theme.WARNING)).setBounds(px + 10, top, w - 20, 10);
 
         UiScrollPanel list = panel.add(new UiScrollPanel());
@@ -54,9 +55,10 @@ public class TransportScreen extends UiScreen {
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("Npc", offer.getInt("Npc"));
                 tag.putInt("Index", index);
-                NbtTransfer.sendToServer(RoleService.CHANNEL_TRAVEL, tag);
+                tag.putString("Template", destination.getString("Id"));
+                NbtTransfer.sendToServer(recruiting ? "recruit_buy" : RoleService.CHANNEL_TRAVEL, tag);
                 onClose();
-            })).setEnabled(money >= price).tooltip(Component.literal(destination.getString("Dimension")))
+            })).setEnabled(money >= price && destination.getString("Lock").isEmpty()).tooltip(recruiting ? (destination.getString("Lock").isEmpty() ? label : Lang.gui("recruit." + destination.getString("Lock"))) : Component.literal(destination.getString("Dimension")))
                     .setBounds(px + 10, y, w - 26, Theme.CONTROL_HEIGHT);
             y += Theme.CONTROL_HEIGHT + 4;
         }
