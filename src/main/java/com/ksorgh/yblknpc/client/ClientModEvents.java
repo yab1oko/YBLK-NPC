@@ -30,6 +30,10 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            if (com.ksorgh.yblknpc.compat.CompatHooks.isLoaded(com.ksorgh.yblknpc.compat.CompatHooks.GECKOLIB))
+                com.ksorgh.yblknpc.compat.geckolib.GeckoAnimationDiagnostics.watchWhen(com.ksorgh.yblknpc.client.debug.GeoAnimationHud::isWatching);
+            com.ksorgh.yblknpc.client.debug.GeoAnimationHud.setTool(com.ksorgh.yblknpc.item.NpcDebugWandItem::isHolding);
+            com.ksorgh.yblknpc.client.render.PathRenderer.setAdditionalTool(stack -> stack.getItem() instanceof com.ksorgh.yblknpc.item.NpcDebugWandItem);
             com.ksorgh.yblknpc.entity.NpcEntity.addClientTicker(com.ksorgh.yblknpc.client.render.DisguiseRenderer::tick);
             MenuScreens.register(ModMenus.NPC_INVENTORY.get(), NpcInventoryScreen::new);
             MenuScreens.register(ModMenus.NPC_TRADE.get(), NpcTradeScreen::new);
@@ -45,7 +49,7 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAbove(VanillaGuiOverlay.CHAT_PANEL.id(), "quest_tracker", QuestTracker::render);
+        event.registerAbove(VanillaGuiOverlay.CHAT_PANEL.id(), "quest_tracker", (gui,g,t,w,h) -> QuestTracker.render(g,t,w,h));
     }
 
     @SubscribeEvent

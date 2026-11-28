@@ -7,13 +7,9 @@ import com.ksorgh.yblknpc.network.NbtTransfer;
 import com.ksorgh.yblknpc.util.Lang;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import java.util.*;
 
 /** One pending offer per player. The nonce and quest fingerprint make claims single-use and edit-safe. */
-@Mod.EventBusSubscriber(modid=YblkNpc.MODID)
 public final class QuestRewardChoices {
     public static final String OFFER="quest_reward_offer",CHOOSE="quest_reward_choose",REQUEST="quest_reward_request";
     private record Pending(UUID token,String quest,int fingerprint,String dimension,UUID npc,long until) { }
@@ -50,6 +46,6 @@ public final class QuestRewardChoices {
         QuestService.refresh(player,quest);if(QuestService.state(player,quest.id)!=QuestState.READY)return;
         PENDING.remove(player.getUUID());QuestService.claimRewardChoices(player,quest,npc,selected);
     }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){PENDING.remove(event.getEntity().getUUID());}
-    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent event){PENDING.clear();}
+    public static void logout(java.util.UUID player){PENDING.remove(player);}
+    public static void stopped(){PENDING.clear();}
 }

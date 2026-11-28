@@ -1,10 +1,8 @@
 package com.ksorgh.yblknpc.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * An NPC starts a Better Combat attack: which of Better Combat's animations to play, with which hand, how long the
@@ -33,7 +31,7 @@ public record AttackAnimationPacket(int entity, String animation, boolean offHan
                 Math.max(1.0F, Math.min(buf.readFloat(), 200.0F)), Math.max(0.0F, Math.min(buf.readFloat(), 1.0F)));
     }
 
-    public static void handle(AttackAnimationPacket packet, Supplier<NetworkEvent.Context> context) {
+    public static void handle(AttackAnimationPacket packet) {
         clientHandler.accept(packet);
     }
 }

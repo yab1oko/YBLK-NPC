@@ -42,7 +42,7 @@ public final class Recruiter extends SavedData {
     }
     private String lock(ServerPlayer player, NpcEntity npc) {
         var role = npc.role();
-        if (RoleService.hostile(npc,player) || !role.recruitFaction.isEmpty() &&
+        if (com.ksorgh.yblknpc.faction.Reputation.hostile(npc,player) || !role.recruitFaction.isEmpty() &&
                 com.ksorgh.yblknpc.faction.Reputation.get(player,role.recruitFaction) < role.recruitReputation) return "reputation";
         if (!Currency.canPay(player,role.hirePrice)) return "cost";
         var record = history.getCompound(key(player,npc));
@@ -107,7 +107,7 @@ public final class Recruiter extends SavedData {
             unit.setHire(new HireState(player.getUUID(),player.getGameProfile().getName(),pos.immutable()));
             if (!level.addFreshEntity(unit)) break;
             if (!Currency.pay(player,npc.role().hirePrice)) { unit.discard(); break; }
-            NpcSquads.join(player,unit);
+            SquadFormation.join(player,unit);
             var entry = new CompoundTag();
             entry.putUUID("Owner",player.getUUID()); entry.putUUID("Recruiter",npc.getUUID());
             ledger.living.put(unit.getStringUUID(),entry);

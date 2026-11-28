@@ -37,13 +37,13 @@ public final class ModNetwork {
                 .consumerMainThread(NpcActionPacket::handle).add();
         CHANNEL.messageBuilder(SpeechPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SpeechPacket::encode).decoder(SpeechPacket::decode)
-                .consumerMainThread(SpeechPacket::handle).add();
+                .consumerMainThread((packet, context) -> SpeechPacket.handle(packet)).add();
         CHANNEL.messageBuilder(CustomSoundPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CustomSoundPacket::encode).decoder(CustomSoundPacket::decode)
-                .consumerMainThread(CustomSoundPacket::handle).add();
+                .consumerMainThread((packet, context) -> CustomSoundPacket.handle(packet)).add();
         CHANNEL.messageBuilder(AttackAnimationPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AttackAnimationPacket::encode).decoder(AttackAnimationPacket::decode)
-                .consumerMainThread(AttackAnimationPacket::handle).add();
+                .consumerMainThread((packet, context) -> AttackAnimationPacket.handle(packet)).add();
     }
 
     public static void sendToServer(Object packet) {

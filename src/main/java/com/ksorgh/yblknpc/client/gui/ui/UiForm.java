@@ -3,7 +3,7 @@ package com.ksorgh.yblknpc.client.gui.ui;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import com.ksorgh.yblknpc.platform.DevEnvironment;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
@@ -115,7 +115,7 @@ public final class UiForm {
     /** In development, reports keys missing from the language file once, so gaps are noticed while testing. */
     public static Component checked(String path) {
         String full = Lang.key("gui", path);
-        if (!FMLEnvironment.production && !I18n.exists(full) && REPORTED.add(full)) {
+        if (DevEnvironment.enabled() && !I18n.exists(full) && REPORTED.add(full)) {
             LOGGER.warn("Missing translation: {}", full);
         }
         return Lang.gui(path);
@@ -123,7 +123,7 @@ public final class UiForm {
 
     /** The same check for a full translation key. */
     public static Component checkedKey(String key) {
-        if (!FMLEnvironment.production && !I18n.exists(key) && REPORTED.add(key)) {
+        if (DevEnvironment.enabled() && !I18n.exists(key) && REPORTED.add(key)) {
             LOGGER.warn("Missing translation: {}", key);
         }
         return Component.translatable(key);

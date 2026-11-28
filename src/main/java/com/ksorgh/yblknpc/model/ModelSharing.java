@@ -1,19 +1,13 @@
 package com.ksorgh.yblknpc.model;
 
-import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.config.ServerConfig;
 import com.ksorgh.yblknpc.network.NbtTransfer;
 import com.ksorgh.yblknpc.util.NpcPermissions;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import java.util.*;
 
 /** Explicit server catalog + on-demand bounded asset transfer over the existing chunked NBT channel. */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class ModelSharing {
     public static final String CATALOG = "model_catalog", REQUEST = "model_request", DATA = "model_data", RELOAD = "model_reload";
     private static ModelLibrary.Scan library = new ModelLibrary.Scan(Map.of(), Map.of());
@@ -51,9 +45,8 @@ public final class ModelSharing {
 
     public static void reload() { library = ModelLibrary.scan(ModelLibrary.folder(), limit()); }
 
-    @SubscribeEvent public static void started(ServerStartedEvent event) { LAST_REQUEST.clear(); reload(); }
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer player) sendCatalog(player); }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { LAST_REQUEST.remove(event.getEntity().getUUID()); }
+    public static void started() { LAST_REQUEST.clear(); reload(); }
+    public static void logout(UUID player) { LAST_REQUEST.remove(player); }
 
     public static void sendCatalog(ServerPlayer player) {
         CompoundTag tag = new CompoundTag(); ListTag models = new ListTag();

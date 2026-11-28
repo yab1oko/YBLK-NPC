@@ -31,7 +31,7 @@ public final class NpcSquads {
         Actions.register(ActionType.of("companion_menu",List.of(),(cfg,ctx)->{if(ctx.npc()!=null&&ctx.player()!=null&&ctx.npc().role().type==RoleTypes.FOLLOWER){ctx.closeDialog();RoleService.sendFollower(ctx.player(),ctx.npc());}}));
         Actions.register(ActionType.of("companion_order",List.of(Param.text("Order","follow"),Param.bool("Squad",false)),(cfg,ctx)->{if(ctx.npc()!=null&&ctx.player()!=null)command(ctx.player(),ctx.npc(),cfg.getString("Order"),cfg.getBoolean("Squad"),new CompoundTag());}));
     }
-    public static List<NpcEntity> owned(ServerPlayer player){return player.serverLevel().getEntitiesOfClass(NpcEntity.class,player.getBoundingBox().inflate(64,32,64),n->n.hire()!=null&&n.hire().owner.equals(player.getUUID())&&n.isAlive()).stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(64).toList();}
+    public static List<NpcEntity> owned(ServerPlayer player) { return SquadFormation.owned(player); }
     public static NpcEntity resolve(ServerPlayer player,int id){return owned(player).stream().filter(n->n.getId()==id).findFirst().orElse(null);}
     public static void fillMenu(ServerPlayer player,NpcEntity npc,CompoundTag tag){
         var list=new ListTag();for(var member:owned(player)){var row=new CompoundTag();row.putInt("Id",member.getId());row.putString("Name",member.getName().getString());list.add(row);}tag.put("Followers",list);
@@ -39,15 +39,9 @@ public final class NpcSquads {
         else if(player.getLastHurtMob()!=null)tag.putInt("Target",player.getLastHurtMob().getId());
         if(npc.hire()!=null&&npc.hire().leader!=null)tag.putUUID("Leader",npc.hire().leader);
     }
-    public static void join(ServerPlayer player,NpcEntity npc){
-        var roster=owned(player);var leader=roster.stream().filter(n->n!=npc&&n.hire().leader!=null&&n.hire().leader.equals(n.getUUID())).findFirst().orElse(null);
-        npc.hire().leader=leader==null?npc.getUUID():leader.getUUID();npc.hire().formationSlot=leader==null?0:roster.stream().filter(n->n.hire().leader!=null&&n.hire().leader.equals(leader.getUUID())).mapToInt(n->n.hire().formationSlot).max().orElse(0)+1;
-    }
-    public static NpcEntity leader(NpcEntity npc){var hire=npc.hire();if(hire==null||hire.leader==null||hire.leader.equals(npc.getUUID())||!(npc.level() instanceof ServerLevel level))return null;var entity=level.getEntity(hire.leader);return entity instanceof NpcEntity leader&&leader.isAlive()&&leader.hire()!=null&&leader.hire().owner.equals(hire.owner)?leader:null;}
-    public static Vec3 destination(NpcEntity npc,LivingEntity target){
-        var leader=leader(npc);if(leader==null||leader!=target)return target.position();int index=Math.max(0,npc.hire().formationSlot-1);double spacing=npc.role().formationSpacing;
-        var offset=new Vec3((index%4-1.5)*spacing,0,(index/4+1)*spacing).yRot((float)-Math.toRadians(leader.getYRot()));return leader.position().add(offset);
-    }
+    public static void join(ServerPlayer player, NpcEntity npc) { SquadFormation.join(player, npc); }
+    public static NpcEntity leader(NpcEntity npc) { return SquadFormation.leader(npc); }
+    public static Vec3 destination(NpcEntity npc, LivingEntity target) { return SquadFormation.destination(npc, target); }
     public static boolean command(ServerPlayer player,NpcEntity selected,String action,boolean squad,CompoundTag payload){
         if(selected.hire()==null||!selected.hire().owner.equals(player.getUUID())||selected.level()!=player.level()||player.distanceToSqr(selected)>64*64)return false;
         var members=squad?owned(player).stream().filter(n->Objects.equals(n.hire().leader,selected.hire().leader)||n==selected).toList():List.of(selected);

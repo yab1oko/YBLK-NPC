@@ -12,8 +12,8 @@ import com.ksorgh.yblknpc.util.Lang;
 
 /** Reading and changing player reputation; every change from kills, trades, dialogs, quests and scripts goes here. */
 public final class Reputation {
-    public static final int MIN = -10000;
-    public static final int MAX = 10000;
+    public static final int MIN = ReputationRules.MIN;
+    public static final int MAX = ReputationRules.MAX;
 
     private Reputation() {
     }
@@ -79,5 +79,9 @@ public final class Reputation {
         if (ReputationTier.of(before, limits) != tier) {
             player.sendSystemMessage(Lang.msg("reputation.tier_changed", name, tierName));
         }
+    }
+    public static boolean hostile(NpcEntity npc, ServerPlayer player) {
+        Faction faction = FactionManager.get(player.server).getOrNeutral(npc.factionId());
+        return faction.isHostileTo(Reputation.tier(player, faction.id()));
     }
 }

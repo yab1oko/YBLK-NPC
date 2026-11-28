@@ -56,9 +56,9 @@ public final class GeckoImportedRenderer {
     private static final class Scene implements GeoAnimatable {
         final WeakReference<NpcEntity> npc;final String hash;
         final AnimatableInstanceCache cache=GeckoLibUtil.createInstanceCache(this);
-        final GeckoModelBridge.SyncedController<Scene> controller;
+        final SyncedController<Scene> controller;
         ModelAnimationPlayer.Selection selection;ResourceLocation texture;
-        Scene(NpcEntity npc,String hash){this.npc=new WeakReference<>(npc);this.hash=hash;controller=new GeckoModelBridge.SyncedController<>(this,()->selection);}
+        Scene(NpcEntity npc,String hash){this.npc=new WeakReference<>(npc);this.hash=hash;controller=new SyncedController<>(this,()->selection);}
         @Override public void registerControllers(AnimatableManager.ControllerRegistrar registrar){registrar.add(controller);}
         @Override public AnimatableInstanceCache getAnimatableInstanceCache(){return cache;}
         @Override public double getTick(Object ignored){var entity=npc.get();return entity==null?0:entity.tickCount;}
@@ -74,8 +74,8 @@ public final class GeckoImportedRenderer {
             getAnimationProcessor().setActiveModel(baked);
             // GeckoLib's BakedAnimationsAdapter consumes the inner animation-name map, not the file wrapper.
             animations=JsonUtil.GEO_GSON.fromJson(pack.model().animationJson.getAsJsonObject("animations"),BakedAnimations.class);
-            geometry=ResourceLocation.fromNamespaceAndPath("yblk_npc","geo/imported/"+pack.id()+".geo.json");
-            animation=ResourceLocation.fromNamespaceAndPath("yblk_npc","animations/imported/"+pack.id()+".animation.json");
+            geometry=com.ksorgh.yblknpc.YblkNpc.id("geo/imported/"+pack.id()+".geo.json");
+            animation=com.ksorgh.yblknpc.YblkNpc.id("animations/imported/"+pack.id()+".animation.json");
         }
         @Override public ResourceLocation getModelResource(Scene scene){return geometry;}
         @Override public ResourceLocation getTextureResource(Scene scene){return scene.texture;}

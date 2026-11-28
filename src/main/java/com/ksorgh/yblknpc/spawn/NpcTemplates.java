@@ -13,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.data.BehaviorData;
 import com.ksorgh.yblknpc.data.NbtUtil;
-import com.ksorgh.yblknpc.entity.NpcEditing;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 import com.ksorgh.yblknpc.network.NbtTransfer;
 import com.ksorgh.yblknpc.registry.ModEntities;
@@ -116,7 +115,7 @@ public final class NpcTemplates extends SavedData {
     /** The NPC's setup without its identity, position and momentary state. */
     public static CompoundTag capture(NpcEntity npc) {
         CompoundTag tag = npc.saveWithoutId(new CompoundTag());
-        npc.boss().resetSnapshot(tag);
+        npc.resetTemplateEncounter(tag);
         TRANSIENT_KEYS.forEach(tag::remove);
         CompoundTag npcData = tag.getCompound(NpcEntity.TAG_NPC);
         npcData.getCompound("Memory").putLong("CapturedAt",npc.level().getGameTime());
@@ -188,7 +187,7 @@ public final class NpcTemplates extends SavedData {
         if (npc == null) {
             return null;
         }
-        CompoundTag setup=data.copy();TRANSIENT_KEYS.forEach(setup::remove);TRANSIENT_NPC_KEYS.forEach(setup.getCompound(NpcEntity.TAG_NPC)::remove);com.ksorgh.yblknpc.entity.NpcBoss.resetSavedEncounter(setup);
+        CompoundTag setup=data.copy();TRANSIENT_KEYS.forEach(setup::remove);TRANSIENT_NPC_KEYS.forEach(setup.getCompound(NpcEntity.TAG_NPC)::remove);com.ksorgh.yblknpc.entity.BossSnapshot.resetSavedEncounter(setup);
         CompoundTag memory=setup.getCompound(NpcEntity.TAG_NPC).getCompound("Memory");if(memory.contains("CapturedAt")){long shift=level.getGameTime()-Math.max(0,Math.min(9_000_000_000_000_000L,memory.getLong("CapturedAt")));for(var player:memory.getList("Players",10))for(var event:((CompoundTag)player).getList("Events",10)){var fact=(CompoundTag)event;fact.putLong("Time",fact.getLong("Time")+shift);}memory.remove("CapturedAt");}
         npc.load(setup);
         npc.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
@@ -231,7 +230,7 @@ public final class NpcTemplates extends SavedData {
         });
         NbtTransfer.registerServer(CHANNEL_SAVE, (player, tag) -> {
             if (!NpcPermissions.canEdit(player)) {
-                NpcEditing.denyPermission(player);
+                player.displayClientMessage(Lang.msg("no_permission").withStyle(ChatFormatting.RED), true);
                 return;
             }
             Entity entity = player.serverLevel().getEntity(tag.getInt("Npc"));
@@ -270,6 +269,5 @@ public final class NpcTemplates extends SavedData {
                 sendIndex(player);
             }
         });
-        NpcEditing.addContextProvider((player, context) -> context.put("Templates", indexList(player.server)));
     }
 }

@@ -52,9 +52,9 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
     private final PlayerModel<NpcEntity> slimModel;
 
     public NpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new NpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        super(context, new ForgeNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
         wideModel = model;
-        slimModel = new NpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        slimModel = new ForgeNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
         // Held items also follow Better Combat attack animations.
         layers.removeIf(layer -> layer instanceof ItemInHandLayer);
         addLayer(new NpcItemInHandLayer(this, context.getItemInHandRenderer()));
@@ -70,7 +70,7 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
     }
 
     /** Set while a fixed preview (the dialog screen) draws an NPC: no name tag and no speech bubbles. */
-    public static boolean hideLabels;
+
 
     @Override
     public void render(NpcEntity npc, float entityYaw, float partialTick, PoseStack poseStack,
@@ -79,7 +79,7 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
         if (appearance.model == AppearanceData.Model.IMPORTED
                 && com.ksorgh.yblknpc.client.model.ImportedModelRenderer.render(npc, entityYaw, partialTick, poseStack, buffers, packedLight)) {
             shadowRadius = Math.max(0.2F, npc.getBbWidth() * 0.6F);
-            if (!hideLabels) {
+            if (!RenderLabels.hidden) {
                 renderName(npc, partialTick, poseStack, buffers, packedLight);
                 ClientSpeech.render(npc, partialTick, poseStack, buffers, entityRenderDispatcher, getFont());
             }
@@ -89,7 +89,7 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
         if (disguise != null) {
             shadowRadius = Math.max(0.2F, disguise.getWidth() * 0.6F * appearance.scale);
             if (DisguiseRenderer.render(npc, appearance, entityYaw, partialTick, poseStack, buffers, packedLight)) {
-                if (!hideLabels) {
+                if (!RenderLabels.hidden) {
                     renderName(npc, partialTick, poseStack, buffers, packedLight);
                     ClientSpeech.render(npc, partialTick, poseStack, buffers, entityRenderDispatcher, getFont());
                 }
@@ -108,7 +108,7 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
         model.rightArmPose = rightHanded ? mainHand : offHand;
         model.leftArmPose = rightHanded ? offHand : mainHand;
         super.render(npc, entityYaw, partialTick, poseStack, buffers, packedLight);
-        if (!hideLabels) {
+        if (!RenderLabels.hidden) {
             ClientSpeech.render(npc, partialTick, poseStack, buffers, entityRenderDispatcher, getFont());
         }
     }
@@ -241,6 +241,6 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
     @Override
     protected boolean shouldShowName(NpcEntity npc) {
         // ALWAYS is handled by NpcEntity#shouldShowName, HOVER by the vanilla crosshair check.
-        return !hideLabels && npc.getNameVisibility() != NameVisibility.NEVER && super.shouldShowName(npc);
+        return !RenderLabels.hidden && npc.getNameVisibility() != NameVisibility.NEVER && super.shouldShowName(npc);
     }
 }

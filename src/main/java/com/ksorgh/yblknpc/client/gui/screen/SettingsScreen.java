@@ -2,9 +2,6 @@ package com.ksorgh.yblknpc.client.gui.screen;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModInfo;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
@@ -80,12 +77,8 @@ public class SettingsScreen extends UiScreen {
         form.button("open_currency", () -> minecraft.setScreen(new CurrencyScreen(this)));
 
         form.section("about");
-        IModInfo info = ModList.get().getModContainerById(YblkNpc.MODID).map(ModContainer::getModInfo).orElse(null);
-        if (info != null) {
-            form.row("about.version", new UiLabel(Component.literal(info.getDisplayName() + " " + info.getVersion())), 12);
-            String authors = info.getConfig().getConfigElement("authors").map(Object::toString).orElse("");
-            form.row("about.authors", new UiLabel(Component.literal(authors)), 12);
-        }
+        form.row("about.version", new UiLabel(Component.literal(com.ksorgh.yblknpc.platform.ModAssets.displayVersion())), 12);
+        form.row("about.authors", new UiLabel(Component.literal(com.ksorgh.yblknpc.platform.ModAssets.authors())), 12);
 
         int by = py + h - Theme.CONTROL_HEIGHT - 6;
         int bw = (w - Theme.PADDING * 2 - 6) / 2;

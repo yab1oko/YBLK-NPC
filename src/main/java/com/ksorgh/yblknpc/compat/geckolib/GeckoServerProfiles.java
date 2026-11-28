@@ -7,7 +7,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
-import net.minecraftforge.fml.ModList;
+import com.ksorgh.yblknpc.platform.ModAssets;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import java.nio.file.*;
 import java.util.*;
@@ -97,8 +97,7 @@ public final class GeckoServerProfiles {
         var profile=new ModelAnimationProfile();profile.type=data.entityType;profile.variant=data.entityNbt;
         profile.controllers.addAll(geo.getAnimatableInstanceCache().getManagerForId(dummy.getId()).getAnimationControllers().keySet());
         var id=ResourceLocation.tryParse(data.entityType);if(id==null)return profile;
-        var mod=ModList.get().getModFileById(id.getNamespace());if(mod==null)return profile;
-        var root=mod.getFile().findResource("assets",id.getNamespace(),"animations");if(!Files.isDirectory(root))return profile;
+        var root=ModAssets.find(id.getNamespace(),"animations");if(root==null||!Files.isDirectory(root))return profile;
         List<Path> candidates;try(var paths=Files.walk(root,6)){candidates=paths.filter(f->f.toString().endsWith(".json")).limit(4096).sorted(Comparator.comparingInt((Path p)->score(id.getPath(),root.relativize(p).toString())).reversed()).toList();}
         for(var file:candidates){
             if(score(id.getPath(),root.relativize(file).toString())<=0)continue;
@@ -118,8 +117,7 @@ public final class GeckoServerProfiles {
     private static Map<String,ModelDefinition.Animation> animationResources(AppearanceData data) throws java.io.IOException {
         var resource=ResourceLocation.tryParse(data.profile.resource);var type=ResourceLocation.tryParse(data.entityType);
         if(resource==null||type==null||!resource.getNamespace().equals(type.getNamespace())||!resource.getPath().matches("animations/[a-z0-9_./-]+\\.json")||resource.getPath().contains(".."))return Map.of();
-        var mod=ModList.get().getModFileById(resource.getNamespace());if(mod==null)return Map.of();
-        var path=mod.getFile().findResource("assets",resource.getNamespace(),resource.getPath());if(!Files.isRegularFile(path)||Files.size(path)>3*1024*1024)return Map.of();
+        var path=ModAssets.find(resource.getNamespace(),resource.getPath());if(path==null||!Files.isRegularFile(path)||Files.size(path)>3*1024*1024)return Map.of();
         var result=new HashMap<String,ModelDefinition.Animation>();var entries=ModelDefinition.object(ModelDefinition.json(Files.readAllBytes(path)),"animations");
         for(var entry:entries.entrySet())if(result.size()<512)result.put(entry.getKey(),ModelDefinition.describeAnimation(entry.getKey(),entry.getValue().getAsJsonObject()));
         return result;

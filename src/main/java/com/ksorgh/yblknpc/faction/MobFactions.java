@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.data.NbtUtil;
 
 import java.util.HashMap;
@@ -22,6 +22,7 @@ import java.util.function.Predicate;
  * {@code minecraft:raiders}), or the default for its kind - monsters are "hostile", everything else "neutral".
  */
 public final class MobFactions {
+    public static final String ENCOUNTER_FACTION = "yblk_npc:encounter_faction";
     public static final int MAX_ENTRIES = 512;
 
     /** Entity type id to faction id. */
@@ -42,7 +43,7 @@ public final class MobFactions {
 
     /** The faction of an entity that is neither a player nor an NPC. */
     public String factionOf(Entity entity, Predicate<String> exists) {
-        String encounter=entity.getPersistentData().getString(com.ksorgh.yblknpc.entity.NpcBoss.FACTION);
+        String encounter=com.ksorgh.yblknpc.platform.EntityTags.get(entity).getString(ENCOUNTER_FACTION);
         if(!encounter.isEmpty()&&exists.test(encounter))return encounter;
         String faction = factionOf(entity.getType());
         if (!exists.test(faction)) {
@@ -57,7 +58,7 @@ public final class MobFactions {
 
     /** Whether the faction of this type was set by type or tag (not a default). */
     public boolean isMapped(EntityType<?> type) {
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id != null && types.containsKey(id.toString())) {
             return true;
         }
@@ -71,7 +72,7 @@ public final class MobFactions {
     }
 
     private String resolve(EntityType<?> type) {
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id != null) {
             String faction = types.get(id.toString());
             if (faction != null) {

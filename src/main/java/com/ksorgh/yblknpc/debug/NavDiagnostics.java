@@ -13,7 +13,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
@@ -113,11 +113,7 @@ public final class NavDiagnostics {
     @Nullable
     private static Vec3 trackedTarget(NpcEntity npc) {
         if (npc.getTarget() != null) return npc.getTarget().position();
-        if (npc.goals().getRunningGoals().anyMatch(g -> g.getGoal() instanceof com.ksorgh.yblknpc.ai.NpcFollowGoal)) {
-            var target = npc.followTarget();
-            if (target != null) return com.ksorgh.yblknpc.role.NpcSquads.destination(npc, target);
-        }
-        return null;
+        return npc.trackedFollowDestination();
     }
 
     public static void observeTurn(NpcEntity npc) {

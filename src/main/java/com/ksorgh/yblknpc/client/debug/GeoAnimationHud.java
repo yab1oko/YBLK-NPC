@@ -5,7 +5,6 @@ import com.ksorgh.yblknpc.client.model.SourceModels;
 import com.ksorgh.yblknpc.compat.CompatHooks;
 import com.ksorgh.yblknpc.compat.geckolib.GeckoAnimationDiagnostics;
 import com.ksorgh.yblknpc.entity.NpcEntity;
-import com.ksorgh.yblknpc.item.NpcDebugWandItem;
 import com.ksorgh.yblknpc.util.Lang;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,20 +12,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Local diagnostic preference, scoped to the debug wand and the NPC under the crosshair. */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID, value = Dist.CLIENT)
 public final class GeoAnimationHud {
     public static boolean enabled;
+    private static java.util.function.Predicate<net.minecraft.world.entity.player.Player> holding = player -> false;
+    public static void setTool(java.util.function.Predicate<net.minecraft.world.entity.player.Player> tool) { holding = tool; }
     private static int firstLine;
     private static int maximumOffset;
     private static int shownId = -1;
@@ -41,12 +36,11 @@ public final class GeoAnimationHud {
     private static NpcEntity target() {
         if (!enabled || !CompatHooks.isLoaded(CompatHooks.GECKOLIB)) return null;
         var game = Minecraft.getInstance();
-        if (game.screen != null || game.options.hideGui || game.player == null || !NpcDebugWandItem.isHolding(game.player)) return null;
+        if (game.screen != null || game.options.hideGui || game.player == null || !holding.test(game.player)) return null;
         return game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof NpcEntity npc ? npc : null;
     }
 
-    @SubscribeEvent
-    public static void draw(RenderGuiEvent.Post event) {
+    public static void draw(net.minecraft.client.gui.GuiGraphics graphics) {
         NpcEntity npc = target();
         if (npc == null || npc.appearance().disguiseType() == null) {
             shownId = -1;
@@ -58,7 +52,6 @@ public final class GeoAnimationHud {
             return;
         }
         var font = Minecraft.getInstance().font;
-        var graphics = event.getGuiGraphics();
         int panelWidth = Math.min(390, graphics.guiWidth() - 16);
         int lineHeight = font.lineHeight + 1;
         int visible = Math.max(1, (graphics.guiHeight() - 56) / lineHeight - 2);
@@ -83,11 +76,10 @@ public final class GeoAnimationHud {
         }
     }
 
-    @SubscribeEvent
-    public static void scroll(InputEvent.MouseScrollingEvent event) {
+    public static boolean scroll(double delta) {
         var npc = target();
-        if (npc == null || npc.getId() != shownId || maximumOffset == 0 || !Screen.hasShiftDown()) return;
-        firstLine = Mth.clamp(firstLine - (int)Math.signum(event.getScrollDelta()) * 3, 0, maximumOffset);
-        event.setCanceled(true);
+        if (npc == null || npc.getId() != shownId || maximumOffset == 0 || !Screen.hasShiftDown()) return false;
+        firstLine = Mth.clamp(firstLine - (int)Math.signum(delta) * 3, 0, maximumOffset);
+        return true;
     }
 }

@@ -40,11 +40,11 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
                 poseStack.translate(-puppet.getBbWidth() / 2.0F, 0.0F, 0.0F);
                 poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
             }
-            NpcRenderer.hideLabels = true;
+            com.ksorgh.yblknpc.client.render.RenderLabels.hidden = true;
             try {
                 entityRenderDispatcher.getRenderer(puppet).render(puppet, yaw, partialTick, poseStack, buffers, packedLight);
             } finally {
-                NpcRenderer.hideLabels = false;
+                com.ksorgh.yblknpc.client.render.RenderLabels.hidden = false;
             }
             poseStack.popPose();
         }

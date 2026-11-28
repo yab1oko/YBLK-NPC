@@ -15,7 +15,7 @@ import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.warden.Warden;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import com.ksorgh.yblknpc.platform.AnimationFields;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,7 +32,7 @@ public final class VanillaDisguiseAnimations {
         byte event = signal.getByte("Event");
         boolean sonic = dummy instanceof Warden && (signal.getBoolean("Sonic") || event == 62);
         int strikeAge = elapsed - (sonic ? 0 : signal.getInt("Hit"));
-        boolean vanilla = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(dummy.getType()).getNamespace().equals("minecraft");
+        boolean vanilla = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(dummy.getType()).getNamespace().equals("minecraft");
         if (started && active) {
             if (event != 0 && strikeAge >= 0) dummy.handleEntityEvent(event);
             else if (!vanilla && !geo) dummy.handleEntityEvent((byte)4);
@@ -98,7 +98,7 @@ public final class VanillaDisguiseAnimations {
         } else if (dummy.isUsingItem()) dummy.stopUsingItem();
     }
 
-    private static Field field(Class<?> type, String srg) { return FIELDS.computeIfAbsent(type.getName()+srg, ignored -> ObfuscationReflectionHelper.findField(type, srg)); }
+    private static Field field(Class<?> type, String srg) { return FIELDS.computeIfAbsent(type.getName()+srg, ignored -> AnimationFields.find(type, srg)); }
     private static void set(Class<?> type, Object entity, String srg, Object value) {
         try { field(type, srg).set(entity, value); }
         catch (IllegalAccessException exception) { throw new IllegalStateException("Cannot update vanilla animation " + srg, exception); }

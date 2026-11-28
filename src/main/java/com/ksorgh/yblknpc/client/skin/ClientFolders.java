@@ -5,7 +5,7 @@ import net.minecraft.Util;
 import org.slf4j.Logger;
 import com.ksorgh.yblknpc.data.FileKind;
 import com.ksorgh.yblknpc.data.SharedFiles;
-import com.ksorgh.yblknpc.migration.LegacyMigration;
+import com.ksorgh.yblknpc.platform.AssetFolders;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,7 +23,7 @@ public final class ClientFolders {
     }
 
     public static Path root() {
-        return ensure(LegacyMigration.gameFolder());
+        return ensure(AssetFolders.gameFolder());
     }
 
     public static Path folder(FileKind kind) {

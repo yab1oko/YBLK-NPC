@@ -3,7 +3,7 @@ package com.ksorgh.yblknpc.api;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -43,7 +43,7 @@ public final class MobMovesets {
 
     public static Adapter forNpc(NpcEntity npc) {
         var type = npc.appearance().disguiseType();
-        return type == null ? null : ADAPTERS.get(ForgeRegistries.ENTITY_TYPES.getKey(type));
+        return type == null ? null : ADAPTERS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
     }
 
     /**
@@ -53,7 +53,7 @@ public final class MobMovesets {
      */
     public static Attack verifiedDefault(NpcEntity npc, int interval) {
         var type = npc.appearance().disguiseType();
-        var id = type == null ? null : ForgeRegistries.ENTITY_TYPES.getKey(type);
+        var id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
         if (id == null) return null;
         if (id.getNamespace().equals("minecraft")) return com.ksorgh.yblknpc.ai.combat.VanillaModelAttacks.attack(npc, interval);
         if (npc.appearance().profile.matches(npc.appearance())) {

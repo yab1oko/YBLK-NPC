@@ -7,8 +7,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.util.Mth;
-import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
+
+
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,8 +38,8 @@ public final class JournalLayout {
     private static void avoidPlayerHud(int w, int h, List<Rect> occupied) {
         // Forge maintains these offsets for stacked armor, health, absorption and mount bars.
         var game = Minecraft.getInstance();
-        var gui = game.gui;
-        int bars = gui instanceof ForgeGui forge ? Math.max(forge.leftHeight, forge.rightHeight) : 65;
+
+        int bars = com.ksorgh.yblknpc.platform.InventoryLayout.bars();
         bars = Math.max(65, bars);
         int hotbarHalf = game.player != null && !game.player.getOffhandItem().isEmpty() ? 122 : 94;
         occupied.add(new Rect(w / 2 - hotbarHalf, h - bars, hotbarHalf * 2, bars));
@@ -51,7 +51,7 @@ public final class JournalLayout {
         if (game.player == null) return;
         int good = 0, other = 0;
         for (var effect : game.player.getActiveEffects()) {
-            if (!effect.showIcon() || !IClientMobEffectExtensions.of(effect).isVisibleInGui(effect)) continue;
+            if (!effect.showIcon() || !com.ksorgh.yblknpc.platform.InventoryLayout.visible(effect)) continue;
             if (effect.getEffect().isBeneficial()) good++;
             else other++;
         }
@@ -66,8 +66,8 @@ public final class JournalLayout {
     @Nullable
     static Rect button(AbstractContainerScreen<?> screen, boolean creative, @Nullable Rect actualEffects) {
         int w = screen.width, h = screen.height;
-        int x = screen.getGuiLeft(), y = screen.getGuiTop();
-        int invWidth = screen.getXSize(), invHeight = screen.getYSize();
+        int x = com.ksorgh.yblknpc.platform.InventoryLayout.left(screen), y = com.ksorgh.yblknpc.platform.InventoryLayout.top(screen);
+        int invWidth = com.ksorgh.yblknpc.platform.InventoryLayout.width(screen), invHeight = com.ksorgh.yblknpc.platform.InventoryLayout.height(screen);
         List<Rect> occupied = new ArrayList<>();
         avoidPlayerHud(w, h, occupied);
         if (actualEffects != null) occupied.add(actualEffects);

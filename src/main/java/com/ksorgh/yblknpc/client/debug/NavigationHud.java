@@ -6,17 +6,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /** Renders the operator's last server sample. The client never requests or simulates a path. */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID, value = Dist.CLIENT)
 public final class NavigationHud {
     private NavigationHud() {}
 
@@ -28,8 +23,7 @@ public final class NavigationHud {
         return String.format(Locale.ROOT, "%.2f", tag.getDouble(key));
     }
 
-    @SubscribeEvent
-    public static void draw(RenderGuiEvent.Post event) {
+    public static void draw(net.minecraft.client.gui.GuiGraphics graphics) {
         var game = Minecraft.getInstance();
         var info = ClientDebug.navigationNpc;
         if (info == null || !ClientDebug.overlayEnabled || game.player == null || game.level == null
@@ -69,7 +63,6 @@ public final class NavigationHud {
             rows.add(label("straight", number(motion, "MaxLateral"), number(motion, "Within15"), motion.getInt("Spins")));
         }
 
-        var graphics = event.getGuiGraphics();
         int maxWidth = Math.max(40, Math.min(300, graphics.guiWidth() - 18));
         List<FormattedCharSequence> lines = new ArrayList<>();
         for (var row : rows) lines.addAll(game.font.split(row, maxWidth));

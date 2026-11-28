@@ -11,8 +11,8 @@ import com.ksorgh.yblknpc.client.gui.ui.UiPanel;
 import net.minecraft.client.gui.GuiGraphics;
 import com.ksorgh.yblknpc.inventory.CurioSlots;
 import com.ksorgh.yblknpc.inventory.NpcInventoryMenu;
-import com.ksorgh.yblknpc.network.ModNetwork;
-import com.ksorgh.yblknpc.network.NpcActionPacket;
+import com.ksorgh.yblknpc.network.ClientNpcActions;
+
 import com.ksorgh.yblknpc.util.Lang;
 
 /** Equipment and inventory of an NPC next to the player's inventory. */
@@ -45,7 +45,7 @@ public class NpcInventoryScreen extends UiContainerScreen<NpcInventoryMenu> {
                     .setBounds(leftPos + NpcInventoryMenu.WIDTH + 2, topPos + NpcInventoryMenu.TOP - 11, imageWidth - NpcInventoryMenu.WIDTH, 10);
         }
         panel.add(new UiButton(Lang.gui("inventory.back"), () -> {
-            ModNetwork.sendToServer(new NpcActionPacket(menu.entityId(), "reopen", new CompoundTag()));
+            ClientNpcActions.send(menu.entityId(), "reopen", new CompoundTag());
         }).style(UiButton.Style.GHOST)).tooltip(Lang.gui("inventory.back.tooltip"))
                 .setBounds(leftPos + NpcInventoryMenu.WIDTH - 74, topPos, 72, 14);
     }

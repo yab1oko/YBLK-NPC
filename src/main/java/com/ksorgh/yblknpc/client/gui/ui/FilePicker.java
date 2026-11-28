@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.client.files.ClientFiles;
 import com.ksorgh.yblknpc.client.files.ClientImages;
@@ -150,7 +150,7 @@ public class FilePicker extends UiPopup {
     private List<String> builtInEntries() {
         List<String> ids = new ArrayList<>();
         if (kind == FileKind.SOUNDS) {
-            ForgeRegistries.SOUND_EVENTS.getKeys().forEach(key -> ids.add(key.toString()));
+            BuiltInRegistries.SOUND_EVENT.keySet().forEach(key -> ids.add(key.toString()));
         } else {
             Minecraft.getInstance().getResourceManager().listResources(builtInRoot(), path -> path.getPath().endsWith(".png"))
                     .keySet().forEach(location -> ids.add(location.toString()));

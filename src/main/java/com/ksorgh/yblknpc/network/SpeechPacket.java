@@ -2,10 +2,10 @@ package com.ksorgh.yblknpc.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.network.NetworkEvent;
+
 
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+
 
 /** An NPC says a line: shown as a speech bubble (or in chat, if the player turned bubbles off). */
 public record SpeechPacket(int entity, Component text, int ticks) {
@@ -27,7 +27,7 @@ public record SpeechPacket(int entity, Component text, int ticks) {
         return new SpeechPacket(buf.readVarInt(), buf.readComponent(), Math.min(buf.readVarInt(), 20 * 60));
     }
 
-    public static void handle(SpeechPacket packet, Supplier<NetworkEvent.Context> context) {
+    public static void handle(SpeechPacket packet) {
         clientHandler.accept(packet);
     }
 }

@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.client.ClientFactions;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
@@ -23,7 +23,7 @@ import com.ksorgh.yblknpc.client.gui.ui.UiScrollPanel;
 import com.ksorgh.yblknpc.client.gui.ui.UiSearchList;
 import com.ksorgh.yblknpc.client.gui.ui.UiTextField;
 import com.ksorgh.yblknpc.faction.Faction;
-import com.ksorgh.yblknpc.faction.FactionEvents;
+import com.ksorgh.yblknpc.faction.FactionEditing;
 import com.ksorgh.yblknpc.faction.MobFactions;
 import com.ksorgh.yblknpc.faction.Relation;
 import com.ksorgh.yblknpc.faction.Reputation;
@@ -290,8 +290,8 @@ public class FactionManagerScreen extends UiScreen {
         form.toggle("guard", () -> bonus.getBoolean("Guard"), value -> bonus.putBoolean("Guard", value));
         form.integer("guard_radius", 1, 64, () -> bonus.getInt("GuardRadius"), value -> bonus.putInt("GuardRadius", value));
         form.toggle("effect", () -> bonus.getBoolean("Effect"), value -> bonus.putBoolean("Effect", value));
-        form.dropdown("effect_id", () -> ForgeRegistries.MOB_EFFECTS.getKeys().stream()
-                        .filter(id -> !ForgeRegistries.MOB_EFFECTS.getValue(id).isInstantenous())
+        form.dropdown("effect_id", () -> BuiltInRegistries.MOB_EFFECT.keySet().stream()
+                        .filter(id -> !BuiltInRegistries.MOB_EFFECT.get(id).isInstantenous())
                         .map(ResourceLocation::toString).sorted().toList(), Component::literal,
                 () -> bonus.getString("EffectId"), value -> bonus.putString("EffectId", value)).popupWidth(210);
         form.integer("amplifier", 0, 255, () -> bonus.getInt("Amplifier"), value -> bonus.putInt("Amplifier", value));
@@ -302,7 +302,7 @@ public class FactionManagerScreen extends UiScreen {
     /** Every living entity type except players and NPCs, by name. */
     private static List<EntityType<?>> mobTypes() {
         List<EntityType<?>> types = new ArrayList<>();
-        for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             if (type != EntityType.PLAYER && type != ModEntities.NPC.get()) {
                 types.add(type);
             }
@@ -333,7 +333,7 @@ public class FactionManagerScreen extends UiScreen {
 
         UiSearchList<EntityType<?>> search = panel.add(new UiSearchList<>(EntityType::getDescription));
         search.list().secondary(type -> {
-            String id = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(type));
+            String id = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type));
             Component faction = factionName(mobs.factionOf(type));
             return Component.literal(id+" · ").append(mobs.types.containsKey(id)?faction
                     : Lang.gui(mobs.isMapped(type) ? "factions.mobs.by_tag" : "factions.mobs.by_default", faction));
@@ -355,7 +355,7 @@ public class FactionManagerScreen extends UiScreen {
         form.section("selected");
         if (selectedMob != null) {
             EntityType<?> type = selectedMob;
-            String typeId = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(type));
+            String typeId = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type));
             form.row("mob", new UiLabel(type.getDescription().copy().append(Component.literal("  " + typeId))), 16);
             List<String> choices = new ArrayList<>();
             choices.add("");
@@ -437,7 +437,7 @@ public class FactionManagerScreen extends UiScreen {
             CompoundTag tag = new CompoundTag();
             tag.putString("Name", name.trim());
             tag.putInt("Color", NEW_COLORS[ClientFactions.all().size() % NEW_COLORS.length]);
-            NbtTransfer.sendToServer(FactionEvents.CHANNEL_CREATE, tag);
+            NbtTransfer.sendToServer(FactionEditing.CHANNEL_CREATE, tag);
             pendingSelect = Faction.idFromName(name);
         });
     }
@@ -456,7 +456,7 @@ public class FactionManagerScreen extends UiScreen {
                 new UiDialog.Choice(Lang.gui("factions.delete"), UiButton.Style.DANGER, () -> {
                     CompoundTag tag = new CompoundTag();
                     tag.putString("Id", faction.id());
-                    NbtTransfer.sendToServer(FactionEvents.CHANNEL_DELETE, tag);
+                    NbtTransfer.sendToServer(FactionEditing.CHANNEL_DELETE, tag);
                     selected = null;
                     dirty = false;
                 })));
@@ -465,7 +465,7 @@ public class FactionManagerScreen extends UiScreen {
     private void save() {
         if (mode == Mode.DEFAULTS) {
             ui.setFocused(null);
-            if (defaultsEdited != null) NbtTransfer.sendToServer(FactionEvents.CHANNEL_RULES, defaultsEdited);
+            if (defaultsEdited != null) NbtTransfer.sendToServer(FactionEditing.CHANNEL_RULES, defaultsEdited);
             dirty = false;
             ui.toast(Lang.gui("factions.saved"), Theme.SUCCESS);
             return;
@@ -473,7 +473,7 @@ public class FactionManagerScreen extends UiScreen {
         if (mode == Mode.MOBS) {
             ui.setFocused(null);
             if (mobsEdited != null) {
-                NbtTransfer.sendToServer(FactionEvents.CHANNEL_MOBS, mobsEdited);
+                NbtTransfer.sendToServer(FactionEditing.CHANNEL_MOBS, mobsEdited);
             }
             dirty = false;
             ui.toast(Lang.gui("factions.saved"), Theme.SUCCESS);
@@ -485,7 +485,7 @@ public class FactionManagerScreen extends UiScreen {
         ui.setFocused(null);
         CompoundTag tag = edited.copy();
         tag.putString("Id", selected);
-        NbtTransfer.sendToServer(FactionEvents.CHANNEL_UPDATE, tag);
+        NbtTransfer.sendToServer(FactionEditing.CHANNEL_UPDATE, tag);
         dirty = false;
         ui.toast(Lang.gui("factions.saved"), Theme.SUCCESS);
     }

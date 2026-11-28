@@ -10,21 +10,18 @@ import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.*;
 
 /** Persistent, once-per-life phase transitions; every health mutation and summon happens on the server. */
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid=com.ksorgh.yblknpc.YblkNpc.MODID)
 public final class NpcBoss {
-    public static final String MUSIC="boss_music",FACTION="yblk_npc:encounter_faction";
-    private static boolean encounterAlly(LivingEntity minion,LivingEntity target){
-        if(minion.getServer()==null)return false;String faction=minion.getPersistentData().getString(FACTION);if(faction.isBlank())return false;
+    public static final String MUSIC="boss_music",FACTION=com.ksorgh.yblknpc.faction.MobFactions.ENCOUNTER_FACTION;
+    public static boolean encounterAlly(LivingEntity minion,LivingEntity target){
+        if(minion.getServer()==null)return false;String faction=com.ksorgh.yblknpc.platform.EntityTags.get(minion).getString(FACTION);if(faction.isBlank())return false;
         var manager=com.ksorgh.yblknpc.faction.FactionManager.get(minion.getServer());
         if(target instanceof ServerPlayer player)return !manager.getOrNeutral(faction).isHostileTo(com.ksorgh.yblknpc.faction.Reputation.tier(player,faction));
         String other=target instanceof NpcEntity npc?npc.factionId():manager.mobFaction(target);return manager.relation(faction,other)==com.ksorgh.yblknpc.faction.Relation.ALLY;
     }
-    @net.minecraftforge.eventbus.api.SubscribeEvent public static void target(net.minecraftforge.event.entity.living.LivingChangeTargetEvent event){if(event.getNewTarget()!=null&&encounterAlly(event.getEntity(),event.getNewTarget()))event.setCanceled(true);}
-    @net.minecraftforge.eventbus.api.SubscribeEvent public static void damage(net.minecraftforge.event.entity.living.LivingHurtEvent event){if(event.getSource().getEntity() instanceof LivingEntity minion&&encounterAlly(minion,event.getEntity()))event.setCanceled(true);}
     private final NpcEntity npc;
     private final Set<UUID> fired=new HashSet<>();
     private final ServerBossEvent bar=new ServerBossEvent(Component.empty(),net.minecraft.world.BossEvent.BossBarColor.RED,net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
@@ -63,16 +60,16 @@ public final class NpcBoss {
         if(p.attackDamage>=0)attribute(Attributes.ATTACK_DAMAGE,p.attackDamage);if(p.armor>=0)attribute(Attributes.ARMOR,p.armor);if(p.movementSpeed>=0)attribute(Attributes.MOVEMENT_SPEED,p.movementSpeed);
         var combat=npc.combat().copy();if(p.changeRole){combat.role.preset(p.role);combat.style=switch(p.role){case TANK,MELEE->CombatData.Style.MELEE;case RANGED,MAGE,HEALER->CombatData.Style.RANGED;default->CombatData.Style.AUTO;};}if(p.projectilePower>=0)combat.role.projectilePower=p.projectilePower;if(p.attackSpeed>=.2)combat.attackSpeed=(float)p.attackSpeed;npc.setCombat(combat);
         if(!p.animations.isEmpty()||p.attackTicks>=1){var appearance=new AppearanceData();appearance.load(npc.appearance().toTag());p.animations.forEach((state,name)->{appearance.animations.mappings.put(state,name);appearance.animations.overrides.add(state);});if(!p.animations.isEmpty())appearance.animations.mode=ModelAnimationData.Mode.MAPPED;if(p.attackTicks>=1){appearance.animations.attackTicks=p.attackTicks;appearance.animations.hitTick=Math.min(p.attackTicks-1,p.hitTick);appearance.animations.timedAttacks=true;appearance.animations.nativeAttackTicks=p.attackTicks;appearance.animations.nativeHitTick=Math.min(p.attackTicks-1,p.hitTick<0?appearance.animations.discoveredHitTick:p.hitTick);}npc.setAppearance(appearance);}
-        if(!p.line.isBlank())NpcSpeech.say(npc,Component.literal(p.line));var sound=ResourceLocation.tryParse(p.sound);if(sound!=null&&ForgeRegistries.SOUND_EVENTS.containsKey(sound))npc.level().playSound(null,npc.blockPosition(),ForgeRegistries.SOUND_EVENTS.getValue(sound),SoundSource.HOSTILE,1,1);
+        if(!p.line.isBlank())NpcSpeech.say(npc,Component.literal(p.line));var sound=ResourceLocation.tryParse(p.sound);if(sound!=null&&BuiltInRegistries.SOUND_EVENT.containsKey(sound))npc.level().playSound(null,npc.blockPosition(),BuiltInRegistries.SOUND_EVENT.getOptional(sound).orElse(null),SoundSource.HOSTILE,1,1);
         if(!p.music.isBlank()){music=p.music;nextMusic=0;}
         summon(p);
     }
     private void summon(BossData.Phase p){
-        if(!(npc.level() instanceof ServerLevel level)||p.minionCount<=0)return;var id=ResourceLocation.tryParse(p.minion);if(id==null||!ForgeRegistries.ENTITY_TYPES.containsKey(id))return;var type=ForgeRegistries.ENTITY_TYPES.getValue(id);
+        if(!(npc.level() instanceof ServerLevel level)||p.minionCount<=0)return;var id=ResourceLocation.tryParse(p.minion);if(id==null||!BuiltInRegistries.ENTITY_TYPE.containsKey(id))return;var type=BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
         for(int i=0;i<p.minionCount;i++){
             for(int attempt=0;attempt<8;attempt++){double angle=(i+attempt*.37)*Math.PI*2/Math.max(1,p.minionCount);var pos=npc.blockPosition().offset((int)Math.round(Math.cos(angle)*(3+attempt/3)),0,(int)Math.round(Math.sin(angle)*(3+attempt/3)));if(!level.isLoaded(pos))continue;var entity=type.create(level);if(!(entity instanceof LivingEntity living))break;living.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,npc.getYRot(),0);if(!level.noCollision(living))continue;
                 if(living instanceof Mob mob)mob.finalizeSpawn(level,level.getCurrentDifficultyAt(pos),MobSpawnType.MOB_SUMMONED,null,null);
-                living.getPersistentData().putString(FACTION,npc.factionData().faction);
+                com.ksorgh.yblknpc.platform.EntityTags.get(living).putString(FACTION,npc.factionData().faction);
                 if(living instanceof NpcEntity minion){var faction=new FactionData();faction.load(npc.factionData().toTag());minion.setFactionData(faction);minion.setTransient(true);minion.spawnData().respawn=false;}
                 if(living instanceof Mob mob&&npc.getTarget()!=null)mob.setTarget(npc.getTarget());level.addFreshEntity(living);break;
             }
@@ -83,12 +80,6 @@ public final class NpcBoss {
     public void load(CompoundTag tag){baseline=tag.getCompound("Baseline").copy();fired.clear();for(var value:tag.getList("Fired",Tag.TAG_COMPOUND)){var row=(CompoundTag)value;if(row.hasUUID("Id")&&fired.size()<BossData.MAX_PHASES)fired.add(row.getUUID("Id"));}music=NbtUtil.getString(tag,"Music","",128);nextMusic=0;}
     /** Respawns start a fresh encounter, keeping the creator's original stats and phase definitions. */
     public void resetSnapshot(CompoundTag tag){
-        restoreBaseline(tag,baseline);
-    }
-    public static void resetSavedEncounter(CompoundTag tag){restoreBaseline(tag,tag.getCompound(NpcEntity.TAG_NPC).getCompound("BossState").getCompound("Baseline"));}
-    private static void restoreBaseline(CompoundTag tag,CompoundTag baseline){
-        var data=tag.getCompound(NpcEntity.TAG_NPC);data.remove("BossState");if(baseline.isEmpty())return;
-        var attributes=tag.getList("Attributes",Tag.TAG_COMPOUND);var values=baseline.getCompound("Attributes");for(var value:attributes){var row=(CompoundTag)value;String id=row.getString("Name");if(values.contains(id))row.putDouble("Base",values.getDouble(id));}
-        data.put("Combat",baseline.getCompound("Combat").copy());data.getCompound("Appearance").put("ModelAnimations",baseline.getCompound("Animations").copy());
+        BossSnapshot.restoreBaseline(tag,baseline);
     }
 }

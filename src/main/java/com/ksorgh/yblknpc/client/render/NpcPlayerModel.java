@@ -47,13 +47,16 @@ public class NpcPlayerModel extends PlayerModel<NpcEntity> {
         if (CompatHooks.isLoaded(CompatHooks.BETTER_COMBAT)) {
             BetterCombatClientBridge.applyToModel(npc, this);
         }
-        if(CompatHooks.isLoaded("irons_spellbooks"))com.ksorgh.yblknpc.compat.irons.client.NpcSpellAnimations.apply(npc,this,ageInTicks-npc.tickCount);
+        applyAdditionalAnimations(npc, ageInTicks - npc.tickCount);
         hat.copyFrom(head);
         jacket.copyFrom(body);
         leftSleeve.copyFrom(leftArm);
         rightSleeve.copyFrom(rightArm);
         leftPants.copyFrom(leftLeg);
         rightPants.copyFrom(rightLeg);
+    }
+
+    protected void applyAdditionalAnimations(NpcEntity npc, float partialTick) {
     }
 
     /**

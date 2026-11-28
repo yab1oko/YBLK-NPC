@@ -80,8 +80,7 @@ public class NpcInventoryMenu extends AbstractContainerMenu {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     // Anything may be worn on the head, as with commands; the rest must fit the slot.
-                    return slotType == EquipmentSlot.HEAD || stack.canEquip(slotType, player)
-                            || Mob.getEquipmentSlotForItem(stack) == slotType;
+                    return slotType == EquipmentSlot.HEAD || com.ksorgh.yblknpc.platform.ItemPlatform.canEquip(stack, slotType, player);
                 }
 
                 @Override

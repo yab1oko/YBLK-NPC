@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen;
 import com.ksorgh.yblknpc.client.gui.ui.Theme;
 import com.ksorgh.yblknpc.client.gui.ui.UiButton;
@@ -79,7 +79,7 @@ final class ExtrasEditor {
         form.section("particles");
         List<String> particles = new ArrayList<>();
         particles.add("");
-        ForgeRegistries.PARTICLE_TYPES.getEntries().stream()
+        BuiltInRegistries.PARTICLE_TYPE.entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof SimpleParticleType)
                 .map(entry -> entry.getKey().location().toString()).sorted().forEach(particles::add);
         form.dropdown("particles.type", () -> particles, id -> id.isEmpty() ? Lang.gui("common.none") : Component.literal(id),
@@ -88,7 +88,7 @@ final class ExtrasEditor {
 
         form.section("mount");
         form.toggle("mount.enabled", () -> data.mounted, value -> data.mounted = value);
-        List<String> mounts = ForgeRegistries.ENTITY_TYPES.getEntries().stream()
+        List<String> mounts = BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
                 .filter(entry -> entry.getValue().getCategory() != MobCategory.MISC && entry.getValue() != ModEntities.NPC.get())
                 .map(Map.Entry::getKey).map(key -> key.location().toString())
                 .sorted(Comparator.comparing((String id) -> !id.contains("horse") && !id.contains("donkey") && !id.contains("mule")
@@ -110,7 +110,7 @@ final class ExtrasEditor {
 
     private static Component entityName(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
-        EntityType<?> type = key != null ? ForgeRegistries.ENTITY_TYPES.getValue(key) : null;
+        EntityType<?> type = key != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null) : null;
         return type != null ? Component.empty().append(type.getDescription()).append(Component.literal("  " + id)) : Component.literal(id);
     }
 }

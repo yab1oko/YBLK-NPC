@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.util.Lang;
 
@@ -91,7 +91,7 @@ public final class ItemPickerPopup extends UiPopup {
                     }
                 }
             } else {
-                for (Item item : ForgeRegistries.ITEMS) {
+                for (Item item : BuiltInRegistries.ITEM) {
                     if (item != Items.AIR) {
                         addIfMatches(new ItemStack(item), filter);
                     }
@@ -106,7 +106,7 @@ public final class ItemPickerPopup extends UiPopup {
             }
             if (!filter.isEmpty()) {
                 String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-                String id = String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+                String id = String.valueOf(BuiltInRegistries.ITEM.getKey(stack.getItem()));
                 if (!name.contains(filter) && !id.contains(filter)) {
                     return;
                 }

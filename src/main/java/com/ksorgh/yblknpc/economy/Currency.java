@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.registries.ForgeRegistries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.config.ServerConfig;
 import com.ksorgh.yblknpc.data.PlayerNpcData;
@@ -34,6 +34,7 @@ public final class Currency {
     @Nullable
     private static String clientNbt;
     private static boolean clientAsItems;
+    private static volatile Thread clientThread;
 
     private Currency() {
     }
@@ -43,16 +44,18 @@ public final class Currency {
         clientItem = tag.getString("Item");
         clientNbt = tag.getString("Nbt");
         clientAsItems = tag.getBoolean("AsItems");
+        clientThread = Thread.currentThread();
     }
 
     public static void clearClientView() {
+        clientThread = null;
         clientItem = null;
         clientNbt = null;
         clientAsItems = false;
     }
 
     private static boolean useClientView() {
-        return clientItem != null && EffectiveSide.get().isClient();
+        return Thread.currentThread() == clientThread && clientItem != null;
     }
 
     /** Whether money rewards are handed out as currency items. */
@@ -92,7 +95,7 @@ public final class Currency {
     /** The currency item; the coin if the setting is empty or names no item. */
     public static Item item() {
         ResourceLocation id = ResourceLocation.tryParse(itemSetting());
-        Item item = id != null ? ForgeRegistries.ITEMS.getValue(id) : null;
+        Item item = id != null ? BuiltInRegistries.ITEM.getOptional(id).orElse(null) : null;
         return item == null || item == Items.AIR ? ModItems.COIN.get() : item;
     }
 

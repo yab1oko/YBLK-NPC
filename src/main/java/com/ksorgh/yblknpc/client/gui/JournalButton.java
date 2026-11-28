@@ -37,7 +37,7 @@ public final class JournalButton extends AbstractButton {
         var player = Minecraft.getInstance().player;
         int count = player == null ? 0 : player.getActiveEffects().size();
         int stride = count > 5 ? 132 / (count - 1) : 33;
-        effects = count == 0 ? null : new JournalLayout.Rect(x, screen.getGuiTop(), compact ? 32 : 120,
+        effects = count == 0 ? null : new JournalLayout.Rect(x, com.ksorgh.yblknpc.platform.InventoryLayout.top(screen), compact ? 32 : 120,
                 32 + (count - 1) * stride);
     }
 

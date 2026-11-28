@@ -13,9 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.data.NbtUtil;
@@ -36,7 +33,6 @@ import java.util.UUID;
  * brings them back or forgets them with the debug wand. Also keeps the automatic spawn rule of NPCs with natural
  * spawning switched on.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class NpcRespawns extends SavedData {
     private static final String DATA_NAME = "yblk_npc_respawns";
     private static final int MAX_ENTRIES = 4096;
@@ -256,12 +252,7 @@ public final class NpcRespawns extends SavedData {
         return oldest != null && entries.remove(oldest);
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-        MinecraftServer server = event.getServer();
+    public static void onServerTick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
         if (now % 20L != 0L) {
             return;

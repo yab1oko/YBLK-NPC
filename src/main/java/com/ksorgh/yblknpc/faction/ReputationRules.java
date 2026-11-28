@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** World defaults, with optional kill and threshold overrides stored on individual factions. */
 public final class ReputationRules {
+    public static final int MAX = 10000;
+    public static final int MIN = -10000;
     public record Kills(int own, int allies, int enemies) {
         public static final Kills DEFAULT = new Kills(-25, -12, 12);
 
@@ -82,7 +84,7 @@ public final class ReputationRules {
     @Nullable
     static int[] readThresholds(CompoundTag tag) {
         int[] values = tag.getIntArray("Thresholds");
-        if (values.length != 4 || values[0] < Reputation.MIN || values[3] > Reputation.MAX
+        if (values.length != 4 || values[0] < ReputationRules.MIN || values[3] > ReputationRules.MAX
                 || values[0] >= values[1] || (long)values[1] + 1 >= values[2] || values[2] >= values[3]) return null;
         return values;
     }
@@ -95,6 +97,6 @@ public final class ReputationRules {
     }
 
     private static int number(CompoundTag tag, String key, int fallback) {
-        return NbtUtil.getInt(tag, key, fallback, Reputation.MIN, Reputation.MAX);
+        return NbtUtil.getInt(tag, key, fallback, ReputationRules.MIN, ReputationRules.MAX);
     }
 }

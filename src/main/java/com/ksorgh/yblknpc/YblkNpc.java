@@ -63,13 +63,15 @@ public final class YblkNpc {
         modBus.addListener(LegacyMigration::onConfigLoading);
         modBus.addListener(EventPriority.LOWEST, LegacyMigration::onRegister);
         modBus.addListener(PlayerDataEvents::registerCapabilities);
-        modBus.addListener(CurrencySync::onConfigReloading);
+        modBus.addListener(com.ksorgh.yblknpc.economy.ForgeCurrencyEvents::onConfigReloading);
 
         ModNetwork.register();
         CompatHooks.init(modBus);
         NpcEditing.init();
         com.ksorgh.yblknpc.data.NpcTransfer.init();
         SharedFiles.init();
+        com.ksorgh.yblknpc.trade.TradeService.onPurchase(com.ksorgh.yblknpc.script.ScriptEvents::onTrade);
+        com.ksorgh.yblknpc.faction.ReputationBonuses.onRefresh(com.ksorgh.yblknpc.trade.TradeService::refreshReputation);
         com.ksorgh.yblknpc.model.ModelSharing.init();
         NpcDebug.init();
         PathEditing.init();
@@ -83,6 +85,7 @@ public final class YblkNpc {
         RoleService.init();
         com.ksorgh.yblknpc.entity.NpcPersonality.init();
         NpcTemplates.init();
+        NpcEditing.addContextProvider((player, editorContext) -> editorContext.put("Templates", NpcTemplates.indexList(player.server)));
         NpcSpawnerBlock.init();
         SpawnRules.init();
         MailManager.init();

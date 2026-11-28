@@ -12,10 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.item.NpcDebugWandItem;
 
@@ -25,16 +21,14 @@ import java.util.List;
  * While the debug wand is held: a box in the faction's colour around every nearby NPC, a ring showing its aggro
  * radius and the line of its path. The data comes from the server once a second.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID, value = Dist.CLIENT)
 public final class DebugOverlayRenderer {
     private static final int RING_SEGMENTS = 48;
 
     private DebugOverlayRenderer() {
     }
 
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !ClientDebug.overlayEnabled) {
+    public static void onRenderLevel(PoseStack poseStack, Vec3 camera, float partialTick) {
+        if (!ClientDebug.overlayEnabled) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -43,9 +37,6 @@ public final class DebugOverlayRenderer {
                 || !minecraft.level.dimension().location().toString().equals(ClientDebug.overlayDimension())) {
             return;
         }
-        float partialTick = event.getPartialTick();
-        Vec3 camera = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         poseStack.pushPose();

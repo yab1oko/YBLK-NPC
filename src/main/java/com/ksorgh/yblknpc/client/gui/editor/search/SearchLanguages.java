@@ -25,7 +25,7 @@ public final class SearchLanguages {
         for (String language : List.of("en_us", "ru_ru")) {
             Map<String, String> values = new LinkedHashMap<>();
             for (String namespace : resources.getNamespaces()) {
-                for (var resource : resources.getResourceStack(ResourceLocation.fromNamespaceAndPath(namespace, "lang/" + language + ".json"))) {
+                for (var resource : resources.getResourceStack(new ResourceLocation(namespace, "lang/" + language + ".json"))) {
                     try (Reader reader = resource.openAsReader()) {
                         JsonObject object = new Gson().fromJson(reader, JsonObject.class);
                         if (object != null) object.entrySet().forEach(entry -> {
@@ -38,7 +38,7 @@ public final class SearchLanguages {
             }
             languages.add(values);
         }
-        resources.getResource(ResourceLocation.fromNamespaceAndPath("yblk_npc", "search_synonyms.json")).ifPresent(resource -> {
+        resources.getResource(new ResourceLocation("yblk_npc", "search_synonyms.json")).ifPresent(resource -> {
             try (Reader reader = resource.openAsReader()) {
                 JsonObject object = new Gson().fromJson(reader, JsonObject.class);
                 for (JsonElement group : object.getAsJsonArray("groups")) {

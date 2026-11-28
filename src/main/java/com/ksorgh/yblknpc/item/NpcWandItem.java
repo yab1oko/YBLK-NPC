@@ -22,7 +22,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import com.ksorgh.yblknpc.platform.WandSpawn;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.entity.NpcEditing;
 import com.ksorgh.yblknpc.entity.NpcEntity;
@@ -38,9 +38,9 @@ import java.util.Locale;
 /** Creates NPCs on right-click on a block and inspects them on right-click on an NPC. */
 public class NpcWandItem extends Item implements NpcTool {
     private static final String CLIPBOARD="yblk_npc:clipboard";
-    @Override public boolean onLeftClickEntity(ItemStack stack,Player player,net.minecraft.world.entity.Entity target){
+    public boolean onLeftClickEntity(ItemStack stack,Player player,net.minecraft.world.entity.Entity target){
         if(!(target instanceof NpcEntity npc))return false;
-        if(player instanceof ServerPlayer serverPlayer&&NpcPermissions.canEdit(player)){var tag=new net.minecraft.nbt.CompoundTag();tag.put("Data",com.ksorgh.yblknpc.spawn.NpcTemplates.capture(npc));com.ksorgh.yblknpc.data.NbtUtil.putPos(tag,"Origin",npc.blockPosition());player.getPersistentData().put(CLIPBOARD,tag);player.displayClientMessage(com.ksorgh.yblknpc.util.Lang.gui("exports.copied",npc.getName()),true);}return true;
+        if(player instanceof ServerPlayer serverPlayer&&NpcPermissions.canEdit(player)){var tag=new net.minecraft.nbt.CompoundTag();tag.put("Data",com.ksorgh.yblknpc.spawn.NpcTemplates.capture(npc));com.ksorgh.yblknpc.data.NbtUtil.putPos(tag,"Origin",npc.blockPosition());com.ksorgh.yblknpc.platform.EntityTags.get(player).put(CLIPBOARD,tag);player.displayClientMessage(com.ksorgh.yblknpc.util.Lang.gui("exports.copied",npc.getName()),true);}return true;
     }
     private static final DecimalFormat NUMBER = new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
@@ -62,8 +62,8 @@ public class NpcWandItem extends Item implements NpcTool {
             return InteractionResult.FAIL;
         }
 
-        if(player.isShiftKeyDown()&&player.getPersistentData().contains(CLIPBOARD)){
-            var data=player.getPersistentData().getCompound(CLIPBOARD);if(player instanceof ServerPlayer sp&&!NpcPermissions.canSaveCommands(sp,data)){NpcPermissions.denyCommands(sp);return InteractionResult.FAIL;}
+        if(player.isShiftKeyDown()&&com.ksorgh.yblknpc.platform.EntityTags.get(player).contains(CLIPBOARD)){
+            var data=com.ksorgh.yblknpc.platform.EntityTags.get(player).getCompound(CLIPBOARD);if(player instanceof ServerPlayer sp&&!NpcPermissions.canSaveCommands(sp,data)){NpcPermissions.denyCommands(sp);return InteractionResult.FAIL;}
             var origin=com.ksorgh.yblknpc.data.NbtUtil.getPos(data,"Origin");var position=context.getClickedPos().relative(context.getClickedFace());
             var copy=com.ksorgh.yblknpc.spawn.NpcTemplates.spawn(level,data.getCompound("Data"),origin==null?BlockPos.ZERO:origin,Vec3.atBottomCenterOf(position),player.getYRot()+180);
             player.displayClientMessage(com.ksorgh.yblknpc.util.Lang.gui(copy==null?"exports.paste_failed":"exports.pasted"),true);return InteractionResult.CONSUME;
@@ -85,8 +85,7 @@ public class NpcWandItem extends Item implements NpcTool {
         npc.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, yaw, 0.0F);
         npc.setYHeadRot(yaw);
         npc.setYBodyRot(yaw);
-        ForgeEventFactory.onFinalizeSpawn(npc, level, level.getCurrentDifficultyAt(spawnPos),
-                MobSpawnType.SPAWN_EGG, null, null);
+        WandSpawn.finalize(npc,level,spawnPos);
         // False when another mod cancelled the spawn (MobSpawnEvent.FinalizeSpawn or EntityJoinLevelEvent).
         if (!level.addFreshEntity(npc)) {
             spawnFailed(player);

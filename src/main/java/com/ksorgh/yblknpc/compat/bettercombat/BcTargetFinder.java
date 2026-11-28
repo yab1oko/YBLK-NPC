@@ -49,13 +49,12 @@ public final class BcTargetFinder {
         if (!spin) {
             box = box.offsetAlongAxisZ(size.z / 2.0);
         }
-        OrientedBoundingBox hitbox = box.updateVertex();
+        OrientedBoundingBox hitbox = box;
         double arc = Mth.clamp(attack.angle(), 0.0, 360.0);
         double halfArc = arc / 2.0;
         List<Entity> hit = new ArrayList<>();
         for (Entity entity : candidates) {
-            if (!hitbox.intersects(entity.getBoundingBox().inflate(entity.getPickRadius()))
-                    && !hitbox.contains(entity.position().add(0.0, entity.getBbHeight() / 2.0F, 0.0))) {
+            if (!overlaps(hitbox, entity.getBoundingBox().inflate(entity.getPickRadius()))) {
                 continue;
             }
             Vec3 closest = CollisionHelper.distanceVector(origin, entity.getBoundingBox());
@@ -69,6 +68,33 @@ public final class BcTargetFinder {
             }
         }
         return hit;
+    }
+
+    private static final Vec3[] WORLD_AXES = {new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1)};
+
+    /** Separating-axis test, including thin slashes passing through the middle of tall targets. */
+    private static boolean overlaps(OrientedBoundingBox box, AABB target) {
+        Vec3 delta = target.getCenter().subtract(box.center);
+        Vec3 half = new Vec3(target.getXsize(), target.getYsize(), target.getZsize()).scale(0.5);
+        Vec3[] weaponAxes = {box.axisX, box.axisY, box.axisZ};
+        for (Vec3 worldAxis : WORLD_AXES) {
+            if (separated(box, half, delta, worldAxis)) return false;
+            for (Vec3 weaponAxis : weaponAxes) {
+                if (separated(box, half, delta, worldAxis.cross(weaponAxis))) return false;
+            }
+        }
+        for (Vec3 axis : weaponAxes) {
+            if (separated(box, half, delta, axis)) return false;
+        }
+        return true;
+    }
+
+    private static boolean separated(OrientedBoundingBox box, Vec3 half, Vec3 delta, Vec3 axis) {
+        double targetRadius = half.x * Math.abs(axis.x) + half.y * Math.abs(axis.y) + half.z * Math.abs(axis.z);
+        double weaponRadius = box.extent.x * Math.abs(axis.dot(box.axisX))
+                + box.extent.y * Math.abs(axis.dot(box.axisY))
+                + box.extent.z * Math.abs(axis.dot(box.axisZ));
+        return Math.abs(delta.dot(axis)) > targetRadius + weaponRadius + 1e-8;
     }
 
     private static boolean clear(LivingEntity attacker, Vec3 from, Vec3 to) {

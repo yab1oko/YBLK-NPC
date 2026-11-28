@@ -13,12 +13,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.event.entity.living.*;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import java.util.*;
 
-@Mod.EventBusSubscriber(modid=YblkNpc.MODID)
 public final class NpcPersonality {
     private static final Map<NpcEntity,Map<UUID,Long>> GREETINGS=new WeakHashMap<>(),WARNINGS=new WeakHashMap<>();
     private NpcPersonality(){ }
@@ -46,14 +42,14 @@ public final class NpcPersonality {
         else if(score>=5||score<=-5)NpcSpeech.say(npc,Lang.gui(score>=5?"memory.greeting.friendly":"memory.greeting.hostile",player.getName()));
     }
     private static boolean cooldown(Map<NpcEntity,Map<UUID,Long>> table,NpcEntity npc,ServerPlayer player,int ticks){var map=table.computeIfAbsent(npc,n->new HashMap<>());long now=npc.level().getGameTime();var before=map.get(player.getUUID());if(before!=null&&now-before<ticks)return false;if(map.size()>=64)map.clear();map.put(player.getUUID(),now);return true;}
-    @SubscribeEvent public static void damage(LivingDamageEvent event){
-        if(event.getEntity().level().isClientSide||event.getAmount()<=0||!(event.getSource().getEntity() instanceof ServerPlayer player))return;
-        var victim=event.getEntity();if(victim instanceof NpcEntity npc)remember(npc,player,NpcMemory.Event.HIT);
+    public static void damage(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.damagesource.DamageSource source,float amount){
+        if(victim.level().isClientSide||amount<=0||!(source.getEntity() instanceof ServerPlayer player))return;
+        if(victim instanceof NpcEntity npc)remember(npc,player,NpcMemory.Event.HIT);
         for(var npc:victim.level().getEntitiesOfClass(NpcEntity.class,victim.getBoundingBox().inflate(32,12,32)))if(npc.getTarget()==victim&&!NpcTargeting.isAlly(npc,victim))remember(npc,player,NpcMemory.Event.HELPED);
     }
-    @SubscribeEvent public static void death(LivingDeathEvent event){
-        if(event.getEntity().level().isClientSide||!(event.getSource().getEntity() instanceof ServerPlayer player))return;
-        var victim=event.getEntity();for(var npc:victim.level().getEntitiesOfClass(NpcEntity.class,victim.getBoundingBox().inflate(64,16,64)))if(npc!=victim&&NpcTargeting.isAlly(npc,victim))remember(npc,player,NpcMemory.Event.KILLED_ALLY);
+    public static void death(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.damagesource.DamageSource source){
+        if(victim.level().isClientSide||!(source.getEntity() instanceof ServerPlayer player))return;
+        for(var npc:victim.level().getEntitiesOfClass(NpcEntity.class,victim.getBoundingBox().inflate(64,16,64)))if(npc!=victim&&NpcTargeting.isAlly(npc,victim))remember(npc,player,NpcMemory.Event.KILLED_ALLY);
     }
     /** Environmental checks are throttled to once per second, with at most one block placement. */
     public static void tick(NpcEntity npc){
@@ -65,7 +61,7 @@ public final class NpcPersonality {
             }
         }
         if(settings.nightTorches&&npc.tickCount%80==0&&npc.level().isNight()&&npc.behavior().home!=null&&npc.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(npc.behavior().home))<=64
-                &&net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(npc.level(),npc)){
+                &&com.ksorgh.yblknpc.platform.MobGoalAccess.griefing(npc)){
             int slot=npc.inventory().find(stack->stack.is(Items.TORCH));if(slot<0)return;var home=npc.behavior().home;
             for(var pos:BlockPos.betweenClosed(home.offset(-3,0,-3),home.offset(3,1,3)))if(npc.level().isLoaded(pos)&&npc.level().getBlockState(pos).isAir()&&npc.level().getBrightness(LightLayer.BLOCK,pos)<8&&Blocks.TORCH.defaultBlockState().canSurvive(npc.level(),pos)){
                 if(npc.level().setBlock(pos,Blocks.TORCH.defaultBlockState(),3)){npc.inventory().removeItem(slot,1);npc.swing(net.minecraft.world.InteractionHand.MAIN_HAND);}break;

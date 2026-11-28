@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.slf4j.Logger;
-import com.ksorgh.yblknpc.client.render.NpcRenderer;
+import com.ksorgh.yblknpc.client.render.RenderLabels;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -136,7 +136,7 @@ public class UiEntityPreview extends UiElement {
         Quaternionf camera = new Quaternionf().rotateX(viewPitch * Mth.DEG_TO_RAD);
         pose.mul(camera);
         UiRender.pushScissor(g, x + 1, y + 1, width - 2, height - 2);
-        NpcRenderer.hideLabels = hideLabels;
+        com.ksorgh.yblknpc.client.render.RenderLabels.hidden = hideLabels;
         try {
             int baseline = lying ? y + (int) (height * 0.55F) : y + height - 16;
             InventoryScreen.renderEntityInInventory(g, x + width / 2, baseline, scale, pose, camera, target);
@@ -145,7 +145,7 @@ public class UiEntityPreview extends UiElement {
             failed = true;
             LOGGER.warn("Preview of {} failed", target.getType(), e);
         } finally {
-            NpcRenderer.hideLabels = false;
+            com.ksorgh.yblknpc.client.render.RenderLabels.hidden = false;
             UiRender.popScissor(g);
             target.yBodyRot = oldBody;
             target.yBodyRotO = oldBodyO;

@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
+import com.ksorgh.yblknpc.platform.MenuPlatform;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.ai.combat.NpcTargeting;
 import com.ksorgh.yblknpc.data.PlayerNpcData;
@@ -21,7 +21,7 @@ import com.ksorgh.yblknpc.faction.Reputation;
 import com.ksorgh.yblknpc.faction.ReputationTier;
 import com.ksorgh.yblknpc.faction.ReputationBonuses;
 import com.ksorgh.yblknpc.network.NbtTransfer;
-import com.ksorgh.yblknpc.script.ScriptEvents;
+
 import com.ksorgh.yblknpc.util.Lang;
 
 import java.util.ArrayList;
@@ -31,6 +31,17 @@ import java.util.List;
 public final class TradeService {
     public static final String CHANNEL_OFFERS = "trade_offers";
     public static final double MAX_DISTANCE = 8.0;
+
+    @FunctionalInterface
+    public interface PurchaseListener {
+        void bought(NpcEntity npc, ServerPlayer player, int offer);
+    }
+
+    private static PurchaseListener listener = (npc, player, offer) -> {};
+
+    public static void onPurchase(PurchaseListener callback) {
+        listener = callback;
+    }
 
     private TradeService() {
     }
@@ -43,7 +54,7 @@ public final class TradeService {
         }
         restock(npc);
         CompoundTag offers = offersTag(player, npc);
-        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inventory, opener) -> new NpcTradeMenu(id, inventory, npc),
+        MenuPlatform.open(player, new SimpleMenuProvider((id, inventory, opener) -> new NpcTradeMenu(id, inventory, npc),
                 Lang.gui("trade.title", npc.getDisplayName())), buf -> {
             buf.writeVarInt(npc.getId());
             buf.writeNbt(offers);
@@ -188,7 +199,7 @@ public final class TradeService {
             Reputation.add(player, npc.factionId(), npc.trades().reputationPerTrade * times);
         }
         npc.level().playSound(null, npc.getX(), npc.getY(), npc.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, 1.2F);
-        ScriptEvents.onTrade(npc, player, index);
+        listener.bought(npc, player, index);
         NbtTransfer.sendToPlayer(player, CHANNEL_OFFERS, offersTag(player, npc));
     }
 

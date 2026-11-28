@@ -57,7 +57,7 @@ public final class BowWeapon implements RangedWeapon {
         }
         AbstractArrow arrow = ProjectileUtil.getMobArrow(npc, ammo, power);
         if (bow.getItem() instanceof BowItem bowItem) {
-            arrow = bowItem.customArrow(arrow);
+            arrow = com.ksorgh.yblknpc.platform.ItemPlatform.arrow(bowItem, arrow);
         }
         Aim.shootAt(npc, arrow, target, 1.6F * Math.max(0.5F, power), 0.2);
         if (npc.consumeAmmo(ammo)) {

@@ -5,7 +5,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import com.ksorgh.yblknpc.platform.MobGoalAccess;
 
 /** Passive attributes/dimensions and reach getters; no goal is started or ticked. */
 final class GeckoSourcePhysics {
@@ -19,10 +19,16 @@ final class GeckoSourcePhysics {
         if(source instanceof Mob mob&&!source.level().isClientSide){
             LivingEntity target=EntityType.ZOMBIE.create(source.level());
             try{
-                GoalSelector selector=ObfuscationReflectionHelper.getPrivateValue(Mob.class,mob,"f_21345_");
+                GoalSelector selector=MobGoalAccess.goals(mob);
                 for(var wrapped:selector.getAvailableGoals()){
                     var goal=wrapped.getGoal();java.lang.reflect.Method getter=null;
-                    if(goal instanceof MeleeAttackGoal)getter=ObfuscationReflectionHelper.findMethod(MeleeAttackGoal.class,"m_6639_",LivingEntity.class);
+                    if(goal instanceof MeleeAttackGoal melee && target != null) {
+                        double squared = MobGoalAccess.reach(melee, target);
+                        if (Double.isFinite(squared) && squared > 0 && squared <= 4096) {
+                            result.reach = Math.max(.1, Math.sqrt(squared) - target.getBbWidth()/2);
+                            break;
+                        }
+                    }
                     else for(var method:goal.getClass().getDeclaredMethods())if(method.getReturnType()==double.class&&java.util.Arrays.equals(method.getParameterTypes(),new Class<?>[]{LivingEntity.class})&&method.getName().toLowerCase(java.util.Locale.ROOT).matches(".*(attackdistance|attackreach).*")){getter=method;break;}
                     if(getter!=null&&target!=null){getter.setAccessible(true);double squared=(double)getter.invoke(goal,target);if(Double.isFinite(squared)&&squared>0&&squared<=4096){result.reach=Math.max(.1,Math.sqrt(squared)-target.getBbWidth()/2);break;}}
                 }

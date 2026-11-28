@@ -3,7 +3,7 @@ package com.ksorgh.yblknpc.ai;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import com.ksorgh.yblknpc.role.NpcSquads;
+import com.ksorgh.yblknpc.role.SquadFormation;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 
@@ -48,9 +48,9 @@ public class NpcFollowGoal extends Goal {
     }
 
     private boolean atFollowDistance(LivingEntity entity, boolean starting) {
-        boolean formation = NpcSquads.leader(npc) != null;
+        boolean formation = SquadFormation.leader(npc) != null;
         double radius = formation ? (starting ? 1.2 : 0.8) : npc.followDistance() + (starting ? 0.5 : 0.0);
-        return npc.position().distanceToSqr(NpcSquads.destination(npc, entity)) <= radius * radius;
+        return npc.position().distanceToSqr(SquadFormation.destination(npc, entity)) <= radius * radius;
     }
 
     @Override
@@ -70,7 +70,7 @@ public class NpcFollowGoal extends Goal {
             return;
         }
         npc.getLookControl().setLookAt(target, 10.0F, npc.getMaxHeadXRot());
-        var point = NpcSquads.destination(npc, target);
+        var point = SquadFormation.destination(npc, target);
         if (npc.position().distanceToSqr(point) > TELEPORT_DISTANCE * TELEPORT_DISTANCE && npc.followTeleports()) {
             if (--teleportRetry <= 0) {
                 teleportRetry = 10;

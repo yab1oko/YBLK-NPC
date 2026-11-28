@@ -37,9 +37,9 @@ import com.ksorgh.yblknpc.data.SectionData;
 import com.ksorgh.yblknpc.entity.NameVisibility;
 import com.ksorgh.yblknpc.entity.NpcEditing;
 import com.ksorgh.yblknpc.entity.NpcEntity;
-import com.ksorgh.yblknpc.network.ModNetwork;
+import com.ksorgh.yblknpc.network.ClientNpcActions;
 import com.ksorgh.yblknpc.network.NbtTransfer;
-import com.ksorgh.yblknpc.network.NpcActionPacket;
+
 import com.ksorgh.yblknpc.registry.ModEntities;
 import com.ksorgh.yblknpc.util.Lang;
 
@@ -54,6 +54,8 @@ import com.ksorgh.yblknpc.client.gui.editor.search.SearchLanguages;
 
 /** The main NPC editor: a tab bar on the left, the tab's settings in the middle and a live preview on the right. */
 public class NpcEditorScreen extends UiScreen {
+    @Override protected boolean collectSettings() { return false; }
+
     private static final int HEADER = 24;
     private static final int FOOTER = 28;
     private static final int TAB_WIDTH = 112;
@@ -117,7 +119,7 @@ public class NpcEditorScreen extends UiScreen {
     /** Sends an editor action about this NPC to the server. */
     public void sendAction(String action, CompoundTag data) {
         data.putUUID("Uuid", session.uuid());
-        ModNetwork.sendToServer(new NpcActionPacket(session.entityId(), action, data));
+        ClientNpcActions.send(session.entityId(), action, data);
     }
 
     @Override

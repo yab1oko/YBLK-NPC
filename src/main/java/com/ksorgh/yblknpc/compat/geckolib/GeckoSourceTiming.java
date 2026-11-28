@@ -3,7 +3,7 @@ package com.ksorgh.yblknpc.compat.geckolib;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import com.ksorgh.yblknpc.platform.MobGoalAccess;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 import java.lang.reflect.*;
@@ -17,7 +17,7 @@ final class GeckoSourceTiming {
         int duration=animationDuration;
         for(Class<?> c=source.getClass();c!=null&&!c.getName().startsWith("net.minecraft.");c=c.getSuperclass())for(var f:c.getDeclaredFields())if(f.getType()==int.class&&f.getName().toLowerCase(Locale.ROOT).matches(".*attack.*(animation.*duration|duration).*"))try{f.setAccessible(true);int n=f.getInt(source);if(n>0&&n<=1200)duration=n;}catch(ReflectiveOperationException failure){LogUtils.getLogger().debug("Cannot inspect source attack duration {}",f.getName());}
         if(source instanceof Mob mob)try{
-            GoalSelector goals=ObfuscationReflectionHelper.getPrivateValue(Mob.class,mob,"f_21345_");
+            GoalSelector goals=MobGoalAccess.goals(mob);
             for(var wrapped:goals.getAvailableGoals()){
                 var goal=wrapped.getGoal();String path="/"+goal.getClass().getName().replace('.','/')+".class";
                 // The verified vanilla class does not require runtime class-resource exposure.

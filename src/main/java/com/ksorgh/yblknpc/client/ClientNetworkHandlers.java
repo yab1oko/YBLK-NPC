@@ -55,6 +55,18 @@ public final class ClientNetworkHandlers {
     public static void init() {
         NbtTransfer.registerClient(com.ksorgh.yblknpc.entity.NpcBoss.MUSIC,BossMusic::receive);
         NbtTransfer.registerClient(com.ksorgh.yblknpc.data.NpcTransfer.LIST,tag->{var mc=Minecraft.getInstance();if(mc.screen instanceof com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen browser)browser.update(tag);else {mc.setScreen(new com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen(tag));NbtTransfer.sendToServer(com.ksorgh.yblknpc.data.NpcTransfer.REQUEST,new net.minecraft.nbt.CompoundTag());}});
+        com.ksorgh.yblknpc.client.model.ClientModels.setListener(new com.ksorgh.yblknpc.client.model.ClientModels.Listener() {
+            public void reloaded() { com.ksorgh.yblknpc.client.model.SourceModels.clear(); }
+            public void catalogChanged() {
+                if (net.minecraft.client.Minecraft.getInstance().screen instanceof com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen editor) editor.rebuildTab();
+            }
+            public void received(String name) {
+                if (net.minecraft.client.Minecraft.getInstance().screen instanceof com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen editor) {
+                    editor.ui().toast(com.ksorgh.yblknpc.util.Lang.gui("models.received", name), com.ksorgh.yblknpc.client.gui.ui.Theme.SUCCESS);
+                    editor.rebuildTab();
+                }
+            }
+        });
         com.ksorgh.yblknpc.client.model.ClientModels.init();
         NbtTransfer.registerClient(NpcEditing.CHANNEL_OPEN, NpcEditorScreen::open);
         NbtTransfer.registerClient(SharedFiles.CHANNEL_DATA, ClientFiles::onData);
@@ -65,60 +77,8 @@ public final class ClientNetworkHandlers {
         NbtTransfer.registerClient(PathEditing.CHANNEL_VIEW, PathRenderer::onView);
         NbtTransfer.registerClient(FactionManager.CHANNEL_SYNC, ClientFactions::onFactions);
         NbtTransfer.registerClient(PlayerDataEvents.CHANNEL_SYNC, ClientFactions::onPlayerData);
-        NbtTransfer.registerClient(com.ksorgh.yblknpc.quest.ExternalJournal.CHANNEL_SYNC, ClientJournal::onSync);
         NbtTransfer.registerClient(CurrencySync.CHANNEL_SYNC, Currency::setClientView);
-        NbtTransfer.registerClient(DialogService.CHANNEL_SHOW, tag -> {
-            if (Minecraft.getInstance().screen instanceof DialogScreen dialog) {
-                dialog.showPage(tag);
-            } else {
-                Minecraft.getInstance().setScreen(new DialogScreen(tag));
-            }
-        });
-        NbtTransfer.registerClient(DialogService.CHANNEL_CLOSE, tag -> {
-            if (Minecraft.getInstance().screen instanceof DialogScreen dialog) {
-                dialog.closeFromServer();
-            }
-        });
-        NbtTransfer.registerClient(DialogManager.CHANNEL_INDEX, tag -> {
-            ClientIndex.onDialogs(tag.getList("Dialogs", 10));
-            if (DialogEditorScreen.current() != null) {
-                DialogEditorScreen.current().onIndex();
-            }
-        });
-        NbtTransfer.registerClient(DialogManager.CHANNEL_TREE, tag -> {
-            if (DialogEditorScreen.current() != null) {
-                DialogEditorScreen.current().onTree(tag);
-            }
-        });
-        NbtTransfer.registerClient(ScriptLibrary.CHANNEL_INDEX, tag -> {
-            ClientIndex.onScripts(tag.getList("Scripts", 10));
-            if (ScriptLibraryScreen.current() != null) {
-                ScriptLibraryScreen.current().onIndex();
-            }
-        });
-        NbtTransfer.registerClient(ScriptLibrary.CHANNEL_ENTRY, tag -> {
-            if (ScriptLibraryScreen.current() != null) {
-                ScriptLibraryScreen.current().onEntry(tag);
-            }
-        });
-        NbtTransfer.registerClient(QuestManager.CHANNEL_INDEX, tag -> {
-            ClientIndex.onQuests(tag.getList("Quests", 10));
-            if (QuestEditorScreen.current() != null) {
-                QuestEditorScreen.current().onIndex();
-            }
-        });
-        NbtTransfer.registerClient(QuestManager.CHANNEL_ENTRY, tag -> {
-            if (QuestEditorScreen.current() != null) {
-                QuestEditorScreen.current().onEntry(tag);
-            }
-        });
-        NbtTransfer.registerClient(QuestService.CHANNEL_LOG, tag -> {
-            ClientQuests.onLog(tag);
-            if (Minecraft.getInstance().screen instanceof JournalScreen log) {
-                log.onLog();
-            }
-        });
-        NbtTransfer.registerClient(QuestService.CHANNEL_OFFER, tag -> Minecraft.getInstance().setScreen(new QuestOfferScreen(tag)));
+        QuestClientChannels.register();
         NbtTransfer.registerClient(RoleService.CHANNEL_FOLLOWER, tag -> {
             if (Minecraft.getInstance().screen instanceof FollowerScreen screen) {
                 screen.update(tag);
@@ -126,7 +86,6 @@ public final class ClientNetworkHandlers {
                 Minecraft.getInstance().setScreen(new FollowerScreen(tag));
             }
         });
-        NbtTransfer.registerClient(com.ksorgh.yblknpc.quest.QuestRewardChoices.OFFER,tag->Minecraft.getInstance().setScreen(new com.ksorgh.yblknpc.client.gui.screen.QuestRewardScreen(tag)));
         NbtTransfer.registerClient("recruit_open", tag -> Minecraft.getInstance().setScreen(new TransportScreen(tag)));
         NbtTransfer.registerClient(RoleService.CHANNEL_TRANSPORT, tag -> Minecraft.getInstance().setScreen(new TransportScreen(tag)));
         NbtTransfer.registerClient(NpcTemplates.CHANNEL_INDEX, tag -> {

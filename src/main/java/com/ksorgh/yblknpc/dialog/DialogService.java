@@ -108,7 +108,7 @@ public final class DialogService {
     }
 
     private static void show(ServerPlayer player, NpcEntity npc, DialogTree tree, DialogTree.Node node) {
-        String language = player.getLanguage().toLowerCase(Locale.ROOT);
+        String language = com.ksorgh.yblknpc.platform.PlayerLanguage.get(player).toLowerCase(Locale.ROOT);
         ActionContext context = ActionContext.of(npc, player).with("dialog", tree.id).with("node", node.id);
         Actions.runAll(node.actions, context);
         if (context.isDialogClosed()) {

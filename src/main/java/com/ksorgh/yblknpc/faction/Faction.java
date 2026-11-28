@@ -187,8 +187,8 @@ public final class Faction {
             name = defaultName(id);
         }
         color = NbtUtil.getInt(tag, "Color", color, 0, 0xFFFFFF);
-        defaultReputation = NbtUtil.getInt(tag, "DefaultReputation", 0, Reputation.MIN, Reputation.MAX);
-        entityKillReputation = NbtUtil.getInt(tag,"EntityKillReputation",0,Reputation.MIN,Reputation.MAX);
+        defaultReputation = NbtUtil.getInt(tag, "DefaultReputation", 0, ReputationRules.MIN, ReputationRules.MAX);
+        entityKillReputation = NbtUtil.getInt(tag,"EntityKillReputation",0,ReputationRules.MIN,ReputationRules.MAX);
         entityKillAffectRelated = tag.getBoolean("EntityKillAffectRelated");
         String hostile = tag.getString("HostileTier");
         hostileTier = hostile.equals("never") ? null : ReputationTier.byName(hostile, ReputationTier.HATED);

@@ -67,7 +67,7 @@ public final class RoleType<S extends RoleSettings> {
     /** One of YBLK NPC's own roles; its behavior lives in the role service, its settings in the Role tab's fields. */
     public static RoleType<RoleSettings> builtin(String name) {
         String key = "gui.yblk_npc.editor.role.type." + name;
-        return new RoleType<>(ResourceLocation.fromNamespaceAndPath("yblk_npc", name), key, key + ".hint", () -> RoleSettings.NONE,
+        return new RoleType<>(com.ksorgh.yblknpc.YblkNpc.id(name), key, key + ".hint", () -> RoleSettings.NONE,
                 (player, npc, settings) -> false, (npc, settings) -> {
         }, Kind.BUILTIN, name);
     }
@@ -78,7 +78,7 @@ public final class RoleType<S extends RoleSettings> {
      */
     public static RoleType<RoleSettings> unknown(String storedName) {
         ResourceLocation id = ResourceLocation.tryParse(storedName);
-        return new RoleType<>(id != null ? id : ResourceLocation.fromNamespaceAndPath("yblk_npc", "unknown"),
+        return new RoleType<>(id != null ? id : com.ksorgh.yblknpc.YblkNpc.id("unknown"),
                 "gui.yblk_npc.editor.role.type.unknown", "gui.yblk_npc.editor.role.type.unknown.hint", () -> RoleSettings.NONE,
                 (player, npc, settings) -> false, (npc, settings) -> {
         }, Kind.UNKNOWN, storedName);

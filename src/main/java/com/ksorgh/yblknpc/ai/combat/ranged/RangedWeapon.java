@@ -2,7 +2,7 @@ package com.ksorgh.yblknpc.ai.combat.ranged;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.ksorgh.yblknpc.entity.NpcEntity;
 
 /**
@@ -16,7 +16,7 @@ public interface RangedWeapon {
 
     /** Identifies the weapon kind; when it changes, bursts and reloads restart. */
     default String key(ItemStack stack) {
-        return String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+        return String.valueOf(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     /** The NPC just took this weapon in hand. */

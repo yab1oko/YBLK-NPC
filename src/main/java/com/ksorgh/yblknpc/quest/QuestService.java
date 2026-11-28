@@ -13,13 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import com.ksorgh.yblknpc.YblkNpc;
 import com.ksorgh.yblknpc.action.ActionContext;
@@ -46,7 +40,6 @@ import java.util.function.Predicate;
  * Player progress through quests, kept in the player's data under the quest id:
  * {@code State}, {@code Progress} (per objective), {@code Completions}, {@code LastCompleted} and {@code Giver}.
  */
-@Mod.EventBusSubscriber(modid = YblkNpc.MODID)
 public final class QuestService {
     public static final String CHANNEL_LOG = "quest_log";
     public static final String CHANNEL_OFFER = "quest_offer";
@@ -512,13 +505,11 @@ public final class QuestService {
     }
 
     // Cancelled deaths (a script kept the NPC alive) never get here.
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onDeath(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
+    public static void onDeath(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        LivingEntity victim = event.getEntity();
-        ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(victim.getType());
+        ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
         String name = victim.getName().getString();
         forEachActive(player, (quest, index, objective) -> {
             if (objective.type == Quest.ObjectiveType.KILL
@@ -529,9 +520,8 @@ public final class QuestService {
         });
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || player.tickCount % 20 != 7) {
+    public static void onPlayerTick(ServerPlayer player) {
+        if (player.tickCount % 20 != 7) {
             return;
         }
         QuestManager manager = QuestManager.get(player.server);
@@ -554,12 +544,6 @@ public final class QuestService {
         }
     }
 
-    @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            sendLog(player);
-        }
-    }
 
     // ---- items -------------------------------------------------------------------------------------------------
 

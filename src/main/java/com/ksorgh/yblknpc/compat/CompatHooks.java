@@ -20,6 +20,7 @@ import java.util.List;
  * bridge classes (which reference the other mods' classes) are loaded only when those mods are installed.
  */
 public final class CompatHooks {
+    public static java.util.List<String> missingSpells(net.minecraft.nbt.CompoundTag magic) { return com.ksorgh.yblknpc.compat.irons.IronsBridge.missingSpells(magic); }
     public static final String BETTER_COMBAT = "bettercombat";
     public static final String EPIC_FIGHT = "epicfight";
     public static final String TACZ = "tacz";
