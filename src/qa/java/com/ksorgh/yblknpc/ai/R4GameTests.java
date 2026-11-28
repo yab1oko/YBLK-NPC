@@ -41,7 +41,7 @@ public final class R4GameTests {
         h.succeed();
     }
 
-    @GameTest(template="r4")
+    @GameTest(template="r4",timeoutTicks=170)
     public static void recruiterPurchase(GameTestHelper h) {
         for(int x=0;x<12;x++) for(int z=0;z<5;z++) h.setBlock(x,1,z,Blocks.STONE);
         var npc=h.spawn(ModEntities.NPC.get(),4,2,2);
@@ -66,16 +66,34 @@ public final class R4GameTests {
         h.assertTrue(wallet.money()==4 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"cap bypassed");
         var other=net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"RecruitQB"));
         other.setPos(npc.position());
+        role.recruitFaction="neutral";
+        role.recruitReputation=9999;
+        npc.setRole(role);
+        com.ksorgh.yblknpc.data.PlayerNpcData.get(other).setMoney(2);
+        com.ksorgh.yblknpc.role.Recruiter.buy(other,buy);
+        h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(other).isEmpty(),"reputation gate bypassed");
+        role.recruitFaction=""; role.recruitDaily=1; role.recruitCooldown=100;
+        npc.setRole(role);
         com.ksorgh.yblknpc.data.PlayerNpcData.get(other).setMoney(2);
         com.ksorgh.yblknpc.role.Recruiter.buy(other,buy);
         h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(other).size()==1,"other player blocked by first player cap");
+        com.ksorgh.yblknpc.role.NpcSquads.owned(other).get(0).discard();
+        com.ksorgh.yblknpc.data.PlayerNpcData.get(other).setMoney(2);
+        com.ksorgh.yblknpc.role.Recruiter.buy(other,buy);
+        h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(other).isEmpty(),"cooldown bypassed");
+        role.recruitDaily=0; role.recruitCooldown=0; npc.setRole(role);
         com.ksorgh.yblknpc.role.RoleService.tick(units.get(0));
         h.assertTrue(units.get(0).hire()!=null,"companion lost contract on role tick");
         units.get(0).kill();
         h.runAfterDelay(30,()->{
             com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
             h.assertTrue(wallet.money()==2 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"death did not release slot");
-            h.succeed();
+            role.recruitDaily=1; npc.setRole(role);
+            h.runAfterDelay(100,()->{
+                com.ksorgh.yblknpc.role.Recruiter.buy(other,buy);
+                h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(other).isEmpty(),"daily limit bypassed");
+                h.succeed();
+            });
         });
     }
 
