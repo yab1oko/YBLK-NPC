@@ -1,3 +1,7 @@
+## 1.0.0 — public release
+
+First public release of the NPC editor, dialog and quest systems, factions, companions, recruiter and route tools. Includes the fixes from the internal 1.0.5 build. Licensed under MIT.
+
 ## 1.0.5
 
 - Recover sooner when an NPC pushes against an obstacle without advancing.

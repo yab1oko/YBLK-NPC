@@ -14,6 +14,7 @@ base {
 
 // Release jar name: "<mod name>_<loader>_<version>.jar", e.g. "YBLK NPC_forge_1.0.jar".
 tasks.named('jar', Jar).configure {
+    from(rootProject.file("LICENSE"))
     archiveFileName = "${mod_name}_forge_${mod_version}.jar"
 }
 

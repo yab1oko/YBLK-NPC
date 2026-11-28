@@ -18,9 +18,9 @@
 
 **Suggested tags:** NPC, quests, dialogue, factions, roleplay, companions, bosses, mapmaking.
 
-**Avatar:** `release/art/yblk_npc_icon.png`, 512 × 512 PNG. The same pixels are packaged as `src/main/resources/yblk_npc_logo.png` and referenced by `mods.toml`.
+**Avatar:** `src/main/resources/yblk_npc_logo.png`, 512 × 512 PNG. The same pixels are packaged as `src/main/resources/yblk_npc_logo.png` and referenced by `mods.toml`.
 
-**Publication status:** The CurseForge page has not been created yet. The avatar and description are ready for the project creation form. GitHub repository: [TODO]. Existing page media URLs and Discord banner URL: [TODO]. No video or image URLs have been invented.
+**Publication status:** The CurseForge page has not been created yet. The avatar and description are ready for the project creation form. Release file: YBLK NPC_forge_1.0.0.jar. License: MIT.
 
 Category names are from the current CurseForge category lists shown on [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs), [Iron's Spells](https://www.curseforge.com/minecraft/mc-mods/irons-spells-n-spellbooks) and [Jade](https://www.curseforge.com/minecraft/mc-mods/jade). The summary is one short sentence, following the [CurseForge submission guide](https://support.curseforge.com/support/solutions/articles/9000199552-project-submission-guide-and-tips).
 
@@ -30,7 +30,7 @@ Category names are from the current CurseForge category lists shown on [Alex's M
 <p align="center"><b>Build your world's characters, companions and encounters in-game.</b></p>
 
 <p align="center">
-<code>Minecraft 1.20.1</code> · <code>Forge</code> · <code>Client &amp; Server</code> · <code>GitHub: [TODO]</code>
+<code>Minecraft 1.20.1</code> · <code>Forge</code> · <code>Client &amp; Server</code>
 </p>
 
 ---
