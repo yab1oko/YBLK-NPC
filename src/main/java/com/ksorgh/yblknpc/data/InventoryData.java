@@ -20,6 +20,7 @@ public final class InventoryData implements SectionData {
     public static final int MAX_FILTERS = 64;
 
     public int size = 27;
+    public boolean unlimitedPotions;
     public boolean infiniteAmmo = true;
     public boolean eatFood = true;
     public boolean drinkPotions = true;
@@ -62,6 +63,7 @@ public final class InventoryData implements SectionData {
     @Override
     public void save(CompoundTag tag) {
         tag.putInt("Size", size);
+        tag.putBoolean("UnlimitedPotions", unlimitedPotions);
         tag.putBoolean("InfiniteAmmo", infiniteAmmo);
         tag.putBoolean("EatFood", eatFood);
         tag.putBoolean("DrinkPotions", drinkPotions);
@@ -79,6 +81,7 @@ public final class InventoryData implements SectionData {
     public void load(CompoundTag tag) {
         int rows = NbtUtil.getInt(tag, "Size", 27, 9, 54) / 9;
         size = Math.max(1, rows) * 9;
+        unlimitedPotions = tag.getBoolean("UnlimitedPotions");
         infiniteAmmo = NbtUtil.getBool(tag, "InfiniteAmmo", true);
         eatFood = NbtUtil.getBool(tag, "EatFood", true);
         drinkPotions = NbtUtil.getBool(tag, "DrinkPotions", true);

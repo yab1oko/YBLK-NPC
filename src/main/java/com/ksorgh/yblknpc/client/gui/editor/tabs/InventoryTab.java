@@ -44,6 +44,7 @@ public final class InventoryTab extends EditorTab {
         }).style(UiButton.Style.PRIMARY), Theme.CONTROL_HEIGHT + 2).tooltip(form.tooltip("open"));
         form.dropdown("size", () -> SIZES, size -> Lang.gui("editor.inventory.size.slots", size), () -> data.size,
                 value -> data.size = value);
+        form.toggle("unlimited_potions", () -> data.unlimitedPotions, value -> data.unlimitedPotions = value);
         form.toggle("infinite_ammo", () -> data.infiniteAmmo, value -> data.infiniteAmmo = value);
 
         form.section("use");
