@@ -23,3 +23,9 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# Local diagnostics and game data
+*.log
+/logs/
+/fabric/run/
+/run-data/
