@@ -66,6 +66,8 @@ public final class RoleData implements SectionData {
     // Follower / mercenary.
     public ItemStack hireItem = ItemStack.EMPTY;
     public long hirePrice;
+    public String recruitTab = "", recruitFaction = "";
+    public int recruitOwnerLimit = 8, recruitTotalLimit = 16, recruitCooldown = 100, recruitDaily, recruitReputation;
     /** Length of one hire in real minutes; 0 = until dismissed. */
     public int hireMinutes = 60;
     public boolean hireTeleport = true;
@@ -129,6 +131,13 @@ public final class RoleData implements SectionData {
         tag.putString("BankId", bankId);
         tag.putInt("BankRows", bankRows);
         NbtUtil.putItem(tag, "HireItem", hireItem);
+        tag.putInt("recruitOwnerLimit", recruitOwnerLimit);
+        tag.putInt("recruitTotalLimit", recruitTotalLimit);
+        tag.putInt("recruitCooldown", recruitCooldown);
+        tag.putInt("recruitDaily", recruitDaily);
+        tag.putInt("recruitReputation", recruitReputation);
+        tag.putString("RecruitTab", recruitTab);
+        tag.putString("RecruitFaction", recruitFaction);
         tag.putLong("HirePrice", hirePrice);
         tag.putInt("HireMinutes", hireMinutes);
         tag.putBoolean("HireTeleport",hireTeleport);tag.putDouble("FormationSpacing",formationSpacing);
@@ -176,6 +185,13 @@ public final class RoleData implements SectionData {
         }
         bankRows = NbtUtil.getInt(tag, "BankRows", 3, 1, 6);
         hireItem = NbtUtil.getItem(tag, "HireItem");
+        recruitOwnerLimit = NbtUtil.getInt(tag, "recruitOwnerLimit", 8, 1, 1024);
+        recruitTotalLimit = NbtUtil.getInt(tag, "recruitTotalLimit", 16, 0, 1024);
+        recruitCooldown = NbtUtil.getInt(tag, "recruitCooldown", 100, 0, 72000);
+        recruitDaily = NbtUtil.getInt(tag, "recruitDaily", 0, 0, 1024);
+        recruitReputation = NbtUtil.getInt(tag, "recruitReputation", 0, -100000, 100000);
+        recruitTab = NbtUtil.getString(tag, "RecruitTab", "", 32);
+        recruitFaction = NbtUtil.getString(tag, "RecruitFaction", "", 64);
         hirePrice = Math.max(0, tag.getLong("HirePrice"));
         hireMinutes = NbtUtil.getInt(tag, "HireMinutes", 60, 0, 525600);
         hireTeleport=NbtUtil.getBool(tag,"HireTeleport",true);formationSpacing=NbtUtil.getDouble(tag,"FormationSpacing",2.5,1,8);

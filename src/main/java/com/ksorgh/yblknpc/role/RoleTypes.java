@@ -28,6 +28,8 @@ public final class RoleTypes {
     public static final RoleType<RoleSettings> BARD = builtin("bard");
     public static final RoleType<RoleSettings> RESOURCE_GIVER = builtin("resource_giver");
 
+    public static final RoleType<RoleSettings> RECRUITER = builtin("recruiter");
+
     private RoleTypes() {
     }
 
