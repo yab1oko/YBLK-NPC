@@ -738,7 +738,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
 
     public void setRole(RoleData data) {
         if (data.release) {
-            hire = null;
+            setHire(null);
         }
         if (role.type == RoleTypes.BARD) {
             RoleService.stopMusic(this);
@@ -747,7 +747,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
         role.hiredBy = "";
         role.release = false;
         if (role.type != RoleTypes.FOLLOWER) {
-            hire = null;
+            setHire(null);
         }
         if (role.type != RoleTypes.RESOURCE_GIVER) {
             giverState = null;

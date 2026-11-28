@@ -46,6 +46,7 @@ public final class NavDiagnostics {
         Path lastBuilt;
         long builtAt;
         boolean reused;
+        int lowSpeedTicks;
 
         Sample() {
             Arrays.fill(times, Long.MIN_VALUE);
@@ -125,7 +126,11 @@ public final class NavDiagnostics {
             if (sample == null && !npc.getNavigation().isDone()) {
                 sample = SAMPLES.computeIfAbsent(npc, key -> new Sample());
             }
-            if (sample != null) sample.motion.observe(npc);
+            if (sample != null) {
+                sample.motion.observe(npc);
+                sample.lowSpeedTicks = !npc.getNavigation().isDone() && npc.getDeltaMovement().horizontalDistance() < 0.025
+                        ? sample.lowSpeedTicks + 1 : 0;
+            }
         }
     }
 
@@ -139,6 +144,7 @@ public final class NavDiagnostics {
         Sample sample = SAMPLES.get(npc);
         if (sample != null) tag.put("Motion", sample.motion.snapshot());
         tag.putBoolean("Active", active);
+        tag.putInt("LowTicks", sample == null ? 0 : sample.lowSpeedTicks);
         tag.putDouble("FeetY", npc.getY());
         tag.putDouble("Speed", npc.getDeltaMovement().horizontalDistance());
         tag.putBoolean("Blocked", npc.horizontalCollision);

@@ -43,7 +43,7 @@ public final class Recruiter extends SavedData {
     private String lock(ServerPlayer player, NpcEntity npc) {
         var role = npc.role();
         if (RoleService.hostile(npc,player) || !role.recruitFaction.isEmpty() &&
-                PlayerNpcData.get(player).reputation(role.recruitFaction,0) < role.recruitReputation) return "reputation";
+                com.ksorgh.yblknpc.faction.Reputation.get(player,role.recruitFaction) < role.recruitReputation) return "reputation";
         if (!Currency.canPay(player,role.hirePrice)) return "cost";
         var record = history.getCompound(key(player,npc));
         if (record.getLong("Next") > player.level().getGameTime()) return "cooldown";
@@ -98,6 +98,9 @@ public final class Recruiter extends SavedData {
             var box = unit.getBoundingBox();
             if (!level.getWorldBorder().isWithinBounds(box) || !level.noCollision(unit,box) ||
                     level.containsAnyLiquid(box) || !level.getEntities(unit,box,e->e.isAlive()).isEmpty()) continue;
+            var follower = unit.role().copy();
+            follower.type = RoleTypes.FOLLOWER;
+            unit.setRole(follower);
             unit.spawnData().respawn=false;
             unit.setHire(new HireState(player.getUUID(),player.getGameProfile().getName(),pos.immutable()));
             if (!level.addFreshEntity(unit)) break;
