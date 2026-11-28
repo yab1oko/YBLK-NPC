@@ -24,7 +24,7 @@ public final class R4GameTests {
     public static void potionConsumption(GameTestHelper h) {
         var npc = h.spawn(ModEntities.NPC.get(),2,2,2);
         var inventory = npc.inventory();
-        inventory.setItem(0,new ItemStack(Items.POTION,2));
+        inventory.setItem(0,new ItemStack(Items.POTION,1));
         var user = npc.itemUser();
         for (boolean unlimited : new boolean[]{false,true}) {
             npc.inventorySettings().unlimitedPotions=unlimited;
@@ -36,7 +36,7 @@ public final class R4GameTests {
             h.assertTrue(inventory.getItem(0).getCount()==before-(unlimited?0:1),"incorrect potion cost");
             npc.stopUsingItem();
             user.tick();
-            h.assertTrue(inventory.getItem(0).getCount()==2,"interruption duplicated or lost a potion");
+            h.assertTrue(inventory.getItem(0).getCount()==1,"interruption duplicated or lost a potion");
         }
         h.succeed();
     }
@@ -122,6 +122,11 @@ public final class R4GameTests {
                 if (progress >= 2 && progress <= 17) {
                     if (firstAttempts[0] < 0) firstAttempts[0] = npc.pathRequests().attempts();
                     speeds.add(speed);
+                    if (obstacle && speed < 0.05 && speeds.size()%5 == 0) {
+                        var nav = npc.getNavigation().getPath();
+                        System.out.println("R4 corner x="+progress+" z="+(npc.getZ()-start.getZ())+" speed="+speed+
+                                " collision="+npc.horizontalCollision+" node="+(nav==null?-1:nav.getNextNodeIndex()));
+                    }
                     if (!obstacle) h.assertTrue(npc.pathRequests().attempts() == firstAttempts[0], "mid-route repath");
                 }
                 if (npc.pathState().finished) {

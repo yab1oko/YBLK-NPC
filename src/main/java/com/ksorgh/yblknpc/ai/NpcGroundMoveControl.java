@@ -29,10 +29,11 @@ public final class NpcGroundMoveControl extends MoveControl {
             // Turn on the spot for a reversal. Normal forward walking keeps its configured speed.
             float turnScale = Mth.clamp((45 - error) / 30, 0, 1);
             // Ground traction carries a runner past a ledge even after movement input stops.
-            // Ease into intermediate ground nodes so a new corner can be taken on its support block.
+            // Only runners with excess momentum need to brake. Ease into intermediate ground nodes so a new corner can be taken on its support block.
             var path = mob.getNavigation().getPath();
             float approach = 1.0F;
             if (mob.onGround() && path != null && path.getNextNodeIndex() + 1 < path.getNodeCount()
+                    && mob.getDeltaMovement().horizontalDistance() > 0.18
                     && Math.abs(wantedY - mob.getY()) < 0.1) {
                 double brakingDistance = Math.max(0.6, mob.getSpeed() * 5.0);
                 approach = (float) Mth.clamp(Math.hypot(dx, dz) / brakingDistance, 0.20, 1.0);
