@@ -19,7 +19,7 @@ import com.ksorgh.yblknpc.inventory.NpcInventory;
 public final class PotionThrowHandler implements ItemUseHandler {
     @Override
     public boolean tryUse(NpcEntity npc, NpcItemUser user) {
-        if (!npc.inventorySettings().throwPotions || !user.throwReady()) {
+        if (!npc.inventorySettings().throwPotions || !user.throwReady() || !user.potionAttackReady()) {
             return false;
         }
         NpcInventory inventory = npc.inventory();
@@ -58,7 +58,9 @@ public final class PotionThrowHandler implements ItemUseHandler {
     }
 
     private static void throwAt(NpcEntity npc, NpcInventory inventory, int slot, LivingEntity target) {
-        ItemStack potion = inventory.getItem(slot).split(1);
+        ItemStack source = inventory.getItem(slot);
+        ItemStack potion = npc.inventorySettings().unlimitedPotions ? source.copyWithCount(1) : source.split(1);
+        npc.itemUser().reservePotionAttack();
         inventory.setChanged();
         ThrownPotion thrown = new ThrownPotion(npc.level(), npc);
         thrown.setItem(potion);
