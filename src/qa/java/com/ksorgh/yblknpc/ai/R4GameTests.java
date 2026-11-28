@@ -64,6 +64,11 @@ public final class R4GameTests {
         h.assertTrue(units.size()==1 && wallet.money()==4,"purchase or ownership failed");
         com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
         h.assertTrue(wallet.money()==4 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"cap bypassed");
+        var other=net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"RecruitQB"));
+        other.setPos(npc.position());
+        com.ksorgh.yblknpc.data.PlayerNpcData.get(other).setMoney(2);
+        com.ksorgh.yblknpc.role.Recruiter.buy(other,buy);
+        h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(other).size()==1,"other player blocked by first player cap");
         com.ksorgh.yblknpc.role.RoleService.tick(units.get(0));
         h.assertTrue(units.get(0).hire()!=null,"companion lost contract on role tick");
         units.get(0).kill();
@@ -85,6 +90,36 @@ public final class R4GameTests {
         h.setBlock(10, 1, 2, Blocks.AIR);
         h.assertTrue(!new FlatWalkSegment(npc).allows(end), "gap incorrectly accepted");
         h.succeed();
+    }
+
+    @GameTest(template="r4", timeoutTicks=500)
+    public static void routeWaitModes(GameTestHelper h) {
+        for (int x=0;x<23;x++) for(int z=0;z<5;z++) h.setBlock(x,1,z,Blocks.DIRT_PATH);
+        var modes=new BehaviorData.PathMode[]{BehaviorData.PathMode.ONCE,BehaviorData.PathMode.LOOP,BehaviorData.PathMode.PING_PONG};
+        boolean[] done=new boolean[3];
+        for(int i=0;i<modes.length;i++){
+            int lane=i+1, slot=i;
+            var npc=h.spawn(ModEntities.NPC.get(),1,2,lane);
+            var start=h.absolutePos(new BlockPos(1,2,lane));
+            npc.behavior().movement=BehaviorData.Movement.PATH;
+            npc.behavior().pathMode=modes[i];
+            npc.behavior().waypoints.add(new BehaviorData.Waypoint(start.east(4),0));
+            npc.behavior().waypoints.add(new BehaviorData.Waypoint(start.east(8),12));
+            npc.behavior().waypoints.add(new BehaviorData.Waypoint(start.east(12),0));
+            long[] waitStart={-1}; boolean[] waited={false};
+            for(int t=1;t<490;t++) h.runAtTickTime(t,()->{
+                if(done[slot]) return;
+                var state=npc.pathState();
+                if(state.index==1 && state.waitLeft>=0 && waitStart[0]<0) waitStart[0]=h.getLevel().getGameTime();
+                if(!waited[0] && state.index==2) {
+                    long held=h.getLevel().getGameTime()-waitStart[0];
+                    h.assertTrue(waitStart[0]>=0 && held==12,"wrong wait "+held+" for "+modes[slot]);
+                    waited[0]=true;
+                }
+                if(waited[0] && (state.finished || state.index!=(2))) done[slot]=true;
+                if(done[0] && done[1] && done[2]) h.succeed();
+            });
+        }
     }
 
     @GameTest(template="r4", timeoutTicks=450)
