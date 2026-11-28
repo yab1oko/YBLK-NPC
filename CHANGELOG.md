@@ -1,3 +1,10 @@
+## 1.0.5
+
+- Recover sooner when an NPC pushes against an obstacle without advancing.
+- Add optional unlimited potions and a shared potion/shot cooldown.
+- Recruit companions from template tabs with server-side payment, reputation, daily and living-unit limits.
+- Use imported geometry for nameplates, remove shadows on light edit fields and support keyboard toggles.
+
 ## 1.0.4
 
 - Clear the crossbow charge flag after shooting so NPCs can load their next bolt. Allow five ticks to aim after loading.

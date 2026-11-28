@@ -21,6 +21,58 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class R4GameTests {
     @GameTest(template="r4")
+    public static void potionConsumption(GameTestHelper h) {
+        var npc = h.spawn(ModEntities.NPC.get(),2,2,2);
+        var inventory = npc.inventory();
+        inventory.setItem(0,new ItemStack(Items.POTION,2));
+        var user = npc.itemUser();
+        for (boolean unlimited : new boolean[]{false,true}) {
+            npc.inventorySettings().unlimitedPotions=unlimited;
+            npc.rangedState().nextShot=npc.level().getGameTime()+5;
+            h.assertTrue(!user.consumeFromInventory(0),"potion bypassed attack delay");
+            npc.rangedState().nextShot=0;
+            int before=inventory.getItem(0).getCount();
+            h.assertTrue(user.consumeFromInventory(0),"ready potion refused");
+            h.assertTrue(inventory.getItem(0).getCount()==before-(unlimited?0:1),"incorrect potion cost");
+            npc.stopUsingItem();
+            user.tick();
+            h.assertTrue(inventory.getItem(0).getCount()==2,"interruption duplicated or lost a potion");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="r4")
+    public static void recruiterPurchase(GameTestHelper h) {
+        for(int x=0;x<12;x++) for(int z=0;z<5;z++) h.setBlock(x,1,z,Blocks.STONE);
+        var npc=h.spawn(ModEntities.NPC.get(),4,2,2);
+        var template=com.ksorgh.yblknpc.spawn.NpcTemplates.get(h.getLevel().getServer()).add(npc,"R4 guard","R4");
+        var role=npc.role().copy();
+        role.type=com.ksorgh.yblknpc.role.RoleTypes.RECRUITER;
+        role.recruitTab="R4"; role.hirePrice=2; role.recruitCooldown=0; role.recruitOwnerLimit=1;
+        npc.setRole(role);
+        var p=net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"RecruitQA"));
+        p.setPos(npc.position());
+        var buy=new net.minecraft.nbt.CompoundTag();
+        buy.putInt("Npc",npc.getId()); buy.putString("Template",template.id);
+        var wallet=com.ksorgh.yblknpc.data.PlayerNpcData.get(p);
+        wallet.setMoney(0);
+        com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
+        h.assertTrue(com.ksorgh.yblknpc.role.NpcSquads.owned(p).isEmpty(),"unpaid recruit");
+        wallet.setMoney(6);
+        com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
+        var units=com.ksorgh.yblknpc.role.NpcSquads.owned(p);
+        h.assertTrue(units.size()==1 && wallet.money()==4,"purchase or ownership failed");
+        com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
+        h.assertTrue(wallet.money()==4 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"cap bypassed");
+        units.get(0).kill();
+        h.runAfterDelay(30,()->{
+            com.ksorgh.yblknpc.role.Recruiter.buy(p,buy);
+            h.assertTrue(wallet.money()==2 && com.ksorgh.yblknpc.role.NpcSquads.owned(p).size()==1,"death did not release slot");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="r4")
     public static void dirtCorridor(GameTestHelper h) {
         for (int x = 1; x <= 21; x++) h.setBlock(x, 1, 2, Blocks.DIRT_PATH);
         var npc = h.spawn(ModEntities.NPC.get(), 1, 2, 2);
