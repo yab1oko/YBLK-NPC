@@ -92,7 +92,9 @@ public final class Recruiter extends SavedData {
         var unit = NpcTemplates.prepare(level,t.data,t.origin,npc.position(),npc.getYRot());
         if (unit == null) return;
         for (BlockPos pos : BlockPos.spiralAround(npc.blockPosition(),4,Direction.EAST,Direction.SOUTH)) {
-            if (!level.isLoaded(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)) continue;
+            if (!level.isLoaded(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
+                    || net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getBlockPathTypeStatic(level,pos.mutable())
+                    != net.minecraft.world.level.pathfinder.BlockPathTypes.WALKABLE) continue;
             var center = Vec3.atBottomCenterOf(pos);
             unit.moveTo(center.x,center.y,center.z,npc.getYRot(),0);
             var box = unit.getBoundingBox();
