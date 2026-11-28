@@ -139,6 +139,12 @@ public final class NavDiagnostics {
         Sample sample = SAMPLES.get(npc);
         if (sample != null) tag.put("Motion", sample.motion.snapshot());
         tag.putBoolean("Active", active);
+        tag.putDouble("FeetY", npc.getY());
+        tag.putDouble("Speed", npc.getDeltaMovement().horizontalDistance());
+        tag.putBoolean("Blocked", npc.horizontalCollision);
+        tag.putBoolean("Airborne", !npc.onGround());
+        tag.putString("Floor", npc.level().getBlockState(npc.getOnPos()).getBlock().toString());
+        if (active) tag.putInt("NodeY", path.getNextNode().y);
         tag.putString("Navigation", navigation.getClass().getSimpleName());
         tag.putString("MoveControl", npc.getMoveControl().getClass().getSimpleName());
         tag.putString("LookControl", npc.getLookControl().getClass().getSimpleName());
