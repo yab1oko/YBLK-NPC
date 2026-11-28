@@ -32,7 +32,7 @@ public class UiToggle extends UiElement {
         boolean on = getter.getAsBoolean();
         knob.setTarget(on ? 1.0F : 0.0F);
         float k = knob.get();
-        float h = hoverAnim.get();
+        float h = isFocused() ? 1 : hoverAnim.get();
         float tx = right() - TRACK_WIDTH;
         float ty = y + (height - TRACK_HEIGHT) / 2.0F;
         if (Theme.current().drawToggle(g, tx, y, TRACK_WIDTH, height, on, h, enabled)) {
@@ -56,8 +56,20 @@ public class UiToggle extends UiElement {
         if (button != 0 || !enabled || !isMouseOver(mouseX, mouseY)) {
             return false;
         }
+        requestFocus();
+        toggle();
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (!enabled || !visible || !isFocused() || (keyCode != 32 && keyCode != 257 && keyCode != 335)) return false;
+        toggle();
+        return true;
+    }
+
+    private void toggle() {
         playClick();
         setter.accept(!getter.getAsBoolean());
-        return true;
     }
 }
