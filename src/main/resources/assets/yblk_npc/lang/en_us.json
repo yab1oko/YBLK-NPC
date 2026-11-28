@@ -1,4 +1,10 @@
 {
+  "yblk_npc.navigation.surface": "Feet Y %s · node Y %s · %s",
+  "yblk_npc.navigation.velocity": "Speed %s · slow ticks %s · %s",
+  "yblk_npc.navigation.airborne": "airborne",
+  "yblk_npc.navigation.blocked": "blocked",
+  "yblk_npc.navigation.ground": "on ground",
+
   "gui.yblk_npc.editor.role.type.recruiter": "Recruiter",
   "gui.yblk_npc.editor.role.type.recruiter.hint": "Offers companions from the selected template tab.",
   "gui.yblk_npc.role.recruiter.title": "%s · Recruit companions",

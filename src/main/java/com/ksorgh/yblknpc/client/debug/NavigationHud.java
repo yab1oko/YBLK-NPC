@@ -40,6 +40,11 @@ public final class NavigationHud {
         var nav = info.navigation();
         List<Component> rows = new ArrayList<>();
         rows.add(label("title", npc.getDisplayName()));
+        if (nav.contains("FeetY")) {
+            String state = nav.getBoolean("Airborne") ? "airborne" : nav.getBoolean("Blocked") ? "blocked" : "ground";
+            rows.add(label("surface", number(nav,"FeetY"), nav.contains("NodeY") ? nav.getInt("NodeY") : "—", nav.getString("Floor")));
+            rows.add(label("velocity", number(nav,"Speed"), nav.getInt("LowTicks"), label(state)));
+        }
         String goal = nav.getString("Goal");
         rows.add(label("goal", goal.isEmpty() ? label("idle") : Component.literal(goal)));
         rows.add(label("nav", nav.getString("Navigation"), nav.getString("MoveControl"), nav.getString("LookControl")));
