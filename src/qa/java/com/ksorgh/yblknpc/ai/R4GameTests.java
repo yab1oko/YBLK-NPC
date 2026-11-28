@@ -102,6 +102,7 @@ public final class R4GameTests {
         var weapon = new CrossbowWeapon();
         var state = new RangedState();
         int[] shots = {0};
+        long[] lastShot = {-1};
         for (int tick = 1; tick < 135; tick++) {
             h.runAtTickTime(tick, () -> {
                 long previous = state.nextShot;
@@ -109,6 +110,12 @@ public final class R4GameTests {
                 if (state.nextShot > previous) {
                     h.assertTrue(!h.getLevel().getEntitiesOfClass(AbstractArrow.class, npc.getBoundingBox().inflate(3),
                             arrow -> arrow.getOwner() == npc).isEmpty(), "shot without a projectile");
+                    if (lastShot[0] >= 0) {
+                        long spacing = npc.level().getGameTime()-lastShot[0];
+                        h.assertTrue(spacing >= npc.combat().rangedCooldown, "shot cooldown bypassed");
+                        System.out.println("R4 crossbow spacing="+spacing+" ammo="+npc.inventory().getItem(0).getCount());
+                    }
+                    lastShot[0] = npc.level().getGameTime();
                     if (++shots[0] == 2) {
                         h.assertTrue(!weapon.isUsable(npc, bow), "empty crossbow still usable");
                         h.succeed();
