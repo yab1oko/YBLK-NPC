@@ -25,10 +25,13 @@ public final class ModNetwork {
         int id = 0;
         CHANNEL.messageBuilder(NbtChunkPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(NbtChunkPacket::encode).decoder(NbtChunkPacket::decode)
-                .consumerMainThread(NbtChunkPacket::handleOnServer).add();
+                .consumerMainThread((packet, context) -> {
+                    ServerPlayer sender = context.get().getSender();
+                    if (sender != null) NbtTransfer.receiveOnServer(sender, packet);
+                }).add();
         CHANNEL.messageBuilder(NbtChunkPacket.ToClient.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(NbtChunkPacket.ToClient::encode).decoder(NbtChunkPacket.ToClient::decode)
-                .consumerMainThread(NbtChunkPacket.ToClient::handle).add();
+                .consumerMainThread((packet, context) -> NbtTransfer.receiveOnClient(packet.chunk())).add();
         CHANNEL.messageBuilder(NpcActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(NpcActionPacket::encode).decoder(NpcActionPacket::decode)
                 .consumerMainThread(NpcActionPacket::handle).add();
