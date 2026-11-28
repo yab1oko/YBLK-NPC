@@ -35,11 +35,26 @@ public final class R4GameTests {
 
     @GameTest(template="r4", timeoutTicks=450)
     public static void walkTwentyBlocks(GameTestHelper h) {
+        walk(h, false);
+    }
+
+    @GameTest(template="r4", timeoutTicks=450)
+    public static void walkPastCorner(GameTestHelper h) {
+        walk(h, true);
+    }
+
+    private static void walk(GameTestHelper h, boolean obstacle) {
         for (int x = 0; x < 23; x++)
             for (int z = 0; z < 5; z++) h.setBlock(x, 1, z, Blocks.DIRT_PATH);
         var npc = h.spawn(ModEntities.NPC.get(), 1, 2, 2);
         var start = h.absolutePos(new BlockPos(1, 2, 2));
         npc.setPos(start.getX()+0.5, start.getY()-0.0625, start.getZ()+0.5);
+        if (obstacle) {
+            for (int y = 2; y <= 4; y++) {
+                h.setBlock(11, y, 2, Blocks.STONE);
+                h.setBlock(11, y, 3, Blocks.STONE);
+            }
+        }
         npc.behavior().movement = BehaviorData.Movement.PATH;
         npc.behavior().pathMode = BehaviorData.PathMode.ONCE;
         npc.behavior().waypoints.add(new BehaviorData.Waypoint(start.east(20), 0));
@@ -55,7 +70,7 @@ public final class R4GameTests {
                 if (progress >= 2 && progress <= 17) {
                     if (firstAttempts[0] < 0) firstAttempts[0] = npc.pathRequests().attempts();
                     speeds.add(speed);
-                    h.assertTrue(npc.pathRequests().attempts() == firstAttempts[0], "mid-route repath");
+                    if (!obstacle) h.assertTrue(npc.pathRequests().attempts() == firstAttempts[0], "mid-route repath");
                 }
                 if (npc.pathState().finished) {
                     h.assertTrue(progress > 18 && !speeds.isEmpty(), "missed endpoint");
@@ -66,8 +81,8 @@ public final class R4GameTests {
                         slow = v < 0.4 * cruise ? slow+1 : 0;
                         longest = Math.max(longest,slow);
                     }
-                    System.out.println("R4 route: cruise="+cruise+" min="+sorted.get(0)+" slowTicks="+longest+" repaths=0");
-                    h.assertTrue(cruise > 0 && longest <= 2, "mid-route pause");
+                    System.out.println("R4 route obstacle="+obstacle+" cruise="+cruise+" min="+sorted.get(0)+" slowTicks="+longest+" attemptsSinceEntry="+(npc.pathRequests().attempts()-firstAttempts[0]));
+                    h.assertTrue(cruise > 0 && (obstacle || longest <= 2), "mid-route pause");
                     h.succeed();
                 }
             });
