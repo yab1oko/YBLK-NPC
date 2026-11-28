@@ -126,8 +126,16 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
     protected void renderNameTag(NpcEntity npc, Component name, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
         int color = NpcNameColors.colorFor(npc);
         Component colored = color >= 0 ? name.copy().withStyle(style -> style.withColor(color)) : name;
+        poseStack.pushPose();
+        double visualHeight = npc.getBoundingBox().getYsize();
+        if (npc.appearance().model == AppearanceData.Model.IMPORTED) {
+            var pack = com.ksorgh.yblknpc.client.model.ClientModels.pack(npc.appearance().importedModel);
+            if (pack != null) visualHeight = Math.max(visualHeight, pack.model().labelHeight * npc.appearance().scale);
+        }
+        poseStack.translate(0, Math.max(0, visualHeight + 0.55 - npc.getNameTagOffsetY()), 0);
         super.renderNameTag(npc, colored, poseStack, buffers, packedLight);
         renderFactionTag(npc, poseStack, buffers, packedLight);
+        poseStack.popPose();
     }
 
     /**

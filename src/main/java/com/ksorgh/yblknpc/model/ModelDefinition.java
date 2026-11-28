@@ -15,6 +15,7 @@ public final class ModelDefinition {
     public final LinkedHashMap<String, Animation> animations = new LinkedHashMap<>();
     private final EnumMap<State, String> defaults = new EnumMap<>(State.class);
     public final List<JsonObject> bones;
+    public final double labelHeight;
     public final int textureWidth, textureHeight;
 
     private ModelDefinition(String id, JsonObject geometry, JsonObject animationJson, Map<String, byte[]> textures, JsonObject meta, boolean sourceEntity) {
@@ -33,6 +34,9 @@ public final class ModelDefinition {
         JsonArray boneArray = model.getAsJsonArray("bones");
         if (boneArray == null || boneArray.size() > 1024) throw problem("bones");
         Set<String> names = new HashSet<>();
+        double top = number(description, "visible_bounds_height", 0) * 0.5;
+        var offset = description.getAsJsonArray("visible_bounds_offset");
+        if (offset != null && offset.size() == 3) top += offset.get(1).getAsDouble();
         int cubes = 0;
         for (JsonElement element : boneArray) {
             JsonObject bone = element.getAsJsonObject();
@@ -41,6 +45,11 @@ public final class ModelDefinition {
             if (bone.has("cubes")) cubes += bone.getAsJsonArray("cubes").size();
             if (bone.has("cubes")) for (JsonElement cube : bone.getAsJsonArray("cubes")) {
                 JsonObject value = cube.getAsJsonObject();
+                var origin = value.getAsJsonArray("origin");
+                var size = value.getAsJsonArray("size");
+                if (origin != null && size != null && origin.size() == 3 && size.size() == 3)
+                    top = Math.max(top, (origin.get(1).getAsDouble() + size.get(1).getAsDouble()
+                            + number(value, "inflate", 0)) / 16.0);
                 for (String field : List.of("origin","size")) {
                     JsonArray vector = value.getAsJsonArray(field);
                     if (vector == null || vector.size() != 3) throw problem("geometry");
@@ -73,6 +82,7 @@ public final class ModelDefinition {
         for (State state : List.of(State.RUN, State.SWIM, State.FLY)) {
             if (defaults.get(state).isEmpty()) defaults.put(state, defaults.get(State.WALK));
         }
+        labelHeight = Math.max(0, top * number(meta, "scale", 1));
     }
 
     /** Shared resource timing parser for client inspection and authoritative server asset capture. */
