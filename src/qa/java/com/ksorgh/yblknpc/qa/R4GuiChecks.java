@@ -18,6 +18,9 @@ public final class R4GuiChecks {
         var mc=Minecraft.getInstance();
         if (mc.player==null || mc.getOverlay()!=null || ++ticks%5!=0) return;
         if (sample>0 && mc.screen instanceof UiScreen active) {
+            if (sample==1 || sample==31 || sample==61 || sample==91) {
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory,"r4-editor-"+sample+".png",mc.getMainRenderTarget(), msg->{});
+            }
             for (var el:active.ui().root().children()) if(el instanceof UiPanel &&
                     (el.getX()<0 || el.getY()<0 || el.getX()+el.getWidth()>active.width || el.getY()+el.getHeight()>active.height)) {
                 System.out.println("R4 GUI panel overflow "+active.getClass().getSimpleName()+" "+active.width+"x"+active.height); failures++;
@@ -29,6 +32,7 @@ public final class R4GuiChecks {
         }
         int slot=sample%6, scale=sample/6%5, theme=sample/30%2, resolution=sample/60;
         if(slot==0) {
+            org.lwjgl.glfw.GLFW.glfwSetWindowAttrib(mc.getWindow().getWindow(),org.lwjgl.glfw.GLFW.GLFW_DECORATED,0);
             mc.getWindow().setWindowed(resolution==0?1280:1920,resolution==0?720:1080);
             mc.options.guiScale().set(scale);
             mc.resizeDisplay();
