@@ -1,491 +1,65 @@
-# YBLK NPC 1.0.0
+# YBLK NPC
 
-Minecraft 1.20.1 · Java 17 · MIT. Для Forge установите YBLK NPC_forge_1.0.0.jar на клиент и сервер. Номера 1.0.1–1.0.5 ниже относятся к внутренним сборкам до публичного выпуска.
+**Build your world's characters, companions and encounters in-game.**
 
-# YBLK NPC 1.0.5 (Forge 1.20.1)
+`Minecraft 1.20.1` · `Forge` · `Fabric` · `Client & Server` · [`Github`](https://github.com/yab1oko/YBLK-NPC)
 
-Во вкладке «Роль» выберите рекрутёра и задайте точное имя вкладки шаблонов, цену и лимиты. В инвентаре NPC появилась настройка «Не расходовать зелья». Для клиента и сервера используйте YBLK NPC_forge_1.0.5.jar.
+***
 
-# YBLK NPC 1.0.4 (Forge 1.20.1)
+## ✨ Overview
 
-Установите YBLK NPC_forge_1.0.4.jar на клиент и сервер. Исправлены повторная зарядка арбалета и обработка прямой тропинки высотой 15/16. Воспроизвести серверные проверки можно командой \gradlew.bat runGameTestServer -Pqa из корня проекта.
+You can create NPCs and edit their appearance, behavior and gameplay roles without leaving Minecraft. Build characters for an adventure map, a roleplay server or your own world. Connect their dialogs, quests, factions and combat settings through one in-game editor.
 
-# YBLK NPC 1.0.3 (Forge 1.20.1)
+![Menu](https://media.forgecdn.net/attachments/2291/989/editor-png.png)
 
-Разработка в IntelliJ IDEA: [открытие Gradle-проекта, JDK 17, запуск и структура исходников](IDEA_SETUP_RU.md).
+## 🧩 Features
 
-Поставьте `YBLK NPC_forge_1.0.3.jar` в `mods` на клиенте и сервере. Сборка рассчитана на Minecraft 1.20.1, Forge 47.4.20 и Java 17. Для моделей GeckoLib проверена необязательная библиотека GeckoLib 4.8.4 Forge.
+**Your characters.** Choose Steve, Alex, a registered entity model or an imported Blockbench model package. Set skins, textures, scale, poses and animation mappings. With GeckoLib installed, the editor can capture supported source controllers and attack timing automatically. Special abilities still depend on the source mob or a compatible adapter.
 
-- **Навигация.** На ровном полу NPC пропускает промежуточные узлы, пока весь коридор проходим для его габаритов. Для проверки возьмите отладочный жезл, включите `[navigation].pathDebugOverlay` в серверной конфигурации мира и наведитесь на NPC. В стандартной конфигурации диагностика выключена. [Причины и замеры](PATHFINDING.md) · [Воспроизводимый тест на 40 блоках](qa/r3/README.md)
-- **Анимации атаки.** Откройте «Внешность», настройки модели и список анимаций атаки. Добавляйте клипы, меняйте порядок и выбирайте режим. Пустой список включает Авто. [Настройка и проверка](BUGFIX_R3.md)
-- **Журнал.** В клиентских настройках выберите угол и смещение. Кнопка инвентаря и трекер задания учитывают активные эффекты. [Параметры размещения](BUGFIX_R3.md)
-- **Фракции.** В редакторе фракций задаются очки за убийство для своей стороны, союзников и противников. Для каждого уровня доступны цены, доступ к торговле, защита игрока и эффект. [Правила и примеры](FACTION_REPUTATION.md)
+![Steve and pig](https://media.forgecdn.net/attachments/2291/990/steve-and-pig-png.png)
 
-## История навигации в версии 1.0.2
+**Dialogs and quests.** Build branching conversations with conditions and actions. Track kill, item, talk, location and manual objectives. Give fixed rewards or let your player pick a configured number of items. Personal NPC memory can check whether you helped, gifted, hit or completed a quest for that character. Relation scores fade over time and can change greetings.
 
-Для Minecraft 1.20.1, Forge 47.4.20 и Java 17 установите `YBLK NPC_forge_1.0.2.jar` в `mods` на клиенте и сервере. Настройки сохраняются в `<мир>/serverconfig/yblk_npc-server.toml`, секция `[navigation]`. По умолчанию NPC повторяет попытку через 20 ± 5 тиков, меняет цель маршрута при смещении более чем на 2 блока и повторяет поиск после 80 тиков без продвижения. В редакторе NPC откройте «Поведение» и включите «Свои настройки маршрута» для индивидуальных значений.
+![Dialogue](https://media.forgecdn.net/attachments/2291/991/dialogue-png.png)
 
-Чтобы посмотреть путь в игре, установите `pathDebugOverlay = true` и возьмите отладочный жезл с правами оператора уровня 2. Наведите его на NPC в пределах 32 блоков. Бирюзовая линия показывает путь, жёлтый маркер выделяет следующий узел. Панель выводит задачу, координаты назначения и число поисков за последние 20 серверных тиков. Изначально эта диагностика выключена.
+**Factions.** Set relations and reputation. Assign vanilla or modded entity IDs and entity-type tags to factions through a searchable list. Explicit entity assignments start empty. Configure reputation changes for assigned entity kills, allied defense and protection from allied mobs choosing NPC targets.
 
-[Параметры, причины и результаты проверки](PATHFINDING.md) · [Снимок со второго клиента](qa/path102/overlay.png)
+![Factions](https://media.forgecdn.net/attachments/2291/992/factions-png.png)
 
-## История · Bugfix 9 · анимации GeckoLib и иконка
+**Daily routines.** Give each NPC time ranges for travel, wandering, work, sleep, staying or patrol. Place route points with the debug wand. Set waits, speed and loop, ping-pong or random order. Combat interrupts routines; an available routine resumes afterward. New NPCs have respawn enabled, and existing NPCs keep their stored setting.
 
-Сборка `YBLK NPC_forge_1.0.1.jar` предназначена для Minecraft 1.20.1, Forge 47.4.20 и Java 17. Поставьте её в `mods` на клиенте и сервере вместо старой версии. Для моделей GeckoLib проверяется Forge-версия библиотеки 4.8.4.
+**Companions and reactions.** Hire followers for items, currency or a free contract. Choose a duration or permanent hire. Open orders with V, select a companion and issue follow, stay, guard, attack or return-home commands. Choose a squad leader and formation spacing. Configure catch-up teleporting, low-health retreat, calls for help, rain cover, home torches and weapon warnings.
 
-Во «Внешности» выберите модель сущности. Авто подбирает движение и удар из её собственных клипов и зарегистрированных триггеров. Для отдельного NPC можно выбрать покой, ходьбу, бег и удар вручную. В той же вкладке включите «Диагностика анимации» и наведите отладочный жезл на NPC. Панель показывает исходный файл, выбор Авто, ручные настройки и клип, который нарисовал контроллер. Длинный список можно прокручивать с Shift и колесом мыши.
+**Combat and bosses.** Use editable Tank, Healer, Mage, Ranged and Melee presets. Tanks can block with shields and draw enemy attention. Healers throw allied healing potions. Mages use magic projectiles and status effects. Add a boss bar and health phases that change stats, attack timing, animation mappings or combat roles. A phase can summon allied minions, say a line and play a registered sound or music track.
 
-Новая иконка автора находится в `src/main/resources/yblk_npc_logo.png`. Этот PNG также подходит для аватарки проекта CurseForge или Modrinth. Разбор ошибки и результаты игровых проверок — в [BUGFIX9.md](BUGFIX9.md).
+**Optional spellcasting (Forge).** With Iron's Spells 'n Spellbooks installed, you get a Magic tab. Choose inventory scrolls, a spellbook or a manual spell list with levels. Set mana, regeneration, cooldowns and spell power. Your NPC uses Iron's casting lifecycle, effects and registered player animations. The AI checks range and resources, recognizes common healing, defense and movement spells, and supports manual purpose overrides. Spell behavior and target support come from the selected spell. Allied damage protection and conservative attack placement help reduce friendly fire.
 
-## История · Bugfix 8, этапы 1–8
+![Some magic](https://media.forgecdn.net/attachments/2291/993/magic-png.png)
 
-Minecraft **1.20.1**, Forge **47.4.20**, official mappings **1.20.1**, Java **17**, Gradle **8.8**, ForgeGradle **6.0.54**. Версия мода **1.0**, сетевой протокол **9**, `API_VERSION = 6`. Установите один и тот же новый JAR на клиент и сервер, удалив предыдущую копию из `mods`. Перед обновлением сохраните резервную копию мира.
+**Trading and world tools.** Configure inventories, equipment, drops, trading, jobs, scripts, spawners, mail and currency. Search NPC settings in English or Russian. Use Ctrl+F in global setting forms. Copy with the NPC Wand and export NPCs or templates with their content libraries and referenced local assets. Transfer factions with entity assignments, too.
 
-Готовый мод: `release/bugfix8-full/YBLK NPC_forge_1.0.jar`. Всё для передачи, включая исходники: `release/bugfix8-full/YBLK_NPC_bugfix8_full.zip`. Контрольные суммы находятся рядом. Дополнительные моды для базовой работы не нужны.
+## 🎮 How to use
 
-- Автоматические GeckoLib-профили атак сохранены: исходные контроллеры, флаги, события, тайминг и ручное переопределение. Повторный многопользовательский прогон выполнен на Enderman Overhaul, Creeper Overhaul и The Graveyard.
-- В редакторе фракций можно назначать любые зарегистрированные типы сущностей и теги, искать их по имени/ID, задавать репутацию за убийство и защиту союзных NPC от назначенных мобов. Назначения нового мира пустые. Атакуемые неживые сущности также могут быть врагами. У новых NPC включён респавн, у старых сохранено прежнее значение.
-- Вкладка поведения содержит расписание: интервалы суток, переход к точке, прогулка, работа/анимация, сон, ожидание и патруль. Интервал может пересекать полночь. Бой прерывает занятие, после боя расписание продолжается. У маршрутов есть ожидание, скорость и LOOP / PING_PONG / RANDOM.
-- Найм через диалог поддерживает цену валютой или предметами, срок либо постоянный найм. Меню спутников открывается клавишей **V**: следовать, стоять, охранять точку, атаковать выбранную цель, вернуться домой, назначить лидера. Можно командовать отрядом; сохраняются владелец и строй. Телепортация отставших включается отдельно.
-- Личная память хранит события по игрокам и время: помощь, подарок, удар, убийство союзника, выполненный квест. Влияние со временем ослабевает. Память доступна условиям/действиям диалогов и приветствиям. Реакции включают зов союзников, укрытие от дождя, факелы из инвентаря ночью и предупреждение об оружии; сохранено бегство при низком HP.
-- Квест может предложить выбрать N наград. Сервер проверяет выбор и одноразовый запрос, повторная отправка пакета не выдаёт награду повторно. Добавлены редактируемые боевые роли Tank / Healer / Mage / Ranged / Melee. Щит танка блокирует после задержки активации, лекарь бросает настоящие лечебные снаряды, маг — снаряды с эффектами.
-- Режим босса: полоса здоровья, цвет/стиль/название, музыка, HP-фазы с изменением характеристик, скорости/тайминга атаки, роли и анимаций, призывом союзных миньонов, репликой и звуком. Фазы срабатывают один раз и переживают загрузку. Респавн и копирование начинают босса с исходных характеристик. Правка имени/внешности не повторяет фазы.
-- Полный перенос NPC/шаблона включает библиотеки диалогов, квестов, скриптов, фракций и доступные локальные файлы моделей/текстур. JSON сохраняет точный SNBT для длинных чисел и типизированных массивов. Есть проверки размера, глубины, путей и предупреждения о недостающих зависимостях. Новый NPC получает новый UUID; дом, расписание и маршрут смещаются относительно места вставки.
-- Необязательная интеграция Iron's Spells 'n Spellbooks **1.20.1-3.16.4**: вкладка Magic, мана/регенерация/кулдауны/сила, ручной список заклинаний с уровнями, свитки или книга (Curios либо слот NPC). Используется настоящий цикл каста, эффекты и зарегистрированные PlayerAnimator-анимации. Лечение учитывает союзников. Без Iron's вкладка скрыта, сохранённые настройки не теряются. Для Iron's нужны его собственные зависимости: Iron's Lib **1.20.1-2.4.0**, GeckoLib **4.8.4 Forge**, Curios **5.14.1+1.20.1**, PlayerAnimator **1.0.2-rc1+1.20-forge**.
-- Новые настройки локализованы на русский и английский, имеют подсказки и доступны поиску. **Ctrl+F** работает и в общих формах настроек. Новая оригинальная иконка 512×512 встроена в JAR. Английское описание и поля публикации находятся в `CURSEFORGE.md`; страницы CurseForge пока нет.
+Choose the [Forge release](https://github.com/yab1oko/YBLK-NPC/releases/tag/v1.0.0-forge) or the [Fabric release](https://github.com/yab1oko/YBLK-NPC/releases/tag/v1.0.0-fabric). On Fabric, install Fabric API and Forge Config API Port. Better Combat and GeckoLib are optional.
 
-### Перенос и инструменты
+Install the JAR in `mods` on your client and server. You can use the mod without any optional integrations.
 
-Основная папка файлов: **`config/yblk_npc/export`** на стороне сервера/одиночного мира. Старые файлы из `<world>/npc_data/exports` доступны для чтения. Админ-панель → **Файлы** открывает браузер импорта/экспорта.
+As an operator or another permitted editor, use the NPC Wand on a block to create an NPC. Right-click your NPC to open the editor. Open its dialog, quest, faction and other managers from the corresponding tabs. The NPC Debug Wand gives you management tools and route editing.
 
-```text
-/yblknpc export npc <NPC-селектор> <имя>
-/yblknpc export template <ID-шаблона> <имя>
-/yblknpc export factions <имя>
-/yblknpc import <имя.json>
-/yblknpc import <имя.snbt>
-```
+Left-click an NPC with the NPC Wand to copy its setup. Sneak-right-click a block with that wand to paste a fresh NPC. Its route and schedule points move relative to the new position.
 
-Команды `/npc` сохранены. Права редактора проверяются сервером. NPC Wand: ЛКМ по NPC копирует в серверный буфер игрока, Shift+ПКМ по блоку вставляет. Debug Wand: Shift+ПКМ по NPC выбирает маршрут, щелчки по блокам ставят точки; Shift в воздухе снимает выбор. Линии точек видны при удержании инструмента.
+Use the Files button in NPC management, or `/yblknpc files`, for exports and imports. Files are stored on the server in `config/yblk_npc/export`. For example, export with `/yblknpc export npc <entity> guard`, then import with `/yblknpc import guard.json`. You can choose `.snbt` when naming an export. Imports preserve definition IDs and replace matching bundled definitions and local assets, so use a backup when merging authored worlds.
 
-### Проверено
+[![Join Discord](https://media.forgecdn.net/attachments/description/1724512/description_d6ea1e33-5f50-48cf-bd13-42e59dbece97.png)](https://discord.gg/tXMBWwSuRp)
 
-`build` и reobf прошли: 28 проверок моделей/NBT, 21 проверка поиска, одинаковые ключи локализаций. Валидатор ресурсов: 0 ошибок и предупреждений. Выполнены реальные серверные проверки новых систем с Iron's и без него, клиентские проверки редактора/наград/команд отряду, настоящий каст урона и лечения с анимацией. Два отдельных клиента подтвердили GeckoLib-атаки, boss bar и музыку. Готовый reobfuscated JAR отдельно проверен на обычном Forge-сервере: запуск, JSON-экспорт/импорт, сохранение, перезапуск с тем же UUID, затем загрузка с Iron's. Подробности и воспроизводимые команды — `TESTING.md`; доказательства — `release/qa-bugfix8-full`.
+## More mods by yab1oko
 
-Автоматический профиль не восстанавливает произвольный закрытый ИИ спецатак всех существующих модов. Для таких способностей остаются проверенные адаптеры `MobMovesets`. Все сторонние модпаки и заклинания аддонов не проверялись; неподдержанные ID дают предупреждение. Сторонние JAR, код и ассеты Iron's в архив релиза не включены.
+*   [Cold Weapons](https://www.curseforge.com/minecraft/mc-mods/cold-weapons)
+*   [Custom Loot System (CTS)](https://www.curseforge.com/minecraft/mc-mods/custom-loot-system)
+*   [YBLK Fashion](https://www.curseforge.com/minecraft/mc-mods/yblk-fashion)
+*   [YBLK Features](https://www.curseforge.com/minecraft/mc-mods/yblk-features)
+*   [Roleplay Materials](https://www.curseforge.com/minecraft/mc-mods/roleplay-materials)
 
-Подробный список исправлений: `CHANGELOG_BUGFIX8_RU.txt`. Проверенные API, версии и источники: `INTEGRATION_NOTES.md`. Ниже сохранена история предыдущих сборок; её номера протоколов относятся к тем сборкам.
+## Feedback
 
-## История Bugfix 8 — этап 1: автоматические GeckoLib-профили
-
-Историческая запись первого этапа. Все этапы 2–8 затем выполнены в полном релизе, описанном выше.
-
-Целевая платформа не менялась: Minecraft **1.20.1**, Forge **47.4.20**, official mappings **1.20.1**,
-Java **17**, Gradle **8.8**, ForgeGradle **6.0.54**. Версия мода **1.0**, сетевой протокол **8**,
-добавочная ревизия API **5**. Одинаковый новый JAR нужен на клиенте и сервере. GeckoLib **4.8.4 Forge** необязательна.
-
-**Установленная причина.** Диагностика была запущена до исправления на Enderman Overhaul 1.0.4,
-Creeper Overhaul 3.0.2 и The Graveyard 3.1. Сервер посылал общий взмах/пустой триггер с длительностью 5 тиков.
-Enderman читает обычный взмах и работал. Bamboo creeper ждёт свой `DATA_IS_ATTACKING`, а Ghoul —
-`ATTACK_ANIM_TIMER=13` вместе с `ANIMATION=5`. Эти данные не переносились на визуальную копию.
-Дополнительно серверный spawn-таймер Ghoul не убывает на клиентской копии, поэтому исходный контроллер оставался в `spawn`.
-Результат до исправления: запрос `ATTACK` присутствует, но исходный контроллер выдаёт idle/STOPPED либо spawn.
-Исходный лог и результаты сохранены в `release/qa-bugfix8-stage1/diagnostic-before.log` и `baseline-results.txt`.
-
-**Что изменено:**
-
-- При выборе модели редактор автоматически создаёт профиль: реальные geo/texture/animation resources,
-  список контроллеров и анимаций, зарегистрированные `triggerableAnim`, механизм атаки и физические параметры.
-  У отдельной временной клиентской сущности вызывается реальная регистрация контроллеров. Ограниченный перебор
-  визуальных предикатов выявляет обычный swing и собственные синхронизируемые флаги/состояния, включая условия с двумя полями.
-  Сущность не добавляется в мир; чужие серверные attack goals не исполняются.
-- Сервер отдельно создаёт не добавленную в мир копию для регистрации ИИ, пассивного чтения размеров,
-  скорости/дальности и проверки тайминга. В GeckoLib нет общего API момента урона. Поддержан проверяемый
-  шаблон countdown → сравнение → `doHurtTarget` в байткоде; для Ghoul он даёт **2 тика**, а стандартный
-  melee goal Enderman/Creeper — **0**. Если шаблон не найден, используются маркер ресурса либо его середина;
-  происхождение записано в `Mechanism`, а не представлено как точно восстановленный скрытый ИИ.
-- Профиль сохраняется в дополнительном NBT-поле `AnimationProfile`, проходит ограничения размеров/типов,
-  сохраняется через обычный редактор и синхронизируется с NPC. Старые NPC получают профиль из реальных ресурсов
-  автоматически. Клиент сверяет его с фактическим исходным renderer/model и при необходимости исследует модель заново.
-- Воспроизведение использует исходный renderer, GeoModel, слои и предикаты. Собственные сигналы атаки
-  устанавливаются на копии, затем восстанавливаются. Зарегистрированный триггер посылается через состояние NPC
-  и вызывается локально у его копии: GeckoLib-пакет по ID неотслеживаемой сущности адресовал бы неверную цель.
-- Исходный обработчик контроллера, триггеры и keyframe handlers сохранены. Время атаки берётся из серверного
-  timestamp/serial, поэтому повторный удар запускается заново, а позднее появление восстанавливает текущий кадр.
-  Если предикат не отвечает, включается синхронизированная анимация по найденному имени. Шаблоны включают
-  attack/melee/bite/swing/slam/strike/punch/slash, с исключением ходьбы/бега/idle/death.
-- Сопоставления Bugfix 6 остаются ручным переопределением. Сохраняются MAPPED, None, собственный hit tick,
-  зарегистрированные `MobMovesets.Adapter`, импортированные модели и ванильные анимации Bugfix 7.
-  Для старого AUTO с точно совпадающими автоматически вычисленными длиной/маркером выполнена миграция
-  к проверенному нативному таймингу. Явный hit tick и ручные overrides не меняются.
-
-Профиль описывает анимацию/обычную атаку. Неизвестная произвольная логика урона, призыва, разрушения мира
-и снарядов чужих модов не запускается на скрытых сущностях. При непрозрачной машине состояний применяется
-предусмотренный ТЗ fallback; исходный ручной экран остаётся доступен. Новых редактируемых переключателей нет:
-автоматика включается выбором модели, а все прежние настройки и поиск сохранены.
-
-**Проверки и артефакты:** команды и матрица находятся в начале `TESTING.md`; полные результаты,
-снимки, журнал диагностики и перечень изменённых файлов — в `release/qa-bugfix8-stage1`.
-Резервная копия исходников/JAR до этой итерации — `release/source-backup/before-bugfix8.zip`.
-
-**Проверка API/источников.** Использован личный Minecraft Mod Studio 1.0.1. Сигнатуры/поля проверены через
-`javap` и декомпиляцию реально разрешённых target JAR, а не перенесены с текущей ветки GeckoLib 5:
-`geckolib:aC5KMoNg` (4.8.4), `enderman-overhaul:yjxych8u` (1.0.4), `creeper-overhaul:Ap1DSAzz` (3.0.2),
-`the-graveyard-forge:Q66WyQ3F` (3.1). Тестовые моды подключаются только явно через `-Pcompat=geckolib,geckotest,geckotest8`;
-в релиз они не включены и обязательными зависимостями не стали.
-Официальное описание [triggerable animations GeckoLib 4](https://github.com/bernie-g/geckolib/wiki/Triggerable-Animations-%28Geckolib4%29/df426cd29237ff8c2892c9b1f08d9fc0c5335524)
-использовано как архитектурная справка о регистрации/запуске триггера. Точная реализация сверена с локальной 4.8.4.
-Лицензии протестированных JAR: GeckoLib MIT, Enderman/Creeper Overhaul All Rights Reserved, The Graveyard 3.1 CC0-1.0.
-Чужой исходный код и ресурсы в JAR YBLK NPC не копировались; профили хранят только идентификаторы и состояния.
-
-## Bugfix 7: здоровье и родные атаки мобов
-
-Работа выполнена с личным плагином **Minecraft Mod Studio 1.0.1**. Цель сохранена: Minecraft 1.20.1, Forge 47.4.20, official mappings 1.20.1, Java 17, Gradle 8.8 / фактически разрешённый ForgeGradle 6.0.54; GeckoLib 4.8.4 Forge остаётся необязательной. Версия мода — **1.0**, сетевой протокол — **7**, API_VERSION — **4**; обновлять нужно обе стороны.
-
-**Причины бага HP, проверка всех шести направлений ТЗ:**
-
-1. Подтверждено: `Attributes.MAX_HEALTH` ограничена 1024 в исходниках выбранной версии. База атрибута могла сохраняться как 2000, а действующий максимум оставался 1024. Теперь общий потолок MAX_HEALTH безопасно повышается при setup/загрузке конфигурации; уже установленный другим модом более высокий потолок не уменьшается. Настройка мира `limits.maxHealth` ограничивает редактирование NPC: 1 000 000 по умолчанию, диапазон 1024–10 000 000.
-2. Подтверждено: редактор менял максимум, но не заполнял текущее здоровье при увеличении. NPC мог остаться с прежними 20 HP или с остатком после ранения. Сам порядок обновления атрибута в старом коде был правильным; отсутствовало заполнение. Теперь изменение или повторный ввод максимума сначала меняет атрибут, затем заполняет HP. Явный ввод передаётся отдельным флагом; изменение имени/брони/других настроек сохраняет ранения.
-3. Переполнение не найдено: максимум хранится как double, стандартное здоровье — float. Дополнительно исправлен отдельный предел 10 000 в поле редактора и NBT-парсере. GUI получает реальный лимит сервера; проверено 100 000 HP.
-4. Ошибка порядка при загрузке не найдена: vanilla загружает Attributes перед Health, существующий респавн загружает сущность перед заполнением. Повреждённое здоровье сохраняется при загрузке; открытие редактора не лечит NPC автоматически. У старого уже раненого NPC можно использовать существующее лечение или изменить максимум.
-5. Перевёрнутой брони или множителя от максимального HP не найдено. Сопротивление в редакторе — явно подписанный множитель входящего урона: 0 — иммунитет, 0.5 — половина, 2 — двойной урон. Диагностика показывает применённые правила.
-6. Редактор раньше показывал базу атрибута, что скрывало различие с действующим максимумом и текущими HP. Добавлены серверные значения HP/max/base, броня, твёрдость, эффект сопротивления, правила множителей и последний источник/входящий урон/реальная потеря HP после защиты/расход поглощения. Доступны через Shift+ПКМ жезлом и подсказку NPC в отладочном жезле; числовые данные приходят с сервера.
-
-**Родные анимации:**
-
-- Сохраняется исходный клиентский двойник и настоящий renderer моба. Добавлен отдельный слой адаптеров vanilla: Warden, Iron Golem, Ravager, Hoglin/Zoglin, Evoker/Illusioner, Ghast, Blaze, Vex, Guardian, Creeper, Slime, Frog, Goat, Polar Bear, Bee, Wolf, Rabbit, Shulker; гуманоиды (зомби/скелеты/илладжеры/пиглины/эндермены) используют копируемые swing/attackAnim, оружие и агрессию. У паука нет отдельного удара конечностями в vanilla; сохраняются родные движение и прыжок.
-- В сигнале атаки синхронизируются время, serial, событие и тик удара. Клиент передаёт событие двойнику и восстанавливает AnimationState/счётчики по серверному времени, включая позднее начало отслеживания. Повторное изменение позы/копирование полей не сбрасывает атаку. Чужой серверный ИИ на скрытой сущности не запускается.
-- После паузы ticking чанка просроченный отложенный удар отменяется: нельзя наносить урон после уже прошедшего кадра анимации. Это также проверено после позднего подключения клиентов к выделенному серверу.
-- У Вардена добавлен event 4 → `attackAnimationState`. Исходники 1.20.1 (`WardenAi`, `MeleeAttack`, `Warden.doHurtTarget`) подтверждают мгновенный обычный удар и интервал 18 тиков; предполагаемая задержка обычного удара из ТЗ не используется. Ранение/смерть/ходьба продолжают работать через исходный renderer.
-- В «Анимациях модели» для vanilla/обычных модовых моделей доступны длительность сигнала (0 — автоматически) и тик удара (-1 — исходный). Неизвестные не-Gecko модели получают общий swing и пробу события 4; собственные адаптеры `MobMovesets` имеют приоритет. GeckoLib сохраняет систему Bugfix 6.
-- 3D-превью рисуется перед формой настроек, чтобы проходы исходного renderer не скрывали поля. Видимость native-таймингов и переключателя sonic boom сверена по финальному снимку интерфейса.
-- Для модели Вардена есть отдельная выключенная по умолчанию дальняя способность sonic boom: 10 звукового урона на тике 34, применение 60 тиков, перерыв 40 тиков, дальность до 15 по горизонтали / 20 по высоте, родные звук/частицы и event 62. Работает в Auto/Ranged без дальнобойного оружия; Melee её отключает. Позы заклинателей — визуальный адаптер боя NPC, а не запуск призыва vex/клыков чужим ИИ.
-- Внутренний ресурс инструкции импорта переименован в lowercase `readme_models.txt`, чтобы соответствовать правилам ресурсов. Файл, создаваемый пользователю в папке моделей, по-прежнему называется `README_models.txt`.
-
-Сигнатуры и SRG-поля сверены с локальными исходниками/JAR `forge-1.20.1-47.4.20_mapped_official_1.20.1`, в частности `RangedAttribute.maxValue = f_22308_`. Проверена [документация Forge](https://docs.minecraftforge.net/en/1.20.1/advanced/accesstransformers/). Узкий инженерный референс плагина: [Citadel AnimationHandler, e86ca4f44606](https://github.com/AlexModGuy/Citadel/blob/e86ca4f446060713e1b600705e2a185a4571e4f6/src/main/java/com/github/alexthe666/citadel/animation/AnimationHandler.java) — серверный запуск и явное время анимации. Его старые API не переносились; статус лицензии в индексе UNKNOWN, код/ассеты Citadel не копировались и зависимость не добавлялась.
-
-Проверки Bugfix 7 и их фактические результаты описаны в `TESTING.md`; материалы проверки находятся в `release/qa-bugfix7`. Остальные разделы ниже — история предыдущих обновлений.
-
-## Bugfix 6: модели, анимации и импорт
-
-Версия мода остаётся **1.0**, Forge 1.20.1 / Java 17. GeckoLib 4.8.4 Forge по-прежнему необязательна.
-
-- Для модели моба читаются настоящие `GeoModel` geometry/texture/animation resources и зарегистрированные контроллеры. Одного визуального двойника недостаточно: чужие контроллеры часто ждут приватные состояния своего серверного ИИ, которых у NPC нет. Теперь предусмотрен общий проигрыватель состояний NPC поверх настоящих анимаций исходного файла.
-- Режим **«Авто»** сохраняет работающие родные idle-контроллеры и сопоставляет движение/бой; **«По состояниям NPC»** использует выбранные анимации для всех состояний; **«Исходные контроллеры»** возвращает оригинальные контроллеры моба целиком. Для импортированных файлов доступны первые два режима.
-- Экран «Анимации модели»: покой, ходьба, бег, ближняя/дальняя атака, ранение, смерть, плавание, полёт. Каждый список содержит все имена из файла, автоподбор и «Нет». Ручные настройки сохраняются отдельно для каждого NPC; состояния можно посмотреть во вращаемом превью. Темп движения зависит от реальной скорости, есть дополнительный множитель.
-- Для ближней атаки сервер задаёт начало, длительность и тик урона; клиенты используют тот же таймер. Значение тика `-1` берёт метку `hit/damage/impact/strike`, иначе середину анимации. Дальняя атака запускает анимацию по фактическому выстрелу оружия, сохраняя его скорострельность. Ранение и смерть укладываются в существующее время жизни этих состояний NPC.
-- При выборе модели копируются доступные размер/высота глаз, скорость и способности к полёту/плаванию; дальность и задержка атаки берутся из публичных данных либо ванильного приближения. Эти параметры редактируются во «Внешности»; скорость связана с вкладкой «Характеристики». Приватные спецприёмы чужого Java-ИИ требуют адаптера `MobMovesets`, как и раньше.
-- Импорт: `config/yblk_npc/models/<id>/` с `*.geo.json`, необязательным `*.animation.json` и PNG, либо кубический `.bbmodel` со встроенными текстурами/анимациями. Несколько встроенных PNG собираются в атлас. Необязательный `model.json` задаёт имя, текстуры, масштаб, физические параметры и сопоставления. Исходный мод для этих файлов не нужен.
-- С GeckoLib импорт рисует её настоящий `GeoObjectRenderer` с собственным animation cache; без неё работают встроенные кости/кубы/UV и ключи rotation/position/scale, linear/Catmull-Rom, loop/once. Поддерживается обычная математика Molang; произвольные переменные/скрипты другого мода и полигональные meshes не импортируются. Java block/item JSON не реализован — это необязательный пункт ТЗ.
-- «Перезагрузить модели» обновляет каталог без перезапуска. Повреждённые пакеты показывают ошибку в редакторе и логе; отсутствующая модель использует обычный NPC. В папке автоматически появляется двуязычный `README_models.txt` с форматом и примерами.
-- На сервере `models.shareModels=true` включает передачу недостающих файлов; `models.maxModelKb=2048` ограничивает суммарный размер пакета (64–3072 КиБ). Проверяются пути, размер, PNG, JSON, иерархия и SHA-256. Полученные файлы хранятся отдельно в `models/.server/<hash>/<id>/`. Для передачи чужих ресурсов пользователь должен иметь необходимые права.
-- Сетевой протокол **6**, формат NPC **4**, `API_VERSION = 3`. Клиент и сервер должны использовать эту сборку. Старые NPC загружаются с выключенными новыми физическими параметрами, прежние enum-значения и API-методы сохранены.
-
-Проверены JAR/API GeckoLib из локального Gradle-кеша. Импортируемые анимации передаются её адаптеру как внутренняя карта `animations`, а запечённые кости явно регистрируются в `AnimationProcessor`; иначе геометрия видна, но кости неподвижны. Предметный сдвиг `GeoObjectRenderer` компенсирован для совпадения модели с положением сущности.
-
-```powershell
-.\gradlew.bat build
-.\gradlew.bat runClient -Pqa -Pqa6 '-PclientDir=D:\OTHER\_tmp\yblk_npc_bugfix6\client' -PquickPlay=Bugfix6QA -PwindowSize=1280x800
-.\gradlew.bat runClient -Pqa -Pqa6 -Pcompat=geckolib '-PclientDir=D:\OTHER\_tmp\yblk_npc_bugfix6\client' -PquickPlay=Bugfix6QA -PwindowSize=1280x800
-.\gradlew.bat runClient -Pqa -Pqa6 -Pqa6native '-Pcompat=geckolib,geckotest' '-PclientDir=D:\OTHER\_tmp\yblk_npc_bugfix6\client' -PquickPlay=Bugfix6QA -PwindowSize=1280x800
-.\gradlew.bat runServer -Pqa -Pqa6 '-PserverDir=D:\OTHER\_tmp\yblk_npc_bugfix6\server'
-.\gradlew.bat runServer -Pqa -Pqa6 -Pcompat=geckolib '-PserverDir=D:\OTHER\_tmp\yblk_npc_bugfix6\server'
-```
-
-`src/test/resources/model-fixture` содержит собственную кубическую модель для форматных проверок. Игровой QA использует отдельную копию мира, модели `bb_test`/`remote_only`, локально извлечённую модель `extracted` и заведомо повреждённый пакет `broken`; сторонние ресурсы не входят в релиз. Отчёты и снимки Bugfix 6 — в `release/qa-bugfix6`, прежние отчёты сохранены.
-
-Далее — описание предыдущего обновления и остальных возможностей.
-
-
-## Bugfix 5: версия 1.0
-
-- Мастер квестов: один тип задания на кнопку; пояснение вынесено в подсказку. Автоматическое описание больше не повторяет строку цели.
-- Поиск настроек: русский и английский индексы независимо от языка клиента, опечатки, окончания слов, переставленные слова, исправление раскладки, синонимы из `assets/yblk_npc/search_synonyms.json`. Индекс создаётся при открытии редактора; ввод обрабатывается с задержкой 120 мс. До 10 результатов, ближайшие предложения, мышь/стрелки/Enter, переход с подсветкой. Скрытая моделью/ролью настройка находится по индексу; открывается её доступная группа без изменения настроек NPC.
-- Модели мобов имеют приоритет перед Better Combat/Epic Fight. Зомби используют взмах LivingEntity, големы/разорители/хоглины/зоглины — родное событие атаки 4. Пауки используют настоящий `LeapAtTargetGoal` из Minecraft с исходной силой прыжка.
-- GeckoLib **4.8.4 Forge 1.20.1, Java 17** необязательна. Maven закреплён на ID `aC5KMoNg`, поскольку координата только с номером версии может разрешиться в другой файл. Без библиотеки мод запускается и использует обычные модели мобов.
-- Для GeoEntity сохраняются оригинальная сущность, её `GeoRenderer`/`GeoModel`, слои, кости, текстура, `registerControllers` и собственный animation cache. Визуальная копия обновляется на клиенте раз в игровой тик; ей передаются движение, цель, агрессия, взмах, здоровье, ранение и смерть. Размер и замена основной текстуры применяются поверх исходного рендера.
-- **Граница совместимости:** GeckoLib не предоставляет универсального API боевого ИИ и кадров нанесения урона. Контроллеры, читающие стандартные состояния LivingEntity, работают автоматически. Спецатаки, закрытые флаги и особые серверные state machine требуют проверенного адаптера конкретного моба через `com.ksorgh.yblknpc.api.MobMovesets.register`. Их тайминги и имена анимаций не угадываются; без адаптера сохраняется обычный бой NPC. Произвольный чужой ИИ на невидимой серверной сущности не запускается.
-- В Enderman Overhaul 1.0.4 проверены `BaseEnderman.registerControllers`, `attack_controller` → `LivingEntity.getAttackAnim`, базовые WALK/RUN/IDLE и оригинальный `BaseEndermanEntityRenderer`. Базовая атака использует ванильный `MeleeAttackGoal`: взмах и удар в одном тике. Уникальные приёмы подклассов не подменяются выдуманными анимациями.
-- Сигнал атаки и цель передаются через SynchedEntityData всем наблюдателям; здоровье/ранение/смерть — стандартной синхронизацией Minecraft. Сетевой протокол 5; формат сохранений NPC остаётся 3. Новые сигналы временные и не требуют миграции NBT. API_VERSION = 2, прежние методы API сохранены.
-
-Проверенные методы GeckoLib из JAR: `GeoEntity`, `GeoAnimatable.registerControllers/getAnimatableInstanceCache`, `AnimatableInstanceCache.getManagerForId`, `AnimatableManager.tryTriggerAnimation/getAnimationControllers`, `AnimationController.getCurrentRawAnimation`, `GeoEntityRenderer.getGeoModel/getRenderLayers`, `GeoRenderer`. Триггеры адаптеров передаются через NPC, затем применяются к оригинальному animation manager на клиентах.
-
-Командные интеграционные проверки используют отдельный `src/qa`, который не входит в релизный JAR:
-
-```powershell
-.\gradlew.bat build
-.\gradlew.bat runClient -Pqa '-PclientDir=D:\OTHER\_tmp\yblk_npc_bugfix5\client' -PquickPlay=Bugfix5QA
-.\gradlew.bat runClient -Pqa '-Pcompat=geckolib,geckotest' '-PclientDir=D:\OTHER\_tmp\yblk_npc_bugfix5\client' -PquickPlay=Bugfix5QA
-.\gradlew.bat runServer -Pqa '-PserverDir=D:\OTHER\_tmp\yblk_npc_bugfix5\server'
-.\gradlew.bat runServer -Pqa '-Pcompat=geckolib,geckotest' '-PserverDir=D:\OTHER\_tmp\yblk_npc_bugfix5\server'
-```
-
-Клиентскому прогону нужна тестовая копия мира `Bugfix5QA` в `client/saves`; серверному — существующее согласие EULA и свободный локальный порт (в проверке использован `server-ip=127.0.0.1`, `server-port=0`). `geckotest` загружает Enderman Overhaul 1.0.4, Resourceful Lib 2.1.29 и Resourceful Config 2.1.3 только для явных тестовых запусков; `-Pcompat=all` его не включает. Результаты и снимки рендера лежат в `release/qa`.
-
-
-Мод для создания и полной настройки NPC прямо в игре: внешность и позы, инвентарь и использование
-предметов, поведение и маршруты, бой (в том числе модовое оружие и огнестрел), торговля, диалоги, квесты,
-роли, скрипты, фракции и репутация, шаблоны и спавнеры, респавн и тела, валюта и почта. Архитектура и код
-написаны с нуля.
-
-Идентификатор мода — `yblk_npc` (пакет `com.ksorgh.yblknpc`). Миры, предметы, NPC, шаблоны и настройки версий
-с прежним идентификатором переносятся сами при первом запуске (см. «Перенос со старых версий»).
-
-Авторы: yab1oko, Ksorgh.
-
-## Сборка и запуск
-
-Нужен JDK 17 (портативный: `D:\GAMEDEV\mc-mods\tools\jdk\jdk-17.0.19+10`).
-
-```powershell
-$env:JAVA_HOME = 'D:\GAMEDEV\mc-mods\tools\jdk\jdk-17.0.19+10'
-.\gradlew.bat build                                   # jar: build/libs/YBLK NPC_forge_1.0.2.jar
-.\gradlew.bat runClient                               # клиент для теста
-.\gradlew.bat runClient -Pcompat=epicfight,curios     # с модами совместимости (ключи ниже, или all)
-.\gradlew.bat runServer                               # выделенный сервер (run/eula.txt -> eula=true)
-.\gradlew.bat runClient -PclientDir=run-client -PquickServer=127.0.0.1:25565   # клиент рядом с runServer
-.\gradlew.bat publishToMavenLocal                     # для аддонов: com.ksorgh.yblknpc:yblk_npc:1.0.2 в ~/.m2
-```
-
-`-PclientDir` запускает клиент в своей папке, чтобы он не мешал серверу из `run/`; `-PwindowSize=1920x1080`
-задаёт размер окна.
-
-Имя jar задаётся в `build.gradle` по схеме `имямода_загрузчик_версия` (`mod_name`/`mod_version` в
-`gradle.properties`); пробел в имени сборке не мешает. `build` также запускает задачу `checkLang`: она
-проверяет, что в `en_us.json` и `ru_ru.json` одинаковые ключи.
-
-**IntelliJ IDEA:** File → Open → `build.gradle` → Open as Project. В Settings → Build Tools → Gradle
-выберите *Gradle JVM* = JDK 17. После импорта выполните `genIntellijRuns` и перезагрузите Gradle-проект.
-
-## Совместимость (необязательные моды)
-
-Каждый мод подключается только если установлен (`ModList.isLoaded`), код интеграции изолирован в `compat/*`.
-
-| Ключ `-Pcompat` | Мод | Что даёт |
-|---|---|---|
-| `bettercombat` | Better Combat (1.9.0) | атаки оружия Better Combat как у игрока: комбо, хитбокс, дальность, момент удара и **родные анимации** Better Combat |
-| `epicfight` | Epic Fight | анимации атак Epic Fight для NPC (включается на вкладке «Бой») |
-| `tacz` | TaCZ (1.1.8-hotfix2) | NPC стреляют из оружия TaCZ с его скорострельностью, временем доставания, затвором и перезарядкой; бесконечные патроны по желанию |
-| `cgm` | MrCrayfish's Gun Mod | NPC стреляют из оружия CGM с его скорострельностью и перезарядкой, патроны из инвентаря |
-| `curios` | Curios API (5.8+, проверено на 5.14.1) | у NPC те же слоты аксессуаров, что у игроков в сборке (типы, количество, иконки), эффекты и правила выпадения аксессуаров |
-
-**Better Combat.** PlayerAnimator, через который Better Combat анимирует игроков, сам работает только с игроками.
-Поэтому мост мода делает для NPC то же, что Better Combat и PlayerAnimator делают для игрока: берёт анимацию из
-реестра анимаций Better Combat по имени атаки оружия (`attacks[].animation`), кладёт её на слой атаки Better Combat
-(скорость с учётом замаха, зеркалирование для левой руки, наклон по взгляду, плавный вход) в стек PlayerAnimator
-и применяет трансформации частей тела, всего тела и предметов в руках к модели NPC. Своих данных анимаций у мода нет.
-Удар, звук и цели — в момент замаха, по хитбоксу и дальности атаки Better Combat. Без Better Combat — обычный
-ванильный взмах рукой.
-
-**Curios.** Слоты NPC не прописаны в моде: при каждом открытии инвентаря они читаются из Curios API — те типы
-слотов, которые Curios выдаёт игрокам в текущей сборке (после `/reload` тоже). Предметы хранятся в данных самого NPC.
-
-## Как пользоваться
-
-- **Жезл NPC** (вкладка креатива YBLK NPC): ПКМ по блоку — создать NPC, ПКМ по NPC — редактор, Shift+ПКМ — сведения.
-- **Редактор** — вкладки: Внешность, Характеристики, Инвентарь, Поведение, Бой, Добыча, Торговля, Диалоги,
-  Квесты, Роль, Фракция, Спавн/респавн, Скрипты. Сверху — поиск по всем настройкам и переключатель темы
-  (тёмная / ванильная / светлая), снизу — «Удалить NPC», «Сохранить» (Ctrl+S) и «Готово».
-- **Свои файлы** — `.minecraft/yblk_npc/skins`, `textures`, `images`, `sounds` (OGG Vorbis). Везде, где
-  выбирается скин, текстура, картинка или звук, открывается окно выбора: «Мои файлы» (превью, прослушивание,
-  импорт, папка, обновление) и «Встроенные» ресурсы игры. Выбранные файлы отправляются на сервер, другие
-  игроки получают их оттуда; у кого файла нет — просто не видят/не слышат его.
-- **Диалоги** (`/yblk_npc dialogs`) — простой режим (по умолчанию): список реплик, у каждой до 4 ответов с
-  простым действием (следующая реплика, торговля, выдать квест, сдать квест, конец), озвучка с прослушиванием и
-  громкостью, «Начинать здесь» по состоянию квеста (доступен, выполняется, готов к сдаче, перерыв, выполнен) и
-  превью; новый диалог можно начать с шаблона «Приветствие», «Торговец», «Квестодатель» (сразу все ветки квеста),
-  «Предупреждение стражи». «Расширенный» — холст узлов с условиями, действиями, точками входа дерева, а также что
-  показывать над текстом (модель, картинка, ничего), жест и озвучка реплики. Тексты переводятся: язык по
-  умолчанию + переводы, переключатель языка; текст `#ключ` берётся из ресурспака.
-- **Вкладка «Диалоги» NPC** — список диалогов с условиями: начинается первый подходящий (например, «до квеста»,
-  «во время», «после»). Квесты с вкладки «Квесты», о которых диалог сам не знает, сдаются и выдаются до диалога.
-- **Квесты** (`/yblk_npc quests`) — «Новый» открывает мастер: тип → цель → количество → награда → готово
-  (с превью записи в журнале); простая форма для правки и «Расширенный» режим со всеми настройками.
-- **Журнал** (клавиша J, кнопка-книга в инвентаре, `/yblk_npc journal`) — вкладка «Квесты»: открытые и выполненные,
-  цели с прогрессом, награды, кто выдал, отслеживание и отказ, вкл./выкл. трекера на экране (сохраняется у
-  игрока); вкладка «Фракции»: встреченные фракции, репутация, уровень, отношение к игроку и их союзы/вражда.
-- **Фракция под именем** — второй строкой цветом фракции (вкладка «Внешность» и настройки клиента).
-- **Роль «Выдача ресурсов»** — предметы с NBT, опыт, деньги, команды, таблицы лута (всё или одно по весу);
-  перерыв для игрока и общий, реальное или игровое время, «раз в день», запас с пополнением, условия (репутация,
-  фракция NPC, квест, предмет, время суток, флаг, уровень прав); выдача по клику, через действие диалога
-  «Выдать ресурсы» или сама игрокам в радиусе.
-- **Валюта** (`/yblk_npc currency` или настройки → «Экономика», только для админов) — любой предмет (по желанию
-  только с его NBT) или встроенная монета; ей платят за сделки, найм, перевозку и почту (сначала из инвентаря,
-  потом из кошелька), ею выдаются денежные награды и ресурсы. `/wallet deposit` кладёт валюту в кошелёк,
-  Shift+ПКМ по банкиру с валютой в руке — тоже.
-- **Спавн/респавн** — респавн после смерти (задержка, точка спавна или место смерти, лимит), тело, правила
-  исчезновения (нет игроков рядом, время жизни, день, ночь), точка спавна, естественный спавн копий NPC
-  (биомы, измерения, время, освещённость, количество, шанс, расстояние) и связь со спавнером.
-- **Тело** (вкладка «Спавн/респавн», с превью лежащей модели) — NPC оставляет тело с добычей, которое
-  открывается как сундук; настраиваются время исчезновения (0 — лежит, пока не опустошат), что делать с
-  оставшимися вещами (выбросить или удалить), кто может обыскать, где добыча и убирать ли пустое тело.
-- **Задержка выстрела** (вкладка «Бой») — работает для луков, арбалетов, метательного и огнестрела; хранится в
-  NPC и сохраняется. Если оружию нужно больше (натяжение, заряд, скорострельность, затвор, перезарядка), оно
-  ждёт своё время; автоматы стреляют очередями по своей скорострельности.
-- **Еда и зелья** — NPC убирает оружие, берёт еду или зелье в основную руку, ест/пьёт с анимацией, звуками и
-  частицами и возвращает оружие; пока ест — не атакует.
-- **Отключить ИИ** (вкладка «Поведение») — NPC совсем не двигается, не дерётся и смотрит в одну точку
-  (поворот/наклон, «Смотреть на меня», «Как я смотрю»).
-- **Маунт** — «Маунт роняет добычу» (по умолчанию выкл.); седло и вещи NPC с маунта не выпадают никогда;
-  брошенный маунт исчезает.
-- **Мобы во фракциях** (менеджер фракций → «Мобы») — фракция для любого существа (и из модов) или по тегу
-  (`#minecraft:raiders`); по умолчанию монстры — «Враждебные», остальные — «Нейтральные». NPC атакуют мобов
-  враждебных фракций и не трогают союзных; по желанию монстры нападают на NPC (по умолчанию выкл.).
-- **Точность** (вкладка «Бой») — 0–100 %, разброс луков, арбалетов, трезубцев, метательных предметов и
-  оружия из модов.
-- **Отладочный жезл NPC** (только операторы) — ПКМ: список всех загруженных NPC с группировкой по фракции,
-  расстоянию, измерению, роли, шаблону, поиском и сортировкой; телепорт к NPC и NPC к себе (вместе с маунтом,
-  и в другое измерение), редактор, подсветка, удаление, массовые действия. Группа «Мёртвые / ждут респавна»:
-  таймер, место смерти и тела, «Возродить», «К телу», «К месту смерти», «Удалить навсегда». В руке — оверлей.
-- **Инструмент маршрута** — точки пути NPC (выдаётся на вкладке «Поведение»).
-- **Клонер** — ПКМ по NPC: сохранить шаблон; Shift+ПКМ: копия рядом; ПКМ по блоку: поставить NPC из шаблона.
-- **Спавнер NPC** — блок: держит заданное число NPC из шаблона, с задержкой и радиусом.
-- **Монета** — встроенная валюта: ПКМ кладёт в кошелёк; `/wallet withdraw <сумма>` выдаёт валюту обратно.
-- Клавиши: **J** — журнал (квесты и фракции), «Почта» — назначается в настройках управления.
-
-Редактировать NPC могут операторы (уровень из конфига) и, если разрешено конфигом, игроки в креативе.
-Действие «Выполнить команду» могут сохранять только игроки с уровнем прав `commandActionLevel` — чтобы
-креативный игрок без прав оператора не мог выполнять команды через NPC.
-
-## Команды
-
-| Команда | Назначение |
-|---|---|
-| `/npc edit <npc>` | открыть редактор |
-| `/npc spawn <шаблон> [pos]`, `/npc clone <npc> [pos]`, `/npc delete <npc...>` | создать, скопировать, удалить |
-| `/npc list [радиус]` | загруженные NPC, клик — телепорт |
-| `/npc admin` | админ-панель: поиск, переход, перемещение, массовое удаление и копирование вкладок |
-| `/npc reload` | перечитать JSON-файлы диалогов |
-| `/npc export npc\|template\|quests\|scripts ...`, `/npc import ...` | обмен данными в JSON |
-| `/npcfaction ...`, `/npcrep ...` | фракции и репутация |
-| `/npcmoney get\|set\|add`, `/wallet [deposit\|withdraw]` | деньги (админ / игрок) |
-| `/npcmail` | почтовый ящик |
-| `/yblk_npc settings\|dialogs\|scripts\|quests\|templates\|spawning\|currency\|journal\|reloadskins` | клиентские экраны |
-
-## Где лежат данные
-
-| Что | Где |
-|---|---|
-| Настройки NPC | NBT сущности, компаунд `NpcData` (версия формата `Version`) |
-| Диалоги | `<мир>/npc_data/dialogs/<id>.json` (можно править руками; переводы — в ключах `<поле>Lang`) |
-| Экспорт/импорт | `<мир>/npc_data/exports/<имя>.json` |
-| Фракции, квесты, скрипты, шаблоны, правила спавна, очередь респавна, почта, глобальные переменные | `<мир>/data/yblk_npc_*.dat` (SavedData) |
-| Репутация, флаги, переменные, прогресс квестов, банки, деньги, встреченные фракции, выдачи ресурсов | capability игрока `yblk_npc:player_data` (сохраняется после смерти) |
-| Валюта | `<мир>/serverconfig/yblk_npc-server.toml`, раздел `economy` |
-| Свои файлы | клиент: `.minecraft/yblk_npc/<skins\|textures\|images\|sounds>/`, полученные с сервера — в `.server/` внутри; сервер: `<сервер>/yblk_npc/...` (старые `npc_skins`/`npc_textures` переносятся автоматически) |
-| Аксессуары Curios NPC | NBT сущности, `NpcData.Curios` (слоты — те же, что у игроков; старые NPC переносятся сами) |
-| Мёртвые и ушедшие NPC (жезл, респавн) | `<мир>/data/yblk_npc_respawns.dat` |
-| Фракции мобов | вместе с фракциями, `<мир>/data/yblk_npc_factions.dat` |
-
-## Перенос со старых версий
-
-Версии до «обновления 3» работали под прежним идентификатором мода. Всё переносится само, ничего делать не нужно:
-
-- **Реестры** — предметы (жезлы, клонер, инструмент маршрута, монета, спавнер), блок и блок-сущность спавнера,
-  NPC и тела, меню, атрибуты: старые id в мире переназначаются на `yblk_npc:*` (`MissingMappingsEvent`), Forge
-  запоминает соответствие, поэтому старые id в чанках, инвентарях и NBT продолжают работать.
-- **Данные мира** — файлы `data/<старый id>_*.dat` переименовываются в `data/yblk_npc_*.dat` до загрузки мира.
-- **Данные игроков** — репутация, квесты, деньги и прочее из старой capability загружаются в новую.
-- **Конфиги** — значения старых `<старый id>-client.toml` / `-server.toml` переносятся в новые, старые файлы
-  получают окончание `.migrated`.
-- **Свои файлы** — папка `.minecraft/<старый id>` (и такая же на сервере) переименовывается в `yblk_npc`.
-- **Маунты NPC**, сохранённые со старыми ключами, получают новые при первой проверке.
-- Привязки клавиш нужно назначить заново, если они менялись (имена клавиш теперь `key.yblk_npc.*`).
-
-Старый идентификатор встречается в коде ровно в одном месте — константа `LegacyMigration.OLD_ID`, она нужна
-только для чтения старых данных.
-
-## API для аддонов
-
-С версии 1.0 у мода есть публичный API — пакет `com.ksorgh.yblknpc.api` (сервер и общий код) и
-`com.ksorgh.yblknpc.api.client` (только клиент). Всё остальное — внутренности, они могут меняться. Аддон
-указывает в `mods.toml` зависимость `yblk_npc` с диапазоном `[1.0,)` и `ordering="AFTER"`; новые возможности API
-отмечаются в `YblkNpcApi.API_VERSION` (сейчас 1). Пример аддона — YBLK Traders.
-
-Подключение в `build.gradle` аддона (после `.\gradlew.bat publishToMavenLocal` в проекте YBLK NPC):
-
-```groovy
-repositories { mavenLocal() }
-dependencies { implementation fg.deobf("com.ksorgh.yblknpc:yblk_npc:1.0.2") }
-```
-
-Регистрировать всё нужно в `FMLCommonSetupEvent` (клиентские части — в `FMLClientSetupEvent`).
-
-| Точка входа | Что умеет |
-|---|---|
-| `YblkNpcApi.roles()` | свои роли: `RoleType.builder(id, Settings::new).name(ключ).hint(ключ).onInteract(...).onTick(...).build()` и `register`; `roleOf`, `has`, `settings(npc, type)` — настройки роли конкретного NPC |
-| `YblkNpcApi.dialogs()` | действия (`registerAction`) и условия (`registerCondition`) диалогов с параметрами `DialogParam`, шаблоны диалогов (`registerTemplate`), `createDialog` из шаблона, `open(player, npc, dialogId)` |
-| `YblkNpcApi.journal()` | свои записи в журнале и трекере: `registerProvider` отдаёт `JournalEntry` игрока, `refresh`, `track`/`untrack` |
-| `YblkNpcApi.npcs()` | шаблоны (`templateIds`, `templateName`), спавн из шаблона и простой спавн, временные NPC (`makeTransient`), поиск по UUID |
-| `YblkNpcApi.trades()` | товары торговца: `offers`/`setOffers` (счётчики продаж совпадающих товаров сохраняются, открытые окна торговли обновляются), `view` — разобранные `Offer` |
-| `YblkNpcApi.economy()` | валюта мода: баланс (инвентарь + кошелёк), `canPay`/`pay` (сначала предметы, потом кошелёк), `give`, `format`, `isCurrency`, `currencyStack` |
-| `YblkNpcApi.registerNpcSection` | свой раздел данных NPC, который редактор получает и сохраняет вместе со своими |
-| `YblkNpcApi.addEditorContext`, `onEditorSave` | данные сервера для открытого редактора; обработчик после сохранения NPC (и после копирования вкладок в админ-панели) |
-| `YblkNpcClientApi.registerRoleEditor` | форма настроек своей роли на вкладке «Роль» |
-| `YblkNpcClientApi.addEditorSection` | свой блок на любой вкладке редактора (сверху или снизу), при желании — блокирует остальные поля вкладки |
-| `YblkNpcClientApi.journalEntries`, `trackedJournalEntry`, `trackerShown` | записи аддонов на клиенте, отслеживаемая запись, показан ли трекер |
-
-Короткий пример роли с действием диалога и шаблоном:
-
-```java
-public static final RoleType<MySettings> GUARD = RoleType.builder(new ResourceLocation("mymod", "guard"), MySettings::new)
-        .name("gui.mymod.role.guard")
-        .onInteract((player, npc, settings) -> MyService.open(player, npc))   // true — клик обработан
-        .build();
-
-YblkNpcApi.roles().register(GUARD);
-YblkNpcApi.dialogs().registerAction(new ResourceLocation("mymod", "pay_toll"), "gui.mymod.action.pay_toll",
-        List.of(DialogParam.integer("price", 10, "gui.mymod.param.price")),
-        call -> YblkNpcApi.economy().pay(call.player(), Long.parseLong(call.value("price"))));
-YblkNpcApi.dialogs().registerTemplate(new DialogTemplate(new ResourceLocation("mymod", "guard"), "gui.mymod.template.guard", b -> {
-    DialogTemplateBuilder.Line hello = b.line("hello", "dialog.mymod.guard.hello");
-    hello.answer("dialog.mymod.guard.pay").action(new ResourceLocation("mymod", "pay_toll"));
-    hello.answer("dialog.mymod.guard.bye");
-}));
-```
-
-Как это хранится и что видит игрок без аддона:
-
-- Роль NPC хранится строкой: встроенные — прежними именами (`bank`, `transport`…), роли аддонов — их id
-  (`yblk_traders:pawnbroker`), настройки аддона — в компаунде `Addon` данных роли. Если аддон удалить, роль и её
-  настройки остаются в NPC нетронутыми (в выпадающем списке — «неизвестная роль»), при возврате аддона всё работает.
-- Действия и условия аддонов в диалогах сохраняются по id. Без аддона действие пропускается, а условие считается
-  невыполненным (ответ скрыт, ветка не начинается) — диалог не ломается и данные не теряются.
-- Тексты шаблонов — ключи перевода (`#ключ` в тексте реплики), поэтому диалог из шаблона говорит на языке игрока.
-- Временный NPC (`makeTransient`) не возрождается, не попадает в список мёртвых, не оставляет тело и не
-  копируется в шаблоны; его удаляет тот, кто создал.
-- Записи журнала аддонов приходят отдельным пакетом и показываются в журнале и трекере рядом с квестами
-  (заголовок, описание, срок с таймером, расстояние до цели).
-
-## Структура пакетов (`com.ksorgh.yblknpc`)
-
-`entity` (NPC, тело, взаимодействие, речь, жесты, звуки), `client` (render, gui и темы, files, skin, debug,
-HUD), `data` (разделы редактора, NBT/JSON, общие файлы), `ai` (движение, бой, способности), `action` (условия
-и действия), `inventory`, `loot` (добыча, тела), `script`, `faction`, `quest`, `role`, `trade`, `dialog`
-(деревья, переводы), `spawn` (шаблоны, спавнер, естественный спавн, респавн), `debug` (отладочный жезл),
-`mail`, `network` (SimpleChannel с версией протокола), `compat`, `command`, `config`, `registry`, `util`,
-`economy` (валюта и её синхронизация), `migration` (перенос со старого идентификатора).
-
-## История
-
-- 1–18: проект, UI-фреймворк, редактор и сеть, скины, ИИ и маршруты, фракции, бой, инвентарь и добыча,
-  огнестрел, торговля, диалоги, скрипты, квесты, роли, клонер и спавн, маунты/позы/облачка/способности,
-  валюта/почта/админ/JSON, полировка.
-- 1.0 (YBLK NPC): исправлены маршруты, дубли модов боя, анимации ближнего боя, свободный размер; темы,
-  поиск настроек, свои файлы и звуки, диалоги с картинками/жестами/озвучкой/переводами, вкладка
-  «Спавн/респавн», точность, Curios, тела, отладочный жезл.
-- 1.0, обновление 2: родные анимации Better Combat через PlayerAnimator, слоты Curios как у игроков, задержка
-  выстрела для всего дальнего оружия, еда и зелья со сменой оружия, мобы во фракциях, маунты без лишней добычи
-  и перенос NPC вместе с маунтом, «Отключить ИИ», тела на вкладке «Спавн/респавн» с превью, мёртвые NPC в
-  жезле, ванильная тема на текстурах игры, простые редакторы диалогов (шаблоны) и квестов (мастер), авторы.
-- 1.0, обновление 3: идентификатор `yblk_npc` с автоматическим переносом; ванильная тема пиксель в пиксель
-  (поля как у игры, без скруглений и размытия); квесты в диалогах по состоянию (точки входа, «Сдать квест»,
-  шаблон «Квестодатель»); тело исчезает при респавне NPC; плавные маршруты; модели предметов в руке; фракция под
-  именем; журнал квестов и фракций с кнопкой в инвентаре; роль «Выдача ресурсов»; озвучка с громкостью и
-  прослушиванием; настраиваемая валюта.
-- 1.0: публичный API для аддонов (роли, действия/условия/шаблоны диалогов, записи журнала и трекера, разделы
-  редактора, временные NPC, товары торговцев, экономика) — см. «API для аддонов». Роли теперь в реестре: в
-  выпадающем списке вкладки «Роль» появляются роли аддонов, роль неустановленного аддона сохраняется. Исправлено:
-  на выделенном сервере игроки не могли зайти («Invalid player data») — перенос старых данных игрока брал файл
-  через зарезервированное Forge расширение `dat`; NPC прежних версий с именем по умолчанию показывали ключ
-  перевода вместо «NPC». Перенос миров 1.0 не нужен: формат данных не менялся.
+Bugs, balance notes, and ideas: join the Discord — [yab1oko mods](https://discord.gg/tXMBWwSuRp).
