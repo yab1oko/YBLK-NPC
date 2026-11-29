@@ -76,6 +76,11 @@ public class NpcPathGoal extends Goal {
     public void tick() {
         List<BehaviorData.Waypoint> waypoints = npc.behavior().waypoints;
         NpcEntity.PathState state = npc.pathState();
+        // Edits can clear the route between goal selection and a running-goals tick.
+        if (waypoints.isEmpty()) {
+            stop();
+            return;
+        }
         if (state.index >= waypoints.size()) {
             state.index = 0;
         }
