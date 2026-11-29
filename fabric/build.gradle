@@ -178,7 +178,8 @@ tasks.named('runGameTestClient') {
     }
 }
 
-if (providers.gradleProperty('withCombatAndGecko').isPresent()) {
+// Enable the optional integrations in the normal IDE client as well as GameTest.
+if (!providers.gradleProperty('withoutCombatAndGecko').isPresent()) {
     // Loom's development classpath omits GeckoLib's nested, non-mod math library.
     def geckoDist = configurations.detachedConfiguration(dependencies.create('maven.modrinth:geckolib:rt5We1KU'))
     geckoDist.transitive = false

@@ -16,6 +16,60 @@ import com.ksorgh.yblknpc.fabric.FabricNpcRegistry;
 import net.minecraft.world.level.block.Blocks;
 
 public final class FabricRouteTests implements FabricGameTest {
+    @GameTest(template = "yblk_npc:r4", timeoutTicks = 320)
+    public void swordChase(GameTestHelper h) {
+        for (int x=0; x<23; x++) for (int z=0; z<5; z++) h.setBlock(x,1,z,Blocks.STONE);
+        var npc = h.spawn(FabricNpcRegistry.NPC,1,2,2);
+        var victim = h.spawn(EntityType.COW,20,2,2);
+        victim.setNoAi(true);
+        npc.setYRot(-90);
+        npc.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.4);
+        npc.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new ItemStack(Items.WOODEN_SWORD));
+        npc.setTarget(victim);
+        double[] last = {npc.getX()}, peak = {0}, total = {0};
+        int[] samples = {0};
+        for (int t=1; t<320; t++) h.runAtTickTime(t, () -> {
+            double delta = Math.abs(npc.getX() - last[0]);
+            last[0] = npc.getX();
+            if (npc.getX() - h.absolutePos(new BlockPos(1,2,2)).getX() > 2 && npc.distanceTo(victim) > 5) {
+                peak[0] = Math.max(peak[0],delta);
+                total[0] += delta;
+                samples[0]++;
+            }
+            if (victim.getHealth() < victim.getMaxHealth()) {
+                System.out.println("Sword pursuit: peak=" + peak[0] + " mean=" + total[0]/samples[0] + " samples=" + samples[0]);
+                h.assertTrue(samples[0] > 15 && peak[0] < 0.31,"Sword pursuit exceeds normal running pace");
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void clearActiveRoute(GameTestHelper h) {
+        var npc = h.spawn(FabricNpcRegistry.NPC, 1, 2, 1);
+        var route = npc.behavior().copy();
+        route.movement = BehaviorData.Movement.PATH;
+        var destination = npc.blockPosition().east(5);
+        route.waypoints.add(new BehaviorData.Waypoint(destination, 0));
+        npc.setBehavior(route);
+
+        var goal = new NpcPathGoal(npc);
+        var selector = new net.minecraft.world.entity.ai.goal.GoalSelector(h.getLevel()::getProfiler);
+        selector.addGoal(1, goal);
+        selector.tick();
+        h.assertTrue(selector.getRunningGoals().anyMatch(g -> g.getGoal() == goal), "Patrol did not start");
+
+        route.waypoints.clear();
+        npc.setBehavior(route);
+        selector.tickRunningGoals(false);
+        h.assertTrue(!goal.canContinueToUse() && npc.getNavigation().isDone(), "Cleared patrol still active");
+        selector.tick();
+        route.waypoints.add(new BehaviorData.Waypoint(destination, 0));
+        npc.setBehavior(route);
+        h.assertTrue(goal.canUse(), "Replacement patrol could not start");
+        h.succeed();
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 160)
     public void corpseAndRespawn(GameTestHelper h) {
         for(int x=0;x<6;x++) for(int z=0;z<6;z++) h.setBlock(x,1,z,Blocks.STONE);

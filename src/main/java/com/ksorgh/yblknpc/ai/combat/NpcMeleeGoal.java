@@ -101,7 +101,15 @@ public class NpcMeleeGoal extends Goal {
             double resume = Math.min(reach, preferred + 0.45);
             closingDistance = !visible || distance > (closingDistance ? preferred : resume);
             if (closingDistance) {
-                npc.pathRequests().moveTo(this, target, npc.combat().chaseSpeed);
+                double speed = npc.combat().chaseSpeed;
+                if (npc.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation && !npc.isPassenger()) {
+                    // Fast source models keep their own walking speed, but approach at a controlled melee pace.
+                    double base = npc.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    if (base > 0.22) speed *= 0.22 / base;
+                    // Ease into striking distance instead of arriving at full speed and abruptly stopping.
+                    if (visible) speed *= net.minecraft.util.Mth.clamp((distance - preferred) / 2.0, 0.45, 1.0);
+                }
+                npc.pathRequests().moveTo(this, target, speed);
             } else {
                 npc.getNavigation().stop();
             }
