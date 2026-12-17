@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "yblk_npc:block/notice/slats",
+    "rail": "yblk_npc:block/notice/rail",
+    "slats": "yblk_npc:block/notice/slats"
+  },
+  "elements": [
+    {"from": [0, 4, 5.75], "to": [16, 16, 9.55], "faces": {"north": {"uv": [0, 0, 16, 12], "texture": "#slats"}, "south": {"uv": [0, 0, 16, 12], "texture": "#slats"}, "east": {"uv": [0, 0, 4, 12], "texture": "#slats"}, "west": {"uv": [0, 0, 4, 12], "texture": "#slats"}, "up": {"uv": [0, 0, 16, 4], "texture": "#slats"}, "down": {"uv": [0, 0, 16, 4], "texture": "#slats"}}},
+    {"from": [0, 1.5, 4.65], "to": [16, 4.0, 10.65], "faces": {"north": {"uv": [0, 1, 16, 4], "texture": "#rail"}, "south": {"uv": [0, 1, 16, 4], "texture": "#rail"}, "east": {"uv": [0, 0, 6, 2], "texture": "#rail"}, "west": {"uv": [0, 0, 6, 2], "texture": "#rail"}, "up": {"uv": [0, 0, 16, 6], "texture": "#rail"}, "down": {"uv": [0, 0, 16, 6], "texture": "#rail"}}}
+  ]
+}

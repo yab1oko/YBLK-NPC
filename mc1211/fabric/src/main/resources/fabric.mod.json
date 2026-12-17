@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "yblk_npc",
+  "version": "${version}",
+  "name": "YBLK NPC",
+  "authors": ["yab1oko"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.ksorgh.yblknpc.YblkNpc"
+    ],
+    "client": [
+      "com.ksorgh.yblknpc.network.ClientNbtTransport::register",
+      "com.ksorgh.yblknpc.fabric.FabricClientPlayerData::register",
+      "com.ksorgh.yblknpc.fabric.FabricNpcClient::register"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.6",
+    "forgeconfigapiport": ">=21.1.0"
+  },
+  "suggests": {
+    "bettercombat": "*",
+    "geckolib": "*"
+  },
+  "accessWidener": "yblk_npc.accesswidener",
+  "mixins": [
+    "yblk_npc.mixins.json"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "yblk_npc:block/npc_spawner" }
+  }
+}

@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="yblk_npc"
+version="${version}"
+displayName="YBLK NPC"
+logoFile="yblk_npc_logo.png"
+authors="yab1oko, Ksorgh"
+description="Create and configure NPCs, conversations, quests, factions and scripts in-game."
+
+[[mixins]]
+config="yblk_npc.motion.mixins.json"
+
+[[dependencies.yblk_npc]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.yblk_npc]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

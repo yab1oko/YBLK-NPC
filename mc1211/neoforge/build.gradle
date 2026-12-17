@@ -1,0 +1,96 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.77'
+}
+
+group='com.ksorgh.yblknpc'
+version='1.1'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+
+sourceSets.main {
+    java.srcDir '../common/src/main/java'
+    resources.srcDir '../common/src/main/resources'
+    resources.exclude 'META-INF/mods.toml'
+}
+def testBetterCombat=providers.gradleProperty('gameTests').isPresent() && providers.gradleProperty('testBetterCombat').isPresent()
+if (providers.gradleProperty('gameTests').isPresent()) {
+    sourceSets.main.java.srcDir 'src/gameTest/java'
+    sourceSets.main.java.srcDir '../../src/regressionTest/java'
+    sourceSets.main.resources.srcDir 'src/gameTest/resources'
+    jar { doFirst { throw new GradleException('Build without -PgameTests for release') } }
+}
+
+neoForge {
+    version='21.1.268'
+    runs {
+        gameTestServer {
+            type='gameTestServer'
+            jvmArguments.addAll('-XX:ActiveProcessorCount=3','-Xmx1500m')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'yblk_npc'
+            if (testBetterCombat) systemProperty 'yblk_npc.testBetterCombat','true'
+            gameDirectory = file('build/gameTest')
+        }
+        client { client() }
+        server { server() }
+    }
+    mods { yblk_npc { sourceSet sourceSets.main } }
+}
+
+// The data, animation and editor regressions run against the same source fixtures on both versions.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+sourceSets.test.java.srcDir '../../src/test/java'
+sourceSets.test.resources.srcDir '../../src/test/resources'
+['checkModels':'com.ksorgh.yblknpc.model.ModelsTest',
+ 'checkSettingsSearch':'com.ksorgh.yblknpc.client.gui.editor.search.SettingsSearchTest'].each { name, entry ->
+    def regression=tasks.register(name, JavaExec) {
+        dependsOn testClasses
+        classpath=sourceSets.test.runtimeClasspath
+        mainClass=entry
+        workingDir '../..'
+        jvmArgs '-XX:ActiveProcessorCount=2', '-Xmx1G'
+    }
+    check.dependsOn regression
+}
+
+repositories {
+    mavenCentral()
+    maven { url='https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+// Compile against the optional APIs only. Neither their JARs nor their assets enter the release.
+def integrations = [
+    'better-combat':'VhIOvcXP',
+    'cloth-config':'hKRoaPL6',
+    'curios':'8lywiRts',
+    'epic-fight':'8HHhJt6i',
+    'geckolib':'k7D9pAsm',
+    'irons-spells-n-spellbooks':'Gzh2DpBL',
+    'playeranimator':'HJZB6bmA',
+    'timeless-and-classics-zero':'ynVt8gti',
+ ]
+dependencies {
+    integrations.each { slug,id ->
+        if (testBetterCombat && slug in ['better-combat','cloth-config','playeranimator']) {
+            runtimeOnly("maven.modrinth:${slug}:${id}") { transitive=false }
+        }
+        if (providers.gradleProperty('integrationDir').isPresent()) {
+            compileOnly files(new File(providers.gradleProperty('integrationDir').get(),slug+'.jar'))
+        } else {
+            compileOnly("maven.modrinth:${slug}:${id}") { transitive=false }
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand(version: project.version) }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding='UTF-8'
+    options.compilerArgs += ['-Xmaxerrs','5000']
+}
+jar {
+    archiveFileName="YBLK NPC_neoforge_1.21.1_${version}.jar"
+    from '../../LICENSE'
+    manifest.attributes('Implementation-Version': project.version)
+}

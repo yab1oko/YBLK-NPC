@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "yblk_npc:block/notice/slats",
+    "bill_board": "yblk_npc:block/notice/bill_board",
+    "dark": "yblk_npc:block/notice/dark",
+    "iron_edge": "yblk_npc:block/notice/iron_edge",
+    "light": "yblk_npc:block/notice/light",
+    "paper_edge": "yblk_npc:block/notice/paper_edge",
+    "paper_light": "yblk_npc:block/notice/paper_light",
+    "steel": "yblk_npc:block/notice/steel"
+  },
+  "elements": [
+    {"from": [-0.25, 10.02, 5.472], "to": [9.75, 11.02, 5.502], "faces": {"north": {"uv": [0, 0, 10, 1], "texture": "#dark"}}},
+    {"from": [-0.4, 10.3, 5.112], "to": [9.6, 11.3, 5.252], "faces": {"north": {"uv": [1, 0, 11, 1], "texture": "#bill_board"}, "south": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}}},
+    {"from": [-0.25, 6.02, 5.472], "to": [10.75, 10.02, 5.502], "faces": {"north": {"uv": [0, 0, 11, 4], "texture": "#dark"}}},
+    {"from": [-0.4, 6.3, 5.112], "to": [10.6, 10.3, 5.252], "faces": {"north": {"uv": [0, 1, 11, 5], "texture": "#bill_board"}, "south": {"uv": [0, 0, 11, 4], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 4], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 4], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 11, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 11, 1], "texture": "#paper_edge"}}},
+    {"from": [0.75, 5.02, 5.472], "to": [9.75, 6.02, 5.502], "faces": {"north": {"uv": [0, 0, 9, 1], "texture": "#dark"}}},
+    {"from": [0.6, 5.3, 5.112], "to": [9.6, 6.3, 5.252], "faces": {"north": {"uv": [1, 5, 10, 6], "texture": "#bill_board"}, "south": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}}},
+    {"from": [7.85, 8.6333, 5.012], "to": [9.9125, 9.3, 5.112], "faces": {"north": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}}},
+    {"from": [7.85, 9.3, 4.952], "to": [9.225, 9.9667, 5.112], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}}},
+    {"from": [7.85, 9.9667, 4.892], "to": [8.5375, 10.6333, 5.112], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}}},
+    {"from": [4.7, 10.244, 4.612], "to": [5.5, 11.044, 5.152], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "south": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "up": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "down": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}}},
+    {"from": [4.764, 10.428, 4.482], "to": [5.388, 11.036, 4.622], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "south": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "east": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "west": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "up": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "down": {"uv": [0, 0, 1, 1], "texture": "#steel"}}},
+    {"from": [4.876, 10.748, 4.412], "to": [5.34, 10.972, 4.492], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#light"}}}
+  ]
+}

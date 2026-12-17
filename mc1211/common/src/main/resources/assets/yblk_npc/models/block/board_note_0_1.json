@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "yblk_npc:block/notice/slats",
+    "bill_board": "yblk_npc:block/notice/bill_board",
+    "dark": "yblk_npc:block/notice/dark",
+    "iron_edge": "yblk_npc:block/notice/iron_edge",
+    "light": "yblk_npc:block/notice/light",
+    "paper_edge": "yblk_npc:block/notice/paper_edge",
+    "paper_light": "yblk_npc:block/notice/paper_light",
+    "steel": "yblk_npc:block/notice/steel"
+  },
+  "elements": [
+    {"from": [5.65, 9.72, 5.52], "to": [15.65, 10.72, 5.55], "faces": {"north": {"uv": [0, 0, 10, 1], "texture": "#dark"}}},
+    {"from": [5.5, 10.0, 5.16], "to": [15.5, 11.0, 5.3], "faces": {"north": {"uv": [1, 0, 11, 1], "texture": "#bill_board"}, "south": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 10, 1], "texture": "#paper_edge"}}},
+    {"from": [5.65, 5.72, 5.52], "to": [16.65, 9.72, 5.55], "faces": {"north": {"uv": [0, 0, 11, 4], "texture": "#dark"}}},
+    {"from": [5.5, 6.0, 5.16], "to": [16.5, 10.0, 5.3], "faces": {"north": {"uv": [0, 1, 11, 5], "texture": "#bill_board"}, "south": {"uv": [0, 0, 11, 4], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 4], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 4], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 11, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 11, 1], "texture": "#paper_edge"}}},
+    {"from": [6.65, 4.72, 5.52], "to": [15.65, 5.72, 5.55], "faces": {"north": {"uv": [0, 0, 9, 1], "texture": "#dark"}}},
+    {"from": [6.5, 5.0, 5.16], "to": [15.5, 6.0, 5.3], "faces": {"north": {"uv": [1, 5, 10, 6], "texture": "#bill_board"}, "south": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}}},
+    {"from": [13.75, 8.3333, 5.06], "to": [15.8125, 9.0, 5.16], "faces": {"north": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 2, 1], "texture": "#paper_light"}}},
+    {"from": [13.75, 9.0, 5.0], "to": [15.125, 9.6667, 5.16], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}}},
+    {"from": [13.75, 9.6667, 4.94], "to": [14.4375, 10.3333, 5.16], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "up": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}, "down": {"uv": [0, 0, 1, 1], "texture": "#paper_light"}}},
+    {"from": [10.6, 9.944, 4.66], "to": [11.4, 10.744, 5.2], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "south": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "up": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "down": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}}},
+    {"from": [10.664, 10.128, 4.53], "to": [11.288, 10.736, 4.67], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "south": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "east": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "west": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "up": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "down": {"uv": [0, 0, 1, 1], "texture": "#steel"}}},
+    {"from": [10.776, 10.448, 4.46], "to": [11.24, 10.672, 4.54], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#light"}}}
+  ]
+}
