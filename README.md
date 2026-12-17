@@ -100,18 +100,18 @@ Captains follow the flagship’s wake. They form a single file where the water n
 
 ## 🎮 How to use
 
-Choose a file for your Minecraft version and loader from [published releases](https://github.com/yab1oko/YBLK-NPC/releases), or build it locally. Place one matching YBLK NPC JAR in `mods` on both the client and server. Use the same mod version on both sides.
+Choose a file for your Minecraft version and loader from [published releases](https://github.com/yab1oko/YBLK-NPC/releases). Place one matching YBLK NPC JAR in `mods` on both the client and server. Use the same mod version on both sides.
 
-| Minecraft | Java | Loader | Local build output for 1.1 |
+| Minecraft | Java | Loader | Download |
 | --- | --- | --- | --- |
-| 1.20.1 | 17 | Forge 47.3.19+ | `build/libs/YBLK NPC_forge_1.1.jar` |
-| 1.20.1 | 17 | Fabric Loader 0.16.9+ | `fabric/build/libs/yblk_npc-fabric-1.1.jar` |
-| 1.21.1 | 21 | NeoForge 21.1.268+ in the 21.1 series | `mc1211/neoforge/build/libs/YBLK NPC_neoforge_1.21.1_1.1.jar` |
-| 1.21.1 | 21 | Fabric Loader 0.16.14+ | `mc1211/fabric/build/libs/yblk_npc-fabric-1.1.jar` |
+| 1.20.1 | 17 | Forge 47.3.19+ | [Forge 1.20.1](https://github.com/yab1oko/YBLK-NPC/releases/download/v1.1/yblk_npc-forge-1.20.1-1.1.jar) |
+| 1.20.1 | 17 | Fabric Loader 0.16.9+ | [Fabric 1.20.1](https://github.com/yab1oko/YBLK-NPC/releases/download/v1.1/yblk_npc-fabric-1.20.1-1.1.jar) |
+| 1.21.1 | 21 | NeoForge 21.1.268+ in the 21.1 series | [NeoForge 1.21.1](https://github.com/yab1oko/YBLK-NPC/releases/download/v1.1/yblk_npc-neoforge-1.21.1-1.1.jar) |
+| 1.21.1 | 21 | Fabric Loader 0.16.14+ | [Fabric 1.21.1](https://github.com/yab1oko/YBLK-NPC/releases/download/v1.1/yblk_npc-fabric-1.21.1-1.1.jar) |
 
-The GitHub release filenames include the Minecraft version. Both Fabric builds use the same local filename. Check the Minecraft version before copying. Fabric requires Fabric API and Forge Config API Port. For 1.20.1 use Fabric API 0.92.1+ and Forge Config API Port 8.0.3+. For 1.21.1 use Fabric API 0.116.6+ and Forge Config API Port 21.1.0+. Better Combat, GeckoLib and YBLK Ships are optional.
+Fabric requires Fabric API and Forge Config API Port. For 1.20.1 use Fabric API 0.92.1+ and Forge Config API Port 8.0.3+. For 1.21.1 use Fabric API 0.116.6+ and Forge Config API Port 21.1.0+. Better Combat, GeckoLib and YBLK Ships are optional.
 
-To build locally, run `gradlew.bat build` on Windows or `./gradlew build` on Linux and macOS from the directory above `build/libs` in the table. [The 1.0 to 1.1 comparison and test report](COMPARISON_1.0_TO_1.1_RU.md) is in Russian.
+[The 1.0 to 1.1 comparison and test report](COMPARISON_1.0_TO_1.1_RU.md) is in Russian.
 
 As an operator or another permitted editor, use the NPC Wand on a block to create an NPC. Right-click your NPC to open the editor. Open its dialog, quest, faction and other managers from the corresponding tabs. The NPC Debug Wand gives you management tools and route editing.
 
