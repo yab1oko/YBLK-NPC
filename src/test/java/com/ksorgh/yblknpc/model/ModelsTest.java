@@ -10,6 +10,8 @@ public final class ModelsTest {
     private static int checks;
     public static void main(String[] args)throws Exception{
         AttackAnimationsTest.run();
+        RoutineTest.run();
+        DialogStyleTest.run();
         Map<String,byte[]> files=new TreeMap<>();
         try(var paths=Files.list(Path.of("src/test/resources/model-fixture"))){for(Path p:paths.filter(Files::isRegularFile).toList())files.put(p.getFileName().toString(),Files.readAllBytes(p));}
         var model=ModelLibrary.pack("bb_test",files,ModelLibrary.HARD_LIMIT).model();

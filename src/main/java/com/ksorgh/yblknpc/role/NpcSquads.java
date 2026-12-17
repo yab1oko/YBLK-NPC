@@ -22,7 +22,7 @@ public final class NpcSquads {
     private NpcSquads(){ }
     public static void init(){
         NbtTransfer.registerServer(CHANNEL_MENU,(player,tag)->{
-            var owned=owned(player);NpcEntity npc=owned.stream().filter(n->n.getId()==tag.getInt("Npc")).findFirst().orElse(owned.isEmpty()?null:owned.get(0));
+            var owned=FleetOrders.roster(player);NpcEntity npc=owned.stream().filter(n->n.getId()==tag.getInt("Npc")).findFirst().orElse(owned.isEmpty()?null:owned.get(0));
             if(npc==null){player.displayClientMessage(Lang.gui("companion.none"),true);return;}
             var point=NbtUtil.getPos(tag,"Point");if(!validPoint(player,point))point=npc.blockPosition();
             AIMS.put(player,new Aim(tag.getInt("Target"),point));RoleService.sendFollower(player,npc);
@@ -34,7 +34,9 @@ public final class NpcSquads {
     public static List<NpcEntity> owned(ServerPlayer player) { return SquadFormation.owned(player); }
     public static NpcEntity resolve(ServerPlayer player,int id){return owned(player).stream().filter(n->n.getId()==id).findFirst().orElse(null);}
     public static void fillMenu(ServerPlayer player,NpcEntity npc,CompoundTag tag){
-        var list=new ListTag();for(var member:owned(player)){var row=new CompoundTag();row.putInt("Id",member.getId());row.putString("Name",member.getName().getString());list.add(row);}tag.put("Followers",list);
+        var list=new ListTag();for(var member:FleetOrders.roster(player)){var row=new CompoundTag();row.putInt("Id",member.getId());row.putString("Name",member.getName().getString());
+            if (member.hire().captainShip != null && ShipOrders.aboard(member))
+                row.putString("Vessel",member.getVehicle().getDisplayName().getString());list.add(row);}tag.put("Followers",list);
         var aim=AIMS.get(player);if(aim!=null){tag.putInt("Target",aim.target);NbtUtil.putPos(tag,"Point",aim.point);}
         else if(player.getLastHurtMob()!=null)tag.putInt("Target",player.getLastHurtMob().getId());
         if(npc.hire()!=null&&npc.hire().leader!=null)tag.putUUID("Leader",npc.hire().leader);
@@ -65,7 +67,10 @@ public final class NpcSquads {
     private static boolean validPoint(ServerPlayer player,BlockPos point){return point!=null&&player.serverLevel().isLoaded(point)&&point.distToCenterSqr(player.position())<=32*32;}
     public static void tick(NpcEntity npc){
         var state=npc.hire();if(state==null)return;
-        if(state.order==HireState.Order.ATTACK&&(npc.getTarget()==null||!npc.getTarget().isAlive()))state.order=HireState.Order.FOLLOW;
+        // A boarding order acquires its target only on landing. A cancelled jump should
+        // fall back to FOLLOW just like an ordinary attack without a live target.
+        if(state.order==HireState.Order.ATTACK && (npc.getTarget()==null || !npc.getTarget().isAlive())
+                && ShipOrders.deckPose(npc,.5F)<=0)state.order=HireState.Order.FOLLOW;
         if(state.order==HireState.Order.RETURN_HOME&&NpcMovement.isAt(npc,state.post,1))state.order=HireState.Order.STAY;
         var leader=leader(npc);if(state.order==HireState.Order.FOLLOW&&leader!=null&&leader.getTarget()!=null&&npc.combat().enabled&&!NpcTargeting.isAlly(npc,leader.getTarget()))npc.setTarget(leader.getTarget());
     }

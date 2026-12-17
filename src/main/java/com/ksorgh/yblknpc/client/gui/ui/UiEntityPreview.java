@@ -33,6 +33,11 @@ public class UiEntityPreview extends UiElement {
     private Component caption;
     private boolean fixed;
     private boolean hideLabels;
+    private boolean backdrop = true;
+    public UiEntityPreview transparent() {
+        backdrop = false;
+        return this;
+    }
     private boolean lying;
     private float defaultYaw = -25.0F;
     private float defaultPitch = -5.0F;
@@ -76,10 +81,12 @@ public class UiEntityPreview extends UiElement {
 
     @Override
     protected void draw(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        UiRender.roundedRect(g, x, y, width, height, Theme.RADIUS, 0x40000000);
-        UiRender.gradientV(g, x + 1, y + height * 0.55F, width - 2, height * 0.45F - 1, 0x00000000, Theme.accent(0x22));
-        UiRender.roundedBorder(g, x, y, width, height, Theme.RADIUS, 1.0F,
-                UiRender.lerpColor(Theme.SURFACE_BORDER, Theme.accent(0x80), Math.max(hoverAnim.get() * 0.5F, dragging ? 1.0F : 0.0F)));
+        if (backdrop) {
+            UiRender.roundedRect(g, x, y, width, height, Theme.RADIUS, 0x40000000);
+            UiRender.gradientV(g, x + 1, y + height * 0.55F, width - 2, height * 0.45F - 1, 0x00000000, Theme.accent(0x22));
+            UiRender.roundedBorder(g, x, y, width, height, Theme.RADIUS, 1.0F,
+                    UiRender.lerpColor(Theme.SURFACE_BORDER, Theme.accent(0x80), Math.max(hoverAnim.get() * 0.5F, dragging ? 1.0F : 0.0F)));
+        }
         if (caption != null) {
             UiRender.textCentered(g, font(), caption, x + width / 2.0F, y + height - 12, Theme.TEXT_DIM);
         }

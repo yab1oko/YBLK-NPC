@@ -144,13 +144,29 @@ public final class ClientFiles {
         if (base.length() > 64) {
             base = base.substring(base.length() - 64);
         }
+        if (kind == FileKind.IMAGES && Files.size(source) > MAX_UPLOAD_BYTES)
+            throw new IOException("PNG > " + MAX_UPLOAD_BYTES / 1024 + " KB");
         byte[] data = Files.readAllBytes(source);
         if (!SharedFiles.valid(kind == FileKind.SKINS ? FileKind.IMAGES : kind, data)) {
             throw new IOException(kind == FileKind.SOUNDS ? "Not an OGG Vorbis file" : "Not a PNG image");
         }
         Path folder = subfolder.isEmpty() ? ClientFolders.folder(kind) : ClientFolders.folder(kind).resolve(subfolder);
         Files.createDirectories(folder);
-        Files.copy(source, folder.resolve(base), StandardCopyOption.REPLACE_EXISTING);
+        if (kind == FileKind.IMAGES) {
+            // Different portraits often have the same file name. Preserve previous dialogue art.
+            String stem = base.substring(0,base.length()-4).replace("..","_").replaceAll("[.]+","_").trim();
+            if (stem.isEmpty()) stem = "portrait";
+            for (int i=0;;i++) {
+                base = stem + (i==0 ? "" : "_" + i) + ".png";
+                Path dest = folder.resolve(base);
+                if (!Files.exists(dest)) {
+                    Files.write(dest,data,java.nio.file.StandardOpenOption.CREATE_NEW);
+                    break;
+                }
+                if (Files.isRegularFile(dest) && Files.size(dest)==data.length
+                        && java.util.Arrays.equals(Files.readAllBytes(dest),data)) break;
+            }
+        } else Files.copy(source, folder.resolve(base), StandardCopyOption.REPLACE_EXISTING);
         return subfolder.isEmpty() ? base : subfolder + "/" + base;
     }
 

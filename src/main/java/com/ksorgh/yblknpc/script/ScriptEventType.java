@@ -19,7 +19,13 @@ public enum ScriptEventType {
     /** A player bought something. Values: offer. */
     TRADE,
     /** A player completed a quest given by this NPC. Values: quest. */
-    QUEST_COMPLETE;
+    QUEST_COMPLETE,
+    SPAWN_POINT,
+    SHIP_ORDER,
+    SHIP_ARRIVE,
+    SHIP_BLOCKED,
+    SHIP_LANDED,
+    FLEET_CHANGE;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

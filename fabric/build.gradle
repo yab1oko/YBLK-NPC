@@ -18,16 +18,21 @@ dependencies {
 sourceSets.main.java {
     srcDir '../src/main/java'
     include 'com/ksorgh/yblknpc/YblkNpc.java', 'com/ksorgh/yblknpc/util/Lang.java', 'com/ksorgh/yblknpc/entity/NpcGesture.java'
-    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/YblkNpc.java').canonicalFile }
     include 'com/ksorgh/yblknpc/data/*Data.java'
     include 'com/ksorgh/yblknpc/entity/NameVisibility.java'
     include 'com/ksorgh/yblknpc/faction/Faction.java', 'com/ksorgh/yblknpc/faction/ReputationTier.java',
             'com/ksorgh/yblknpc/faction/ReputationRules.java', 'com/ksorgh/yblknpc/faction/Relation.java'
-    for (def source : ['entity/NpcEntity', 'network/ModNetwork', 'compat/CompatHooks', 'platform/ItemPlatform', 'registry/ModAttributes', 'registry/ModItems', 'platform/EntityTags', 'registry/ModEntities', 'platform/DevEnvironment', 'registry/ModMenus', 'platform/MenuPlatform', 'entity/NpcHealth','platform/MobGoalAccess', 'platform/AnimationFields', 'platform/ModAssets', 'platform/WandSpawn', 'data/AdditionalSections','entity/EditorTools','network/ClientNpcActions','client/gui/editor/EditorTabs','client/files/FileSoundInstance','client/ClientKeys','platform/InventoryLayout','platform/PlayerLanguage','platform/SpawnPacket','registry/ModBlockEntities']) {
+    def replacements = ['YblkNpc','data/PlayerDataAccess','network/NbtTransport','platform/ModelPaths',
+            'entity/NpcEntity', 'network/ModNetwork', 'compat/CompatHooks', 'platform/ItemPlatform', 'registry/ModAttributes', 'registry/ModItems', 'platform/EntityTags', 'registry/ModEntities', 'platform/DevEnvironment', 'registry/ModMenus', 'platform/MenuPlatform', 'entity/NpcHealth','platform/MobGoalAccess', 'platform/AnimationFields', 'platform/ModAssets', 'platform/WandSpawn', 'data/AdditionalSections','entity/EditorTools','network/ClientNpcActions','client/gui/editor/EditorTabs','client/files/FileSoundInstance','client/ClientKeys','platform/InventoryLayout','platform/PlayerLanguage','platform/SpawnPacket','registry/ModBlockEntities']
+    for (def source : replacements) {
         include "com/ksorgh/yblknpc/${source}.java"
-        def forgeSource = file("../src/main/java/com/ksorgh/yblknpc/${source}.java").canonicalFile
-        exclude { it.file.canonicalFile == forgeSource }
     }
+    // Compute the shared source paths once, outside Gradle's traversal of the source tree.
+    def overridden = replacements.collect { source ->
+        file("../src/main/java/com/ksorgh/yblknpc/${source}.java")
+    }.toSet()
+    exclude { it.file in overridden }
+    include 'com/ksorgh/yblknpc/client/gui/screen/RoutineScreen.java', 'com/ksorgh/yblknpc/client/render/ActorMotion.java', 'com/ksorgh/yblknpc/client/gui/screen/AnimatorScreen.java'
     include 'com/ksorgh/yblknpc/client/render/NpcPlayerModel.java', 'com/ksorgh/yblknpc/client/render/NpcItemInHandLayer.java'
     include 'com/ksorgh/yblknpc/api/*.java', 'com/ksorgh/yblknpc/faction/AssignedObjects.java', 'com/ksorgh/yblknpc/faction/MobTargeting.java', 'com/ksorgh/yblknpc/client/render/NpcNameColors.java'
     include 'com/ksorgh/yblknpc/ai/combat/NpcMeleeGoal.java', 'com/ksorgh/yblknpc/ai/combat/MeleeProfile.java', 'com/ksorgh/yblknpc/ai/combat/AttackAnimationSequence.java', 'com/ksorgh/yblknpc/ai/combat/NpcSonicBoomGoal.java', 'com/ksorgh/yblknpc/ai/combat/NpcAssignedObjectGoal.java', 'com/ksorgh/yblknpc/ai/combat/NpcDefendOwnerGoal.java', 'com/ksorgh/yblknpc/ai/combat/NpcGuardGoal.java', 'com/ksorgh/yblknpc/ai/NpcRainCoverGoal.java'
@@ -75,7 +80,7 @@ sourceSets.main.java {
     include 'com/ksorgh/yblknpc/entity/NpcExtras.java','com/ksorgh/yblknpc/client/gui/editor/tabs/BehaviorTab.java','com/ksorgh/yblknpc/client/gui/editor/tabs/ExtrasEditor.java','com/ksorgh/yblknpc/client/gui/editor/tabs/ScheduleEditor.java','com/ksorgh/yblknpc/client/gui/editor/tabs/PersonalityEditor.java'
     include 'com/ksorgh/yblknpc/entity/NpcBoss.java','com/ksorgh/yblknpc/client/BossMusic.java','com/ksorgh/yblknpc/ai/combat/NpcCombatRoles.java','com/ksorgh/yblknpc/ai/combat/NpcAbilityGoal.java','com/ksorgh/yblknpc/ai/combat/NpcMagicBolt.java','com/ksorgh/yblknpc/ai/combat/NpcHealingPotion.java','com/ksorgh/yblknpc/ai/combat/NpcTankGoal.java','com/ksorgh/yblknpc/ai/combat/NpcRoleGoal.java','com/ksorgh/yblknpc/ai/combat/NpcDisguiseLeapGoal.java',
             'com/ksorgh/yblknpc/client/gui/editor/tabs/CombatTab.java','com/ksorgh/yblknpc/client/gui/editor/tabs/CombatRolesEditor.java','com/ksorgh/yblknpc/client/gui/editor/tabs/BossEditor.java','com/ksorgh/yblknpc/client/gui/editor/tabs/AbilitiesEditor.java'
-    include 'com/ksorgh/yblknpc/role/*.java', 'com/ksorgh/yblknpc/action/*.java', 'com/ksorgh/yblknpc/data/GlobalVariables.java', 'com/ksorgh/yblknpc/network/SpeechPacket.java', 'com/ksorgh/yblknpc/entity/NpcSpeech.java', 'com/ksorgh/yblknpc/client/ClientSpeech.java', 'com/ksorgh/yblknpc/entity/NpcPersonality.java', 'com/ksorgh/yblknpc/entity/NpcMemory.java', 'com/ksorgh/yblknpc/client/gui/screen/FollowerScreen.java'
+    include 'com/ksorgh/yblknpc/role/*.java', 'com/ksorgh/yblknpc/action/*.java', 'com/ksorgh/yblknpc/data/GlobalVariables.java', 'com/ksorgh/yblknpc/network/SpeechPacket.java', 'com/ksorgh/yblknpc/entity/NpcSpeech.java', 'com/ksorgh/yblknpc/client/ClientSpeech.java', 'com/ksorgh/yblknpc/entity/NpcPersonality.java', 'com/ksorgh/yblknpc/entity/NpcMemory.java', 'com/ksorgh/yblknpc/client/gui/screen/FollowerScreen.java', 'com/ksorgh/yblknpc/client/gui/screen/PortScreen.java', 'com/ksorgh/yblknpc/client/gui/screen/BoardEditorScreen.java'
     include 'com/ksorgh/yblknpc/loot/NpcDropEntries.java'
     include 'com/ksorgh/yblknpc/trade/*.java', 'com/ksorgh/yblknpc/client/gui/screen/NpcTradeScreen.java'
     include 'com/ksorgh/yblknpc/client/ClientCommands.java', 'com/ksorgh/yblknpc/client/gui/screen/SettingsScreen.java', 'com/ksorgh/yblknpc/client/gui/screen/CurrencyScreen.java'
@@ -85,12 +90,9 @@ sourceSets.main.java {
     include 'com/ksorgh/yblknpc/faction/FactionEditing.java', 'com/ksorgh/yblknpc/client/gui/editor/tabs/FactionTab.java', 'com/ksorgh/yblknpc/client/gui/screen/FactionManagerScreen.java'
     include 'com/ksorgh/yblknpc/config/ServerConfig.java', 'com/ksorgh/yblknpc/config/ClientConfig.java'
     include 'com/ksorgh/yblknpc/data/PlayerNpcData.java', 'com/ksorgh/yblknpc/data/PlayerDataAccess.java'
-    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/data/PlayerDataAccess.java').canonicalFile }
     include 'com/ksorgh/yblknpc/compat/bettercombat/BcAttackSelection.java', 'com/ksorgh/yblknpc/compat/bettercombat/BcTargetFinder.java'
     include 'com/ksorgh/yblknpc/compat/geckolib/GeckoProfileNames.java'
     include 'com/ksorgh/yblknpc/network/Nbt*.java','com/ksorgh/yblknpc/network/ClientNbtTransport.java'
-    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/network/NbtTransport.java').canonicalFile }
-    exclude { it.file.canonicalFile == file('../src/main/java/com/ksorgh/yblknpc/platform/ModelPaths.java').canonicalFile }
     include 'com/ksorgh/yblknpc/platform/ModelPaths.java','com/ksorgh/yblknpc/model/ModelLibrary.java','com/ksorgh/yblknpc/model/ClipMapping.java','com/ksorgh/yblknpc/data/AppearanceData.java','com/ksorgh/yblknpc/data/ModelMobData.java','com/ksorgh/yblknpc/data/ModelAnimationProfile.java','com/ksorgh/yblknpc/client/gui/editor/search/SettingsSearch.java'
     include 'com/ksorgh/yblknpc/data/SectionData.java', 'com/ksorgh/yblknpc/data/NbtUtil.java',
             'com/ksorgh/yblknpc/data/AttackAnimations.java','com/ksorgh/yblknpc/data/ModelAnimationData.java',
@@ -115,9 +117,10 @@ sourceSets.test.java {
     check.dependsOn taskName
 }
 
-sourceSets.main.java.include 'com/ksorgh/yblknpc/ai/FlatWalkSegment.java'
+sourceSets.main.java.include 'com/ksorgh/yblknpc/ai/FlatWalkSegment.java', 'com/ksorgh/yblknpc/ai/NpcGoals.java'
 sourceSets {
     gameTest {
+        java.srcDir "../src/boardTest/java"
         compileClasspath += main.output + main.compileClasspath
         runtimeClasspath += main.output + main.runtimeClasspath
     }

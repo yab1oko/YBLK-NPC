@@ -53,6 +53,8 @@ public final class ClientNetworkHandlers {
     }
 
     public static void init() {
+        NbtTransfer.registerClient(com.ksorgh.yblknpc.script.MotionClip.CHANNEL,
+                com.ksorgh.yblknpc.client.render.ActorMotion::receive);
         NbtTransfer.registerClient(com.ksorgh.yblknpc.entity.NpcBoss.MUSIC,BossMusic::receive);
         NbtTransfer.registerClient(com.ksorgh.yblknpc.data.NpcTransfer.LIST,tag->{var mc=Minecraft.getInstance();if(mc.screen instanceof com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen browser)browser.update(tag);else {mc.setScreen(new com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen(tag));NbtTransfer.sendToServer(com.ksorgh.yblknpc.data.NpcTransfer.REQUEST,new net.minecraft.nbt.CompoundTag());}});
         com.ksorgh.yblknpc.client.model.ClientModels.setListener(new com.ksorgh.yblknpc.client.model.ClientModels.Listener() {
@@ -99,6 +101,7 @@ public final class ClientNetworkHandlers {
         NbtTransfer.registerClient(NpcTemplates.CHANNEL_CLONER_OPEN, tag -> Minecraft.getInstance().setScreen(new TemplateBrowserScreen(tag)));
         NbtTransfer.registerClient(NpcTemplates.CHANNEL_CLONER_SAVE, tag -> Minecraft.getInstance().setScreen(new TemplateSaveScreen(tag)));
         NbtTransfer.registerClient(NpcSpawnerBlock.CHANNEL_OPEN, tag -> Minecraft.getInstance().setScreen(new SpawnerScreen(tag)));
+        com.ksorgh.yblknpc.network.NbtTransfer.registerClient(com.ksorgh.yblknpc.role.PortOffice.CHANNEL,com.ksorgh.yblknpc.client.gui.screen.PortScreen::open);
         NbtTransfer.registerClient(SpawnRules.CHANNEL_RULES, tag -> Minecraft.getInstance().setScreen(new SpawnRulesScreen(tag)));
         SpeechPacket.setClientHandler(ClientSpeech::onSpeech);
         CustomSoundPacket.setClientHandler(ClientSounds::onPacket);

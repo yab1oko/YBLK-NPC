@@ -29,6 +29,7 @@ public final class DialogTree {
     /** Language of the base texts; players with another language see translations where there are some. */
     public String language = "en_us";
     public Display display = Display.MODEL;
+    public final DialogStyle style = new DialogStyle();
     /** Image id ({@code file:<name>} or a resource id) for {@link Display#IMAGE}. */
     public String image = "";
     public final Map<String, Node> nodes = new LinkedHashMap<>();
@@ -236,6 +237,7 @@ public final class DialogTree {
         tag.putString("Title", title);
         tag.putString("Start", start);
         tag.putString("Language", language);
+        tag.put("Style", style.toTag());
         NbtUtil.putEnum(tag, "Display", display == Display.INHERIT ? Display.MODEL : display);
         tag.putString("Image", image);
         ListTag list = new ListTag();
@@ -254,6 +256,7 @@ public final class DialogTree {
     public static DialogTree load(CompoundTag tag) {
         DialogTree tree = new DialogTree(NbtUtil.getString(tag, "Id", "dialog", 64), NbtUtil.getString(tag, "Title", "", 96));
         tree.start = NbtUtil.getString(tag, "Start", "", 48);
+        tree.style.load(tag.getCompound("Style"));
         tree.display = NbtUtil.getEnum(tag, "Display", Display.MODEL);
         if (tree.display == Display.INHERIT) {
             tree.display = Display.MODEL;

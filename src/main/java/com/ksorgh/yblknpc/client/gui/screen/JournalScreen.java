@@ -168,7 +168,9 @@ public class JournalScreen extends UiScreen {
         panel.add(new UiLabel(Component.literal(quest.displayTitle())).color(Theme.WARNING)).setBounds(dx, top + 2, dw, 10);
         QuestState state = ClientQuests.state(quest.id);
         String giver = ClientQuests.giver(quest.id);
-        Component status = state == QuestState.READY && !giver.isEmpty() ? Lang.gui("quest.log.return_to", giver) : stateName(state);
+        Component status = state != QuestState.READY ? stateName(state)
+                : quest.turnIn() == Quest.TurnIn.NPC && quest.recipient.isBlank() && !giver.isEmpty()
+                    ? Lang.gui("quest.return.named", giver) : quest.returnLabel();
         panel.add(new UiLabel(status).color(state == QuestState.READY ? Theme.SUCCESS : Theme.TEXT_MUTED)).setBounds(dx, top + 14, dw, 10);
         int detailsTop = top + 28;
         if (!giver.isEmpty()) {
@@ -184,7 +186,7 @@ public class JournalScreen extends UiScreen {
 
         if (open) {
             int bw = (dw - 4) / 2;
-            if(state==QuestState.READY&&quest.choiceCount>0){panel.add(new UiButton(Lang.gui("quest_rewards.choose"),()->{var request=new CompoundTag();request.putString("Quest",quest.id);NbtTransfer.sendToServer(com.ksorgh.yblknpc.quest.QuestRewardChoices.REQUEST,request);}).style(UiButton.Style.PRIMARY)).setBounds(dx,buttonsY-Theme.CONTROL_HEIGHT-4,dw,Theme.CONTROL_HEIGHT);body.setBounds(dx-4,detailsTop,dw+4,buttonsY-Theme.CONTROL_HEIGHT-10-detailsTop);}
+            if(state==QuestState.READY&&quest.choiceCount>0&&!quest.boardOnly()&&quest.recipient.isBlank()){panel.add(new UiButton(Lang.gui("quest_rewards.choose"),()->{var request=new CompoundTag();request.putString("Quest",quest.id);NbtTransfer.sendToServer(com.ksorgh.yblknpc.quest.QuestRewardChoices.REQUEST,request);}).style(UiButton.Style.PRIMARY)).setBounds(dx,buttonsY-Theme.CONTROL_HEIGHT-4,dw,Theme.CONTROL_HEIGHT);body.setBounds(dx-4,detailsTop,dw+4,buttonsY-Theme.CONTROL_HEIGHT-10-detailsTop);}
             boolean tracked = quest.id.equals(ClientFactions.player().trackedQuest());
             panel.add(new UiButton(Lang.gui(tracked ? "quest.log.untrack" : "quest.log.track"), () -> {
                 CompoundTag tag = new CompoundTag();

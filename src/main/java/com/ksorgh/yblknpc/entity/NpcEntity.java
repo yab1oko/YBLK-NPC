@@ -127,6 +127,18 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<String> DATA_FACTION =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Long> AUTO_MOTION =
+            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.LONG);
+    private final com.ksorgh.yblknpc.script.RoutinePlayer routine = new com.ksorgh.yblknpc.script.RoutinePlayer();
+
+    public long automaticMotion() { return entityData.get(AUTO_MOTION); }
+
+    public void interruptMotion(int ticks) {
+        if (level().isClientSide) return;
+        routine.interrupt(level().getGameTime() + ticks);
+        entityData.set(AUTO_MOTION, 0L);
+    }
+
     private static final EntityDataAccessor<Integer> DATA_GESTURE =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.INT);
     /** Worn curios, for drawing them on clients. */
@@ -288,6 +300,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
         entityData.define(DATA_IMMOVABLE, false);
         entityData.define(DATA_APPEARANCE, new CompoundTag());
         entityData.define(DATA_FACTION, Faction.NEUTRAL);
+        entityData.define(AUTO_MOTION, 0L);
         entityData.define(DATA_GESTURE, 0);
         entityData.define(DATA_CURIOS, new CompoundTag());
         entityData.define(DATA_MOB_ATTACK, new CompoundTag());
@@ -384,6 +397,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
 
     /** Plays a gesture on all clients (the counter makes the same gesture twice in a row play again). */
     public void playGesture(NpcGesture gesture, int ticks) {
+        interruptMotion(gesture == NpcGesture.NONE ? 0 : ticks);
         int counter = ((entityData.get(DATA_GESTURE) >>> 24) + 1) & 0xFF;
         entityData.set(DATA_GESTURE, counter << 24 | gesture.ordinal() << 16 | Math.max(1, Math.min(0xFFFF, ticks)));
     }
@@ -414,6 +428,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
                 || !appearance.importedModel.equals(data.importedModel) || !appearance.entityNbt.equals(data.entityNbt)
                 || !appearance.animations.attacks.toTag().equals(data.animations.attacks.toTag()))) attackSequence.reset();
         appearance = data.copy();
+        if (!level().isClientSide) routine.reset();
         if (!level().isClientSide) {
             if(com.ksorgh.yblknpc.compat.CompatHooks.isLoaded(com.ksorgh.yblknpc.compat.CompatHooks.GECKOLIB))
                 com.ksorgh.yblknpc.compat.geckolib.GeckoServerProfiles.capture(this,appearance);
@@ -577,6 +592,7 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
 
     /** Give a briefly lost combat target time to be reacquired before walking in the opposite direction. */
     public boolean canResumeRoutineMovement() {
+        if (com.ksorgh.yblknpc.role.ShipOrders.aboard(this)) return false;
         return !combat.enabled || getTarget() == null && (hire != null || tickCount >= resumeRoutineAt);
     }
 
@@ -755,6 +771,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     }
 
     public void setHire(@Nullable HireState state) {
+        if (state == null && hire != null && !level().isClientSide)
+            com.ksorgh.yblknpc.role.ShipOrders.dismissed(this);
         if (state == null && hire != null && level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
             com.ksorgh.yblknpc.role.Recruiter.release(serverLevel, getUUID());
         hire = state;
@@ -1175,13 +1193,24 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     }
 
     @Override
+    public void rideTick() {
+        super.rideTick();
+        com.ksorgh.yblknpc.role.ShipOrders.seatedPose(this);
+    }
+
+    @Override
     public void aiStep() {
+        if (!level().isClientSide && hire != null) com.ksorgh.yblknpc.role.ShipOrders.tick(this);
         // Only Monster does this by default; without it swing() never shows the arm swing.
         updateSwingTime();
         if (level().isClientSide) {
             clientTicker.accept(this);
         }
         super.aiStep();
+        if (!level().isClientSide) {
+            long next = routine.tick(this);
+            if (next != automaticMotion()) entityData.set(AUTO_MOTION, next);
+        }
         if (!level().isClientSide) {
             LivingEntity target = getTarget();
             entityData.set(DATA_VISUAL_TARGET, target != null && target.isAlive() ? target.getId() : -1);
@@ -1274,6 +1303,8 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
+            if (reason.shouldDestroy() && hire != null && hire.captainShip != null)
+                com.ksorgh.yblknpc.role.ShipOrders.dismissed(this);
             if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
                 com.ksorgh.yblknpc.role.Recruiter.release(serverLevel, getUUID());
             boss.close();
@@ -1304,6 +1335,13 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         float incoming = amount, healthBefore = getHealth(), absorptionBefore = getAbsorptionAmount();
+        // Assigned deck posts have cover against splash. A crew member fighting on foot has none.
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
+                && com.ksorgh.yblknpc.role.ShipOrders.aboard(this)
+                && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType())
+                    .toString().equals("yblk_ships:cannonball")) {
+            amount=Math.min(amount*.55F, getMaxHealth()*.32F);
+        }
         // The first matching rule wins, so specific types can be listed above broad tags.
         for (StatsData.Resistance resistance : resistances) {
             if (resistance.matches(source)) {
@@ -1315,7 +1353,11 @@ public class NpcEntity extends PathfinderMob implements CrossbowAttackMob {
             recordDamage(source, incoming, healthBefore, absorptionBefore);
             return false;
         }
+        boolean cooldown = invulnerableTime > 10 && amount <= lastHurt;
         boolean result = super.hurt(source, amount);
+        if (!result && amount > 0 && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow) {
+            com.ksorgh.yblknpc.ai.combat.ranged.ArrowContact.rejected(this, source, cooldown);
+        }
         recordDamage(source, incoming, healthBefore, absorptionBefore);
         return result;
     }

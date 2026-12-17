@@ -132,24 +132,35 @@ public class DialogEditorScreen extends UiScreen {
         }
     }
 
+    private void appearance(boolean preview) {
+        ui.setFocused(null);
+        var current = selectedNode == null ? null : tree.node(selectedNode);
+        minecraft.setScreen(new DialogStyleScreen(this, tree, current, editLanguage, this::markDirty,
+                parent instanceof com.ksorgh.yblknpc.client.gui.editor.NpcEditorScreen editor ? editor.modelPreview() : null,
+                preview));
+    }
+
     private void markDirty() {
         dirty = true;
     }
 
     @Override
     protected void build() {
+        open = this;
         int w = width - 12;
         int h = height - 12;
         int px = 6;
         int py = 6;
         // On narrow screens the toolbar takes two rows instead of the title row.
-        boolean narrow = w < 640;
+        boolean narrow = w < 780;
         UiPanel panel = ui.root().add(narrow ? new UiPanel() : new UiPanel().title(title));
         panel.setBounds(px, py, w, h);
 
         int barY = py + 3;
         int bx = px + w - 6;
         bx = toolbarButton(panel, bx, barY, "dialog_editor.save", UiButton.Style.PRIMARY, this::save, tree != null);
+        bx = toolbarButton(panel, bx, barY, "dialog_style.title", UiButton.Style.SECONDARY,
+                () -> appearance(false), tree != null);
         UiButton advancedButton = new UiButton(Lang.gui("dialog_editor.advanced"), () -> {
             advanced = !advanced;
             rebuild();
@@ -202,7 +213,7 @@ public class DialogEditorScreen extends UiScreen {
                 selectedNode = tree.startNode() != null ? tree.startNode().id : tree.nodes.keySet().iterator().next();
             }
             new DialogSimpleEditor(tree, () -> editLanguage, () -> selectedNode, id -> selectedNode = id, this::markDirty, this::rebuild,
-                    this::languagePicker).build(panel, px + 6, top, w - 12, bodyHeight);
+                    this::languagePicker, () -> appearance(true)).build(panel, px + 6, top, w - 12, bodyHeight);
             return;
         }
         panel.add(new Canvas()).setBounds(px + 6, top, canvasWidth, bodyHeight);

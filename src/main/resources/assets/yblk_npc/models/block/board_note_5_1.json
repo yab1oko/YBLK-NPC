@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "yblk_npc:block/notice/slats",
+    "bounty_board": "yblk_npc:block/notice/bounty_board",
+    "dark": "yblk_npc:block/notice/dark",
+    "iron_edge": "yblk_npc:block/notice/iron_edge",
+    "light": "yblk_npc:block/notice/light",
+    "paper_edge": "yblk_npc:block/notice/paper_edge",
+    "steel": "yblk_npc:block/notice/steel"
+  },
+  "elements": [
+    {"from": [1.65, 2.22, 5.4], "to": [8.65, 3.22, 5.43], "faces": {"north": {"uv": [0, 0, 7, 1], "texture": "#dark"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [1.5, 2.5, 5.04], "to": [8.5, 3.5, 5.18], "faces": {"north": {"uv": [1, 0, 8, 1], "texture": "#bounty_board"}, "south": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [1.65, -7.78, 5.4], "to": [8.65, -6.78, 5.43], "faces": {"north": {"uv": [0, 0, 7, 1], "texture": "#dark"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [1.5, -7.5, 5.04], "to": [8.5, -6.5, 5.18], "faces": {"north": {"uv": [1, 10, 8, 11], "texture": "#bounty_board"}, "south": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 7, 1], "texture": "#paper_edge"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [0.65, -6.78, 5.4], "to": [9.65, 2.22, 5.43], "faces": {"north": {"uv": [0, 0, 9, 9], "texture": "#dark"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [0.5, -6.5, 5.04], "to": [9.5, 2.5, 5.18], "faces": {"north": {"uv": [0, 1, 9, 10], "texture": "#bounty_board"}, "south": {"uv": [0, 0, 9, 9], "texture": "#paper_edge"}, "east": {"uv": [0, 0, 1, 9], "texture": "#paper_edge"}, "west": {"uv": [0, 0, 1, 9], "texture": "#paper_edge"}, "up": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}, "down": {"uv": [0, 0, 9, 1], "texture": "#paper_edge"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [4.505, 2.1932, 4.54], "to": [5.495, 3.1832, 5.08], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "south": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "east": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "west": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "up": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}, "down": {"uv": [0, 0, 1, 1], "texture": "#iron_edge"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [4.5842, 2.4209, 4.41], "to": [5.3564, 3.1733, 4.55], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "south": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "east": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "west": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "up": {"uv": [0, 0, 1, 1], "texture": "#steel"}, "down": {"uv": [0, 0, 1, 1], "texture": "#steel"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}},
+    {"from": [4.7228, 2.8169, 4.34], "to": [5.297, 3.0941, 4.42], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#light"}}, "rotation": {"axis": "z", "angle": 22.5, "origin": [5, -2, 5.04]}}
+  ]
+}

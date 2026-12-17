@@ -28,6 +28,12 @@ public final class ModItems {
     public static final RegistryObject<BlockItem> NPC_SPAWNER = ITEMS.register("npc_spawner",
             () -> new BlockItem(ModBlocks.NPC_SPAWNER.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> QUEST_NOTE=ITEMS.register("quest_note",com.ksorgh.yblknpc.role.QuestNoteItem::new);
+    public static final RegistryObject<BlockItem> BOARD=ITEMS.register("notice_board",
+            ()->new BlockItem(ModBlocks.BOARD.get(),new Item.Properties()));
+    public static final RegistryObject<BlockItem> MARKER=ITEMS.register("route_marker",
+            ()->new BlockItem(ModBlocks.MARKER.get(),new Item.Properties()));
+
     private ModItems() {
     }
 }

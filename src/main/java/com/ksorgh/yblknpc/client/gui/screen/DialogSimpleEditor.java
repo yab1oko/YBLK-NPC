@@ -75,9 +75,11 @@ final class DialogSimpleEditor {
     private final Runnable dirty;
     private final Runnable rebuild;
     private final Consumer<UiForm> header;
+    private final Runnable preview;
 
     DialogSimpleEditor(DialogTree tree, Supplier<String> language, Supplier<String> selected, Consumer<String> select, Runnable dirty,
-                       Runnable rebuild, Consumer<UiForm> header) {
+                       Runnable rebuild, Consumer<UiForm> header, Runnable preview) {
+        this.preview = preview;
         this.header = header;
         this.tree = tree;
         this.language = language;
@@ -480,6 +482,7 @@ final class DialogSimpleEditor {
         }
 
         form.section("preview");
+        form.full(new UiButton(Lang.gui("dialog_style.preview"), preview), Theme.CONTROL_HEIGHT);
         form.full(new Preview(node), 110);
         form.hint(form.label("advanced.hint"));
     }

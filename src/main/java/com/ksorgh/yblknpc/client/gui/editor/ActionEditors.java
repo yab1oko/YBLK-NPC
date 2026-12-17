@@ -147,6 +147,15 @@ public final class ActionEditors {
      */
     public static int params(UiContainer target, CompoundTag entry, List<Param> params, int x, int y, int width, Runnable changed) {
         UiForm own = new UiForm(target, "param", x, y, width).onChange(changed);
+        if (com.ksorgh.yblknpc.script.MotionClip.ACTION.equals(entry.getString("Type"))) {
+            var clip = com.ksorgh.yblknpc.script.MotionClip.read(entry.getCompound("Motion"));
+            var actor = entry.getBoolean("Player") ? Lang.gui("motion.player") : Component.literal("NPC");
+            var label = Lang.gui("motion.edit").append("   ·   ").append(actor).append(" / ").append(Lang.gui("motion." + clip.name));
+            own.full(new UiButton(label, () -> {
+                var client = net.minecraft.client.Minecraft.getInstance();
+                client.setScreen(new com.ksorgh.yblknpc.client.gui.screen.AnimatorScreen(client.screen, entry, changed));
+            }), Theme.CONTROL_HEIGHT);
+        }
         for (Param param : params) {
             if (param.labelKey() != null) {
                 UiForm addon = new UiForm(target, "param", x, own.y(), width).keys("").onChange(changed);

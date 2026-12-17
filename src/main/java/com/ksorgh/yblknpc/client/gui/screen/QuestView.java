@@ -19,6 +19,7 @@ final class QuestView {
 
     /** Adds the quest's details below {@code y}; returns the y after them. */
     static int build(UiContainer target, Quest quest, @Nullable int[] progress, int x, int y, int width) {
+        y = wrapped(target, quest.returnLabel(), Theme.WARNING, x, y, width) + 5;
         if (!quest.description.isBlank()) {
             y = wrapped(target, Component.literal(quest.description.replace("\\n", "\n")), Theme.TEXT, x, y, width) + 6;
         }

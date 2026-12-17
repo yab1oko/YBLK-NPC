@@ -16,6 +16,116 @@ import com.ksorgh.yblknpc.fabric.FabricNpcRegistry;
 import net.minecraft.world.level.block.Blocks;
 
 public final class FabricRouteTests implements FabricGameTest {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void combatReturnToPost(GameTestHelper h) {
+        h.setBlock(2, 1, 2, Blocks.STONE);
+        var npc = h.spawn(FabricNpcRegistry.NPC, 2, 2, 2);
+        var enemy = h.spawn(EntityType.COW, 2, 2, 3);
+        enemy.setNoAi(true);
+        var post = npc.blockPosition().west();
+        var settings = npc.behavior().copy();
+        settings.movement = BehaviorData.Movement.STAND;
+        settings.home = post;
+        npc.setBehavior(settings);
+        npc.combat().returnToPost = true;
+        npc.setTarget(enemy);
+        npc.setTarget(null);
+        h.assertTrue(post.equals(npc.behavior().home), "Combat changed the assigned post");
+        npc.combat().returnToPost = false;
+        npc.setTarget(enemy);
+        npc.setTarget(null);
+        h.assertTrue(npc.blockPosition().equals(npc.behavior().home), "NPC ignored stay after combat");
+        h.assertTrue(!npc.canResumeRoutineMovement(), "NPC reversed immediately after losing its target");
+        h.runAtTickTime(10, () -> {
+            h.assertTrue(npc.canResumeRoutineMovement(), "NPC remained in combat after losing its target");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void fixedLookAndReenable(GameTestHelper h) {
+        h.setBlock(2, 1, 2, Blocks.STONE);
+        var npc = h.spawn(FabricNpcRegistry.NPC, 2, 2, 2);
+        var behavior = npc.behavior().copy();
+        behavior.aiDisabled = true;
+        behavior.lookYaw = -72;
+        behavior.lookPitch = 31;
+        npc.setBehavior(behavior);
+        h.runAtTickTime(5, () -> {
+            h.assertTrue(npc.goals().getAvailableGoals().isEmpty(), "AI off retained goals");
+            h.assertTrue(Math.abs(npc.getYHeadRot() + 72) < .01 && Math.abs(npc.getXRot() - 31) < .01,
+                    "Fixed gaze changed");
+            behavior.aiDisabled = false;
+            behavior.lookAtPlayers = false;
+            npc.setBehavior(behavior);
+            h.assertTrue(!npc.goals().getAvailableGoals().isEmpty(), "AI did not resume");
+            h.assertTrue(npc.goals().getAvailableGoals().stream().noneMatch(g ->
+                    g.getGoal() instanceof net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
+                    || g.getGoal() instanceof com.ksorgh.yblknpc.dialog.DialogLookGoal), "Look toggle ignored");
+            behavior.lookAtPlayers = true;
+            npc.setBehavior(behavior);
+            h.assertTrue(npc.goals().getAvailableGoals().stream().anyMatch(g ->
+                    g.getGoal() instanceof com.ksorgh.yblknpc.dialog.DialogLookGoal), "Dialog gaze missing");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void modelEyesAndFlight(GameTestHelper h) {
+        var npc = h.spawn(FabricNpcRegistry.NPC, 2, 2, 2);
+        var look = npc.appearance().copy();
+        look.mob.enabled = true;
+        look.mob.height = 1.6f;
+        look.mob.eyeHeight = .65f;
+        look.scale = 1.5f;
+        look.mob.flying = true;
+        npc.setAppearance(look);
+        h.assertTrue(Math.abs(npc.getEyeHeight() - .975f) < .001, "Model ignored custom eye height");
+        float hp = npc.getHealth();
+        npc.causeFallDamage(9, 1, npc.damageSources().fall());
+        h.assertTrue(npc.getHealth() == hp, "Flying NPC took fall damage");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void pickupFilterAndReload(GameTestHelper h) {
+        h.setBlock(2, 1, 2, Blocks.STONE);
+        var npc = h.spawn(FabricNpcRegistry.NPC, 2, 2, 2);
+        var settings = npc.inventorySettings().copy();
+        settings.pickupItems = true;
+        settings.filters.add("minecraft:diamond");
+        settings.filterMode = com.ksorgh.yblknpc.data.InventoryData.FilterMode.WHITELIST;
+        npc.setInventorySettings(settings);
+        var copy = FabricNpcRegistry.NPC.create(h.getLevel());
+        copy.load(npc.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        h.assertTrue(copy.canPickUpLoot() && copy.wantsToPickUp(new ItemStack(Items.DIAMOND))
+                && !copy.wantsToPickUp(new ItemStack(Items.IRON_SWORD)), "Pickup filter lost on reload");
+        var gem = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), npc.getX(), npc.getY(), npc.getZ(),
+                new ItemStack(Items.DIAMOND, 3));
+        gem.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        gem.setNoPickUpDelay();
+        h.getLevel().addFreshEntity(gem);
+        h.succeedWhen(() -> h.assertTrue(gem.isRemoved() && npc.inventory().countItem(Items.DIAMOND) == 3,
+                "Picked up items missing or duplicated"));
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 80)
+    public void eatingRestoresHandAndHealth(GameTestHelper h) {
+        h.setBlock(2, 1, 2, Blocks.STONE);
+        var npc = h.spawn(FabricNpcRegistry.NPC, 2, 2, 2);
+        npc.setHealth(6);
+        npc.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        npc.inventory().setItem(0, new ItemStack(Items.BREAD));
+        h.assertTrue(npc.itemUser().consumeFromInventory(0), "Cannot start eating");
+        h.succeedWhen(() -> h.assertTrue(!npc.itemUser().isConsuming() && npc.getMainHandItem().is(Items.IRON_SWORD)
+                && npc.inventory().getItem(0).isEmpty() && npc.getHealth() == 11, "Food healing or hand restore failed"));
+    }
+
+    @GameTest(template="yblk_npc:r4")
+    public void boardInteractions(GameTestHelper h) {
+        com.ksorgh.yblknpc.role.BoardChecks.run(h);
+    }
+
     @GameTest(template = "yblk_npc:r4", timeoutTicks = 320)
     public void swordChase(GameTestHelper h) {
         for (int x=0; x<23; x++) for (int z=0; z<5; z++) h.setBlock(x,1,z,Blocks.STONE);
@@ -129,6 +239,7 @@ public final class FabricRouteTests implements FabricGameTest {
     public void questAndScript(GameTestHelper h) {
         var player = net.fabricmc.fabric.api.entity.FakePlayer.get(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"QuestQA"));
         var npc = h.spawn(FabricNpcRegistry.NPC,2,2,1);
+        player.moveTo(npc.position());
         var quest = new com.ksorgh.yblknpc.quest.Quest("qa_kill");
         var objective = new com.ksorgh.yblknpc.quest.Quest.Objective();
         objective.target = "minecraft:cow";

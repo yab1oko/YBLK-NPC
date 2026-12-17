@@ -43,6 +43,8 @@ public final class YblkNpc implements ModInitializer {
         com.ksorgh.yblknpc.role.RoleService.init();
         com.ksorgh.yblknpc.dialog.DialogManager.init();
         com.ksorgh.yblknpc.dialog.DialogService.init();
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> com.ksorgh.yblknpc.dialog.DialogService.forget(handler.player.getUUID()));
         com.ksorgh.yblknpc.script.ScriptLibrary.init();
         com.ksorgh.yblknpc.quest.QuestManager.init();
         com.ksorgh.yblknpc.quest.QuestService.init();

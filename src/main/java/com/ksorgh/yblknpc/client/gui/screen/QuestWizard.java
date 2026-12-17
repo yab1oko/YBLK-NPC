@@ -175,10 +175,12 @@ final class QuestWizard {
                     quest.description = value;
                     descriptionEdited = true;
                 }).maxLength(4096);
+                UiForm destination = new UiForm(panel, "quest_editor", x, form.y(), width);
+                destination.choice("turn_in", Quest.TurnIn.class, quest::turnIn, quest::setTurnIn);
                 // As tall as fits above the buttons.
-                int previewHeight = Math.min(90, y + height - Theme.CONTROL_HEIGHT - 6 - form.y());
+                int previewHeight = Math.min(90, y + height - Theme.CONTROL_HEIGHT - 6 - destination.y());
                 if (previewHeight >= 30) {
-                    form.full(new QuestEditorScreen.Preview(quest), previewHeight);
+                    destination.full(new QuestEditorScreen.Preview(quest), previewHeight);
                 }
             }
         }

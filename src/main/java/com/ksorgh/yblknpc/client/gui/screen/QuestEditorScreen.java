@@ -161,6 +161,7 @@ public class QuestEditorScreen extends UiScreen {
         form.text("quest_title", () -> q.title, value -> q.title = value).maxLength(96);
         form.text("description", () -> q.description, value -> q.description = value).maxLength(4096);
 
+        turnInControls(form, q);
         form.section("objectives");
         if (q.objectives.isEmpty()) {
             form.hint(form.label("objectives.empty"));
@@ -217,6 +218,17 @@ public class QuestEditorScreen extends UiScreen {
         form.gap(3*(UiItemSlot.SIZE+3)+3);
     }
 
+    private void turnInControls(UiForm form, Quest q) {
+        form.choice("turn_in", Quest.TurnIn.class, q::turnIn, value -> {
+            q.setTurnIn(value);
+            rebuildKeepingScroll();
+        });
+        if (q.turnIn() == Quest.TurnIn.NPC) {
+            form.text("recipient", () -> q.recipient, value -> q.recipient = value).maxLength(64);
+            form.hint(form.label("recipient_hint"));
+        }
+    }
+
     private void buildForm(UiScrollPanel target, Quest q, int x, int y, int width) {
         if (!advanced) {
             buildSimpleForm(target, q, x, y, width);
@@ -233,7 +245,7 @@ public class QuestEditorScreen extends UiScreen {
         form.hint(form.label("texts.hint"));
 
         form.section("flow");
-        form.toggle("auto_complete", () -> q.autoComplete, value -> q.autoComplete = value);
+        turnInControls(form, q);
         form.toggle("abandonable", () -> q.abandonable, value -> q.abandonable = value);
         form.choice("repeat", Quest.Repeat.class, () -> q.repeat, value -> {
             q.repeat = value;

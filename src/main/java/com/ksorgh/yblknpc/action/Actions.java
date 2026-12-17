@@ -45,6 +45,8 @@ public final class Actions {
                 NpcSpeech.say(ctx.npc(), Component.literal(Placeholders.apply(cfg.getString("Text"), ctx)));
             }
         }));
+        register(ActionType.of(com.ksorgh.yblknpc.script.MotionClip.ACTION, List.of(),
+                com.ksorgh.yblknpc.script.MotionClip::play));
         register(ActionType.of("message", List.of(Param.text("Text", "")), (cfg, ctx) -> {
             if (ctx.player() != null) {
                 ctx.player().sendSystemMessage(Component.literal(Placeholders.apply(cfg.getString("Text"), ctx)));

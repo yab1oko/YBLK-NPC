@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yblk_npc:block/notice/letter"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "yblk_npc:item/quest_note_wide"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "yblk_npc:item/quest_note_map"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "yblk_npc:item/quest_note_scrap"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "yblk_npc:item/quest_note_bounty"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "yblk_npc:item/quest_note_scroll"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "yblk_npc:item/quest_note_ticket"
+    }
+  ]
+}

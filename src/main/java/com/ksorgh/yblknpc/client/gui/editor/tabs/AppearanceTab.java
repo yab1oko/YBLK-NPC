@@ -82,6 +82,10 @@ public final class AppearanceTab extends EditorTab {
         } else if (data.model == AppearanceData.Model.IMPORTED) {
             ModelSettingsEditor.imported(editor, form, data);
         } else {
+            form.full(new UiButton(Lang.gui("routine.title"), () ->
+                    net.minecraft.client.Minecraft.getInstance().setScreen(
+                            new com.ksorgh.yblknpc.client.gui.screen.RoutineScreen(editor, data))),
+                    Theme.CONTROL_HEIGHT).tooltip(Lang.gui("routine.title"), Lang.gui("routine.hint"));
             buildSkin(editor, content, form, data, changedShape);
         }
         if (data.model == AppearanceData.Model.ENTITY || data.model == AppearanceData.Model.IMPORTED) {
@@ -233,7 +237,8 @@ public final class AppearanceTab extends EditorTab {
     private static void buildPose(NpcEditorScreen editor, UiContainer content, UiForm form, AppearanceData data, Runnable changedShape) {
         form.section("pose");
         form.choice("pose", AppearanceData.Pose.class, () -> data.pose, value -> data.pose = value);
-        form.choice("idle", AppearanceData.IdleAnimation.class, () -> data.idle, value -> data.idle = value);
+        if (data.routine.idleEnabled()) form.hint(Lang.gui("routine.override"));
+        else form.choice("idle", AppearanceData.IdleAnimation.class, () -> data.idle, value -> data.idle = value);
         form.toggle("custom_pose", () -> data.customPose, value -> {
             data.customPose = value;
             changedShape.run();

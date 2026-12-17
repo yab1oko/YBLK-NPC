@@ -1,6 +1,11 @@
 package com.ksorgh.yblknpc.quest;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.world.item.Item;
+import com.ksorgh.yblknpc.config.ServerConfig;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -201,6 +206,7 @@ public final class QuestService {
             return false;
         }
         CompoundTag entry = entry(player, quest.id);
+        QuestRewardChoices.invalidate(player, quest.id);
         entry.putString("State", QuestState.ACTIVE.id());
         entry.putIntArray("Progress", new int[quest.objectives.size()]);
         entry.putString("Giver", npc != null ? npc.getName().getString() : "");
@@ -230,10 +236,12 @@ public final class QuestService {
         }
         int[] progress = progress(entry, quest);
         boolean changed = false;
+        Map<Item, Integer> reserved = null;
         for (int i = 0; i < quest.objectives.size(); i++) {
             Quest.Objective objective = quest.objectives.get(i);
             if (objective.type == Quest.ObjectiveType.ITEM) {
-                int count = Math.min(objective.required(), countItems(player, objective.item));
+                if (reserved == null) reserved = new IdentityHashMap<>(2);
+                int count = itemProgress(player, objective, reserved);
                 changed |= count != progress[i];
                 progress[i] = count;
             }
@@ -250,9 +258,11 @@ public final class QuestService {
             }
             entry.putString("State", QuestState.READY.id());
             PlayerNpcData.get(player).markDirty();
-            String giver = entry.getString("Giver");
-            player.sendSystemMessage((giver.isEmpty() ? Lang.msg("quest.ready", quest.displayTitle())
-                    : Lang.msg("quest.ready_return", quest.displayTitle(), giver)).withStyle(ChatFormatting.GREEN));
+            String giver = !quest.recipient.isBlank() ? quest.recipient : entry.getString("Giver");
+            var message = quest.boardOnly() ? Lang.msg("quest.ready_board",quest.displayTitle())
+                    : giver.isEmpty() ? Lang.msg("quest.ready",quest.displayTitle())
+                    : Lang.msg("quest.ready_at",quest.displayTitle(),giver);
+            player.sendSystemMessage(message.withStyle(ChatFormatting.GREEN));
             player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.2F);
         } else if (!done && state == QuestState.READY) {
             entry.putString("State", QuestState.ACTIVE.id());
@@ -263,14 +273,46 @@ public final class QuestService {
     /** Hands a ready quest in; false if it is not ready or the items to deliver are missing. */
     public static boolean turnIn(ServerPlayer player, String id, @Nullable NpcEntity npc) {
         Quest quest = QuestManager.get(player.server).quest(id);
-        if (quest == null) {
-            return false;
-        }
+        if (quest == null || !canReceive(player, quest, npc)) return false;
         refresh(player, quest);
-        if (state(player, id) != QuestState.READY) {
-            return false;
-        }
+        if (state(player, id) != QuestState.READY) return false;
         finish(player, quest, npc);
+        return true;
+    }
+
+    /** The operator command may replace a physical recipient. It never skips objectives or payment. */
+    public static boolean turnInFromCommand(CommandSourceStack source, ServerPlayer player, Quest quest) {
+        if (source.getServer() != player.server || !source.hasPermission(ServerConfig.EDIT_PERMISSION_LEVEL.get())) return false;
+        int previous = completions(player, quest.id);
+        refresh(player, quest);
+        if (completions(player, quest.id) > previous) return true;
+        if (state(player, quest.id) != QuestState.READY) return false;
+        if (quest.choiceCount > 0) {
+            QuestRewardChoices.offerFromCommand(player, quest);
+            return true;
+        }
+        finish(player, quest, null);
+        return completions(player, quest.id) > previous;
+    }
+
+    static boolean canReceive(ServerPlayer player, Quest q, @Nullable NpcEntity npc) {
+        if (q.autoComplete) return true;
+        if (q.boardOnly() || npc == null || !npc.isAlive() || player.isSpectator() || !player.isAlive()
+                || player.level() != npc.level() || npc.distanceToSqr(player) > 64) return false;
+        if (!q.recipient.isBlank()) return q.recipient.trim().equalsIgnoreCase(npc.getName().getString());
+        var progress = PlayerNpcData.get(player).quests().getCompound(q.id);
+        return progress.hasUUID("GiverId") ? npc.getUUID().equals(progress.getUUID("GiverId"))
+                : npc.questLink().quests.contains(q.id);
+    }
+
+    public static boolean turnInAtBoard(ServerPlayer player, String id, net.minecraft.core.BlockPos board) {
+        Quest quest = QuestManager.get(player.server).quest(id);
+        if (quest == null || !quest.boardOnly()
+                || !com.ksorgh.yblknpc.role.PortOffice.valid(player, board)) return false;
+        refresh(player, quest);
+        if (state(player, id) != QuestState.READY) return false;
+        if (quest.choiceCount > 0) QuestRewardChoices.offerAtBoard(player, quest, board);
+        else finish(player, quest, null);
         return true;
     }
 
@@ -280,6 +322,11 @@ public final class QuestService {
     }
 
     public static void claimRewardChoices(ServerPlayer player,Quest quest,@Nullable NpcEntity npc,int[] selected){
+        if (!canReceive(player, quest, npc)) return;
+        grantChoices(player, quest, npc, selected);
+    }
+
+    static void grantChoices(ServerPlayer player,Quest quest,@Nullable NpcEntity npc,int[] selected) {
         if(state(player,quest.id)!=QuestState.READY||selected.length!=quest.choiceCount||java.util.Arrays.stream(selected).distinct().count()!=selected.length)return;
         java.util.ArrayList<ItemStack> items=new java.util.ArrayList<>();for(int index:selected){if(index<0||index>=quest.choiceRewards.size())return;items.add(quest.choiceRewards.get(index).copy());}finishWithChoices(player,quest,npc,items);
     }
@@ -288,9 +335,10 @@ public final class QuestService {
         if (depth >= MAX_DEPTH) {
             return;
         }
+        Map<Item, Integer> reserved = new IdentityHashMap<>(2);
         for (Quest.Objective objective : quest.objectives) {
             if (objective.type == Quest.ObjectiveType.ITEM && objective.consume
-                    && countItems(player, objective.item) < objective.required()) {
+                    && itemProgress(player, objective, reserved) < objective.required()) {
                 player.sendSystemMessage(Lang.msg("quest.missing_items", objective.item.getHoverName(), objective.required())
                         .withStyle(ChatFormatting.RED));
                 return;
@@ -356,6 +404,7 @@ public final class QuestService {
         }
         PlayerNpcData data = PlayerNpcData.get(player);
         CompoundTag entry = entry(player, id);
+        QuestRewardChoices.invalidate(player, id);
         if (entry.getInt("Completions") > 0) {
             entry.putString("State", QuestState.COMPLETED.id());
             entry.remove("Progress");
@@ -374,6 +423,7 @@ public final class QuestService {
     public static void reset(ServerPlayer player, String id) {
         PlayerNpcData data = PlayerNpcData.get(player);
         if (data.quests().contains(id)) {
+            QuestRewardChoices.invalidate(player, id);
             data.quests().remove(id);
             if (data.trackedQuest().equals(id)) {
                 data.setTrackedQuest("");
@@ -430,7 +480,9 @@ public final class QuestService {
         CompoundTag quests = PlayerNpcData.get(player).quests();
         for (String id : quests.getAllKeys()) {
             CompoundTag entry = quests.getCompound(id);
-            if (entry.hasUUID("GiverId") && entry.getUUID("GiverId").equals(npc.getUUID())) {
+            Quest linked = manager.quest(id);
+            if (linked != null && !linked.recipient.isBlank() && linked.recipient.equalsIgnoreCase(npc.getName().getString())
+                    || entry.hasUUID("GiverId") && entry.getUUID("GiverId").equals(npc.getUUID())) {
                 own.add(id);
             }
         }
@@ -546,6 +598,16 @@ public final class QuestService {
 
 
     // ---- items -------------------------------------------------------------------------------------------------
+
+    /** An item can satisfy multiple inspection rows, but can only be handed over once. */
+    private static int itemProgress(ServerPlayer player, Quest.Objective objective, Map<Item, Integer> reserved) {
+        Item key = objective.item.getItem();
+        int used = objective.consume ? reserved.getOrDefault(key, 0) : 0;
+        int available = Math.max(0, countItems(player, objective.item) - used);
+        int matched = Math.min(objective.required(), available);
+        if (objective.consume) reserved.put(key, used + matched);
+        return matched;
+    }
 
     private static int countItems(ServerPlayer player, ItemStack item) {
         if (item.isEmpty()) {

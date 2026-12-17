@@ -85,6 +85,32 @@ public final class Quest {
     public String completionText = "";
     /** Completes by itself when the objectives are done instead of being turned in. */
     public boolean autoComplete;
+    public enum TurnIn { NPC, BOARD, AUTO }
+    // A missing destination in older data follows the original source of the quest.
+    private TurnIn destination;
+    public String recipient = "";
+
+    public TurnIn turnIn() {
+        if (autoComplete) return TurnIn.AUTO;
+        if (destination != null) return destination;
+        return category.equals("board") || category.equals("board_radiant") ? TurnIn.BOARD : TurnIn.NPC;
+    }
+
+    public void setTurnIn(TurnIn value) {
+        autoComplete = value == TurnIn.AUTO;
+        destination = autoComplete ? null : value;
+    }
+
+    public boolean boardOnly() { return turnIn() == TurnIn.BOARD; }
+
+    public net.minecraft.network.chat.Component returnLabel() {
+        return switch (turnIn()) {
+            case BOARD -> com.ksorgh.yblknpc.util.Lang.gui("quest.return.board");
+            case AUTO -> com.ksorgh.yblknpc.util.Lang.gui("quest.return.auto");
+            case NPC -> recipient.isBlank() ? com.ksorgh.yblknpc.util.Lang.gui("quest.return.npc")
+                : com.ksorgh.yblknpc.util.Lang.gui("quest.return.named",recipient);
+        };
+    }
     public boolean abandonable = true;
     public Repeat repeat = Repeat.ONCE;
     /** REPEATABLE: minutes before the quest can be taken again. */
@@ -129,6 +155,8 @@ public final class Quest {
         tag.putString("Description", description);
         tag.putString("CompletionText", completionText);
         tag.putBoolean("AutoComplete", autoComplete);
+        if (destination != null) tag.putString("TurnIn", destination.name());
+        if (!recipient.isBlank()) tag.putString("Recipient", recipient.trim());
         tag.putBoolean("Abandonable", abandonable);
         NbtUtil.putEnum(tag, "Repeat", repeat);
         tag.putInt("CooldownMinutes", cooldownMinutes);
@@ -158,6 +186,11 @@ public final class Quest {
         quest.description = NbtUtil.getString(tag, "Description", "", 4096);
         quest.completionText = NbtUtil.getString(tag, "CompletionText", "", 2048);
         quest.autoComplete = NbtUtil.getBool(tag, "AutoComplete", false);
+        if (!quest.autoComplete) {
+            if ("BOARD".equals(tag.getString("TurnIn"))) quest.setTurnIn(TurnIn.BOARD);
+            if ("NPC".equals(tag.getString("TurnIn"))) quest.setTurnIn(TurnIn.NPC);
+        }
+        quest.recipient = NbtUtil.getString(tag, "Recipient", "", 64).trim();
         quest.abandonable = NbtUtil.getBool(tag, "Abandonable", true);
         quest.repeat = NbtUtil.getEnum(tag, "Repeat", Repeat.ONCE);
         quest.cooldownMinutes = NbtUtil.getInt(tag, "CooldownMinutes", 0, 0, 525600);

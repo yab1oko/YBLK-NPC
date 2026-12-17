@@ -38,6 +38,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.ksorgh.yblknpc.ai.NpcNavigation;
+import com.ksorgh.yblknpc.ai.NpcGoals;
 import com.ksorgh.yblknpc.ai.NpcGroundMoveControl;
 import com.ksorgh.yblknpc.data.StatsData;
 import com.ksorgh.yblknpc.registry.ModAttributes;
@@ -52,6 +53,18 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     private static final EntityDataAccessor<CompoundTag> APPEARANCE =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final List<Consumer<NpcEntity>> CLIENT_TICKERS = new ArrayList<>();
+    private static final EntityDataAccessor<Long> AUTO_MOTION =
+            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.LONG);
+    private final com.ksorgh.yblknpc.script.RoutinePlayer routine = new com.ksorgh.yblknpc.script.RoutinePlayer();
+
+    public long automaticMotion() { return entityData.get(AUTO_MOTION); }
+
+    public void interruptMotion(int ticks) {
+        if (level().isClientSide) return;
+        routine.interrupt(level().getGameTime() + ticks);
+        entityData.set(AUTO_MOTION, 0L);
+    }
+
     private static final EntityDataAccessor<Integer> DATA_GESTURE = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.INT);
     // Client side: the gesture being played.
     private NpcGesture gesture = NpcGesture.NONE;
@@ -60,6 +73,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
 
     /** Plays a gesture on all clients (the counter makes the same gesture twice in a row play again). */
     public void playGesture(NpcGesture gesture, int ticks) {
+        interruptMotion(gesture == NpcGesture.NONE ? 0 : ticks);
         int counter = ((entityData.get(DATA_GESTURE) >>> 24) + 1) & 0xFF;
         entityData.set(DATA_GESTURE, counter << 24 | gesture.ordinal() << 16 | Math.max(1, Math.min(0xFFFF, ticks)));
     }
@@ -91,9 +105,20 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         entityData.set(ATTACK, state);
     }
 
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        com.ksorgh.yblknpc.role.ShipOrders.seatedPose(this);
+    }
+
     @Override public void aiStep() {
         updateSwingTime();
         super.aiStep();
+        if (!level().isClientSide) {
+            long next = routine.tick(this);
+            if (next != automaticMotion()) entityData.set(AUTO_MOTION, next);
+            if (isAlive() && behavior.aiDisabled) holdFixedLook();
+        }
     }
 
     @Override public void swing(net.minecraft.world.InteractionHand hand, boolean broadcast) {
@@ -188,6 +213,8 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     @Override public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) { super.stopSeenByPlayer(player); boss.untrack(player); }
     @Override public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
+            if (reason.shouldDestroy() && hire != null && hire.captainShip != null)
+                com.ksorgh.yblknpc.role.ShipOrders.dismissed(this);
             boss.close();
             if(reason.shouldDestroy()) NpcExtras.removeOwnMount(this);
             if (reason == RemovalReason.KILLED && deathSnapshot != null && !transientNpc)
@@ -235,6 +262,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     public void setFactionData(com.ksorgh.yblknpc.data.FactionData value) {
         faction.load(value.toTag());
         entityData.set(FACTION, faction.faction);
+        rebuildGoals();
     }
     @Override protected net.minecraft.world.InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).getItem() instanceof com.ksorgh.yblknpc.item.NpcTool)
@@ -262,6 +290,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         com.ksorgh.yblknpc.ai.combat.NpcCombatRoles.configure(this);
         rangedState.capDelay(level().getGameTime(), combat.rangedCooldown);
         if (!combat.enabled) setTarget(null);
+        rebuildGoals();
     }
 
     public void setTrades(TradeData data) {
@@ -409,6 +438,41 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         setCanPickUpLoot(inventorySettings.pickupItems);
     }
 
+    @Override
+    protected void completeUsingItem() {
+        ItemStack used = getUseItem().copy();
+        InteractionHand hand = getUsedItemHand();
+        super.completeUsingItem();
+        if (!level().isClientSide) {
+            var food = com.ksorgh.yblknpc.platform.ItemPlatform.food(used, this);
+            if (food != null) {
+                heal(food.getNutrition());
+            }
+            itemUser.onFinishedUsing(hand);
+        }
+    }
+
+    @Override
+    public boolean wantsToPickUp(ItemStack stack) {
+        return inventorySettings.pickupItems && inventorySettings.allows(stack) && inventory.canAddItem(stack);
+    }
+
+    @Override
+    protected void pickUpItem(net.minecraft.world.entity.item.ItemEntity itemEntity) {
+        ItemStack stack = itemEntity.getItem();
+        int before = stack.getCount();
+        ItemStack rest = inventory.add(stack);
+        int taken = before - rest.getCount();
+        if (taken > 0) {
+            onItemPickup(itemEntity);
+            take(itemEntity, taken);
+            stack.shrink(taken);
+            if (stack.isEmpty()) {
+                itemEntity.discard();
+            }
+        }
+    }
+
     public static final String TAG_NPC = "NpcData";
     private final com.ksorgh.yblknpc.data.SpawnData spawn = new com.ksorgh.yblknpc.data.SpawnData();
     public com.ksorgh.yblknpc.data.SpawnData spawnData() { return spawn; }
@@ -422,8 +486,13 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         var previous = behavior.copy();
         behavior.load(value.toTag());
         if (previous.pathMode != behavior.pathMode || !samePoints(previous, behavior) || behavior.movement != BehaviorData.Movement.PATH) path.reset();
-        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(behavior.openDoors);
         getNavigation().stop();
+        if (behavior.aiDisabled && !level().isClientSide) {
+            NpcExtras.removeOwnMount(this);
+            setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
+            holdFixedLook();
+        }
+        rebuildGoals();
     }
     private HireState hire;
     public HireState hire() { return hire; }
@@ -470,7 +539,38 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         return behavior.followDistance;
     }
     public boolean isFrozen() { return behavior.aiDisabled || isImmovable(); }
-    public boolean canResumeRoutineMovement() { return !combat.enabled || getTarget() == null; }
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if(target!=null&&hire!=null&&hire.order==HireState.Order.RETURN_HOME)return;
+        LivingEntity previous = getTarget();
+        super.setTarget(target);
+        if (level().isClientSide) {
+            return;
+        }
+        setAggressive(target != null);
+        if (target == null && previous != null) {
+            onCombatEnded();
+        }
+        if (target != null && previous == null && !extras.aggroSound.isEmpty()) {
+            ServerSounds.play(this, extras.aggroSound, getSoundSource(), getSoundVolume(), getVoicePitch());
+        }
+    }
+
+    private int resumeRoutineAt;
+
+    /** Give a briefly lost combat target time to be reacquired before walking in the opposite direction. */
+    public boolean canResumeRoutineMovement() {
+        if (com.ksorgh.yblknpc.role.ShipOrders.aboard(this)) return false;
+        return !combat.enabled || getTarget() == null && (hire != null || tickCount >= resumeRoutineAt);
+    }
+
+    /** Without "return to post" the NPC stays where the fight ended. */
+    private void onCombatEnded() {
+        resumeRoutineAt = tickCount + 8;
+        if (!combat.returnToPost && behavior.movement != BehaviorData.Movement.PATH && behavior.movement != BehaviorData.Movement.FOLLOW) {
+            behavior.home = blockPosition();
+        }
+    }
     public com.ksorgh.yblknpc.ai.NpcPathRequests pathRequests() { return requests; }
     public net.minecraft.world.entity.ai.goal.GoalSelector goals() { return goalSelector; }
     public net.minecraft.world.phys.Vec3 trackedFollowDestination() {
@@ -523,6 +623,13 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     @Override
     public boolean hurt(DamageSource source, float amount) {
         float incoming = amount, healthBefore = getHealth(), absorptionBefore = getAbsorptionAmount();
+        // Assigned deck posts have cover against splash. A crew member fighting on foot has none.
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
+                && com.ksorgh.yblknpc.role.ShipOrders.aboard(this)
+                && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType())
+                    .toString().equals("yblk_ships:cannonball")) {
+            amount=Math.min(amount*.55F, getMaxHealth()*.32F);
+        }
         // The first matching rule wins, so specific types can be listed above broad tags.
         for (StatsData.Resistance resistance : resistances) {
             if (resistance.matches(source)) {
@@ -534,7 +641,11 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
             recordDamage(source, incoming, healthBefore, absorptionBefore);
             return false;
         }
+        boolean cooldown = invulnerableTime > 10 && amount <= lastHurt;
         boolean result = super.hurt(source, amount);
+        if (!result && amount > 0 && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow) {
+            com.ksorgh.yblknpc.ai.combat.ranged.ArrowContact.rejected(this, source, cooldown);
+        }
         recordDamage(source, incoming, healthBefore, absorptionBefore);
         return result;
     }
@@ -708,6 +819,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         setPersistenceRequired();
         setCanPickUpLoot(false);
         for (EquipmentSlot slot : EquipmentSlot.values()) setDropChance(slot, 0);
+        rebuildGoals();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -719,27 +831,55 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.NpcDoorGoal(this));
-        goalSelector.addGoal(6, new com.ksorgh.yblknpc.ai.NpcScheduleGoal(this));
-        goalSelector.addGoal(6, new com.ksorgh.yblknpc.ai.NpcStayGoal(this));
-        goalSelector.addGoal(6, new com.ksorgh.yblknpc.ai.NpcFollowGoal(this));
-        goalSelector.addGoal(6, new com.ksorgh.yblknpc.ai.NpcPathGoal(this));
-        goalSelector.addGoal(7, new com.ksorgh.yblknpc.ai.NpcWanderGoal(this));
-        goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcAbilityGoal(this));
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcTankGoal(this));
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcRoleGoal(this));
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcDisguiseLeapGoal(this));
-        goalSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcRetreatGoal(this));
-        goalSelector.addGoal(2, new com.ksorgh.yblknpc.ai.combat.NpcRangedGoal(this));
-        goalSelector.addGoal(2, new com.ksorgh.yblknpc.ai.combat.NpcSonicBoomGoal(this));
-        goalSelector.addGoal(3, new com.ksorgh.yblknpc.ai.combat.NpcMeleeGoal(this));
-        goalSelector.addGoal(3, new com.ksorgh.yblknpc.ai.combat.NpcAssignedObjectGoal(this));
-        goalSelector.addGoal(5, new com.ksorgh.yblknpc.ai.NpcRainCoverGoal(this));
-        targetSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcDefendOwnerGoal(this));
-        targetSelector.addGoal(2, new com.ksorgh.yblknpc.ai.combat.NpcGuardGoal(this));
-        targetSelector.addGoal(1, new com.ksorgh.yblknpc.ai.combat.NpcRetaliateGoal(this));
-        targetSelector.addGoal(2, new com.ksorgh.yblknpc.ai.combat.NpcTargetGoal(this));
+        // Goals depend on the NPC's settings, which do not exist yet while the Mob constructor runs this.
+    }
+
+    @Override
+    protected float tickHeadTurn(float facing, float movement) {
+        double distance = Math.hypot(getX() - xo, getZ() - zo);
+        boolean walking = navigation instanceof NpcNavigation && !isPassenger() && !isFrozen()
+                && tickCount > 1 && distance < 2.0 && (distance > 0.001 || !navigation.isDone());
+        if (walking) {
+            var bodyLimit = com.ksorgh.yblknpc.config.ServerConfig.BODY_TURN.get().floatValue();
+            var headLimit = com.ksorgh.yblknpc.config.ServerConfig.HEAD_TURN.get().floatValue();
+            yBodyRot = net.minecraft.util.Mth.approachDegrees(yBodyRotO, getYRot(), bodyLimit);
+            float relative = net.minecraft.util.Mth.wrapDegrees(yHeadRot - yBodyRot);
+            float desired = yBodyRot + net.minecraft.util.Mth.clamp(relative, -getMaxHeadYRot(), getMaxHeadYRot());
+            yHeadRot = net.minecraft.util.Mth.approachDegrees(yHeadRotO, desired, headLimit);
+        } else {
+            movement = super.tickHeadTurn(facing, movement);
+        }
+        com.ksorgh.yblknpc.debug.NavDiagnostics.observeTurn(this);
+        return movement;
+    }
+
+    private void holdFixedLook() {
+        setYRot(behavior.lookYaw);
+        yRotO = behavior.lookYaw;
+        setYBodyRot(behavior.lookYaw);
+        setYHeadRot(behavior.lookYaw);
+        setXRot(behavior.lookPitch);
+        xRotO = behavior.lookPitch;
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        requests.tickPendingScript();
+        NpcExtras.driveMount(this);
+        if (isFrozen()) {
+            getNavigation().stop();
+        }
+    }
+
+    public void rebuildGoals() {
+        if (!level().isClientSide) {
+            NpcGoals.rebuild(this);
+        }
+    }
+
+    public GoalSelector targets() {
+        return targetSelector;
     }
 
     public CombatData combat() { return combat; }
@@ -749,16 +889,22 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     }
 
     public void setAppearance(AppearanceData value) {
+        var previousNavigation = navigation;
+        boolean wasAquatic = appearance != null && appearance.mob.enabled && appearance.mob.aquatic;
         appearance = value.copy();
+        if (!level().isClientSide) routine.reset();
         if (!level().isClientSide) {
             if (FabricLoader.getInstance().isModLoaded("geckolib"))
                 com.ksorgh.yblknpc.compat.geckolib.GeckoServerProfiles.capture(this, appearance);
             double min = com.ksorgh.yblknpc.config.ServerConfig.MIN_NPC_SCALE.get();
             appearance.scale = (float)Math.max(min, Math.min(Math.max(min, com.ksorgh.yblknpc.config.ServerConfig.MAX_NPC_SCALE.get()), appearance.scale));
-            configureModelNavigation();
         }
         entityData.set(APPEARANCE, appearance.toTag());
         refreshDimensions();
+        if (!level().isClientSide) {
+            configureModelNavigation();
+            if (navigation != previousNavigation || wasAquatic != (appearance.mob.enabled && appearance.mob.aquatic)) rebuildGoals();
+        }
     }
 
     private void configureModelNavigation() {
@@ -800,6 +946,25 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     }
 
     @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !(appearance != null && appearance.mob.enabled && appearance.mob.flying)
+                && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return appearance != null && appearance.mob.enabled && appearance.mob.aquatic || super.canBreatheUnderwater();
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        if (appearance != null && appearance.mob.enabled) return Math.min(dimensions.height, appearance.mob.eyeHeight * appearance.scale);
+        // Player proportions (1.62 of 1.8) for humanoid models; the vanilla default ratio for disguises.
+        boolean disguised = appearance != null && appearance.disguiseType() != null;
+        return dimensions.height * (disguised ? 0.85F : 0.9F);
+    }
+
+    @Override
     public boolean isCurrentlyGlowing() {
         return level().isClientSide && appearance != null && appearance.glowing || super.isCurrentlyGlowing();
     }
@@ -821,6 +986,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         entityData.define(FACTION, com.ksorgh.yblknpc.faction.Faction.NEUTRAL);
         entityData.define(ATTACK, new CompoundTag());
         entityData.define(ACTIVITY, "");
+        entityData.define(AUTO_MOTION, 0L);
         entityData.define(DATA_GESTURE, 0);
         entityData.define(APPEARANCE, new CompoundTag());
     }
@@ -869,17 +1035,18 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         faction.load(savedSections.getCompound("Faction"));
         entityData.set(FACTION, faction.faction);
         inventorySettings.load(savedSections.getCompound("InventorySettings"));
+        setCanPickUpLoot(inventorySettings.pickupItems);
         inventory.resize(inventorySettings.size);
         inventory.load(savedSections.getCompound("Inventory"));
         itemUser.load(savedSections.getCompound("ItemUse"));
         hire = HireState.load(savedSections.getCompound("Hire"));
         behavior.load(savedSections.getCompound("Behavior"));
         path.load(savedSections.getCompound("PathState"));
-        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(behavior.openDoors);
         combat.load(savedSections.getCompound("Combat"));
         var value = new AppearanceData();
         value.load(savedSections.getCompound("Appearance"));
         setAppearance(value);
+        rebuildGoals();
     }
 
     @Override
@@ -926,7 +1093,7 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) NpcExtras.driveMount(this);
+        if (!level().isClientSide && hire != null) com.ksorgh.yblknpc.role.ShipOrders.tick(this);
         if (!level().isClientSide) entityData.set(VISUAL_TARGET, getTarget() == null ? -1 : getTarget().getId());
         if (!level().isClientSide) boss.tick();
         if (!level().isClientSide && tickCount % 20 == 0) {
@@ -941,6 +1108,8 @@ public final class NpcEntity extends PathfinderMob implements net.minecraft.worl
         if (level().isClientSide) CLIENT_TICKERS.forEach(ticker -> ticker.accept(this));
     }
     public void setHire(@Nullable HireState state) {
+        if (state == null && hire != null && !level().isClientSide)
+            com.ksorgh.yblknpc.role.ShipOrders.dismissed(this);
         if (state == null && hire != null && level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
             com.ksorgh.yblknpc.role.Recruiter.release(serverLevel, getUUID());
         hire = state;

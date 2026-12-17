@@ -20,6 +20,8 @@ public final class NpcTeleport {
     /** Returns the NPC as it is after the teleport (a new entity after a dimension change), or null if that failed. */
     @Nullable
     public static NpcEntity teleport(NpcEntity npc, ServerLevel target, double x, double y, double z, float yaw, boolean withMount) {
+        // A shared ship must never be treated like the NPC's personal mount.
+        if (withMount && com.ksorgh.yblknpc.role.ShipOrders.aboard(npc)) return null;
         npc.getNavigation().stop();
         if (!npc.isPassenger() || !withMount) {
             if (npc.isPassenger()) {

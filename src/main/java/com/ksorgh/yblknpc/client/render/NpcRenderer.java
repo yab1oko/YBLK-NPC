@@ -58,6 +58,7 @@ public class NpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel<NpcE
         // Held items also follow Better Combat attack animations.
         layers.removeIf(layer -> layer instanceof ItemInHandLayer);
         addLayer(new NpcItemInHandLayer(this, context.getItemInHandRenderer()));
+        addLayer(new net.minecraft.client.renderer.entity.layers.ArrowLayer<>(context, this));
         addLayer(new HumanoidArmorLayer<>(this,
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),

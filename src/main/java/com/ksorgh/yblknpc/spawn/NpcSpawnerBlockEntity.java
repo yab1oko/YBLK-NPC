@@ -100,6 +100,9 @@ public class NpcSpawnerBlockEntity extends BlockEntity {
         NpcEntity npc = NpcTemplates.spawn(serverLevel, template, spot, serverLevel.random.nextFloat() * 360.0F);
         if (npc != null) {
             npc.setSpawner(pos);
+            com.ksorgh.yblknpc.script.ScriptEvents.fire(com.ksorgh.yblknpc.script.ScriptEventType.SPAWN_POINT,
+                com.ksorgh.yblknpc.action.ActionContext.of(npc,null).with("template",spawner.template)
+                    .with("x",pos.getX()).with("y",pos.getY()).with("z",pos.getZ()));
         }
         spawner.cooldown = spawner.delay;
         spawner.setChanged();

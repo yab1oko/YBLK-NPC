@@ -26,6 +26,8 @@ sourceSets {
         resources.srcDir layout.buildDirectory.dir('generated/devManifest')
     }
     qa {
+        java.srcDir "src/boardTest/java"
+        java.srcDir "src/regressionTest/java"
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -107,6 +109,8 @@ minecraft {
         }
 
         gameTestServer {
+            workingDirectory project.file(project.findProperty('gameTestDir') ?: 'build/gameTest')
+            if (project.findProperty('compat')?.toString()?.contains('bettercombat')) property 'yblk_npc.testBetterCombat', 'true'
             property 'forge.enabledGameTestNamespaces', mod_id
         }
 
@@ -235,6 +239,7 @@ tasks.named('check') { dependsOn 'checkModels' }
 tasks.named('jar', Jar).configure {
     manifest {
         attributes([
+                'MixinConfigs'            : 'yblk_npc.motion.mixins.json',
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1',

@@ -23,16 +23,24 @@ public class NpcPlayerModel extends PlayerModel<NpcEntity> {
 
     @Override
     public void setupAnim(NpcEntity npc, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        ActorMotion.reset(this);
         AppearanceData appearance = npc.appearance();
         crouching = appearance.pose == AppearanceData.Pose.SNEAKING || npc.isCrouching();
-        if (appearance.pose == AppearanceData.Pose.SITTING) {
+        float deck=com.ksorgh.yblknpc.role.ShipOrders.deckPose(npc,ageInTicks-npc.tickCount);
+        if (deck>=0) {
+            riding=false;
+            limbSwingAmount=0;
+        } else if (appearance.pose == AppearanceData.Pose.SITTING) {
             riding = true;
         }
         super.setupAnim(npc, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        float partial = ageInTicks - npc.tickCount;
+        boolean manual = ActorMotion.manual(npc, partial);
         float gestureTime = npc.gestureTime(ageInTicks);
         if (gestureTime >= 0.0F && attackTime <= 0.0F) {
             gesture(npc.gesture(), gestureTime, npc.gestureLength());
-        } else if (limbSwingAmount < 0.05F && attackTime <= 0.0F && !npc.isUsingItem()) {
+        } else if (!manual && !appearance.routine.idleEnabled() && npc.automaticMotion() == 0
+                && limbSwingAmount < 0.05F && attackTime <= 0.0F && !npc.isUsingItem()) {
             idle(appearance.idle, ageInTicks);
         }
         if (npc.isUsingItem()) {
@@ -48,6 +56,25 @@ public class NpcPlayerModel extends PlayerModel<NpcEntity> {
             BetterCombatClientBridge.applyToModel(npc, this);
         }
         applyAdditionalAnimations(npc, ageInTicks - npc.tickCount);
+        // Forge can reapply its passenger pose during setupAnim. On a standing deck,
+        // blend from a planted stance even while the ship reserves a seat mid-jump.
+        if (deck >= 0 && (!appearance.customPose || deck > 0)) {
+            rightLeg.xRot = -.76F * deck;
+            leftLeg.xRot = .5F * deck;
+            rightLeg.zRot = leftLeg.zRot = 0;
+            rightLeg.yRot = .08F;
+            leftLeg.yRot = -.08F;
+            leftArm.zRot -= .78F * deck;
+            rightArm.zRot += .55F * deck;
+            body.xRot += .12F * deck;
+        }
+        boolean free = !manual && gestureTime < 0 && attackTime <= 0 && !npc.isUsingItem()
+                && npc.isAlive() && npc.hurtTime == 0 && !npc.isPassenger() && !npc.isSwimming()
+                && !npc.isSleeping() && !npc.isFallFlying() && !crouching && !appearance.customPose
+                && appearance.pose == AppearanceData.Pose.STANDING && !npc.isAggressive()
+                && npc.visualCombatTarget() == null && npc.activityAnimation().isEmpty();
+        ActorMotion.automatic(this, npc, partial, limbSwing, limbSwingAmount, free);
+        ActorMotion.apply(this, npc, partial);
         hat.copyFrom(head);
         jacket.copyFrom(body);
         leftSleeve.copyFrom(leftArm);

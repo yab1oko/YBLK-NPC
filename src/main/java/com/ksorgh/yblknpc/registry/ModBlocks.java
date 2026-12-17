@@ -17,6 +17,9 @@ public final class ModBlocks {
             () -> new NpcSpawnerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.METAL)));
 
+    public static final RegistryObject<Block> BOARD=BLOCKS.register("notice_board",()->new com.ksorgh.yblknpc.role.NoticeBoardBlock());
+    public static final RegistryObject<Block> MARKER=BLOCKS.register("route_marker",()->new com.ksorgh.yblknpc.role.PortBlock());
+
     private ModBlocks() {
     }
 }

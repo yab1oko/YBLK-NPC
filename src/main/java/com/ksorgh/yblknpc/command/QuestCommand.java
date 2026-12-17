@@ -55,7 +55,12 @@ public final class QuestCommand {
                     QuestService.explainCannotStart(player, quest, null);
                 }
             }
-            case TURN_IN -> QuestService.turnIn(player, id, null);
+            case TURN_IN -> {
+                if (!QuestService.turnInFromCommand(ctx.getSource(), player, quest)) {
+                    ctx.getSource().sendFailure(Lang.msg("quest.not_ready", quest.displayTitle()));
+                    return 0;
+                }
+            }
             case RESET -> QuestService.reset(player, id);
             default -> {
             }

@@ -55,6 +55,7 @@ public final class AppearanceData implements SectionData {
     public boolean factionTag = true;
     public Pose pose = Pose.STANDING;
     public IdleAnimation idle = IdleAnimation.NONE;
+    public final RoutineData routine = new RoutineData();
     public boolean customPose;
     /** Per {@link Part}: x, y, z rotation in degrees. */
     public final float[][] rotations = new float[Part.values().length][3];
@@ -106,6 +107,7 @@ public final class AppearanceData implements SectionData {
         tag.putBoolean("FactionTag", factionTag);
         NbtUtil.putEnum(tag, "Pose", pose);
         NbtUtil.putEnum(tag, "Idle", idle);
+        tag.put("Routine", routine.toTag());
         tag.putBoolean("CustomPose", customPose);
         CompoundTag parts = new CompoundTag();
         for (Part part : Part.values()) {
@@ -146,6 +148,7 @@ public final class AppearanceData implements SectionData {
         factionTag = NbtUtil.getBool(tag, "FactionTag", true);
         pose = NbtUtil.getEnum(tag, "Pose", Pose.STANDING);
         idle = NbtUtil.getEnum(tag, "Idle", IdleAnimation.NONE);
+        routine.load(tag.getCompound("Routine"));
         customPose = tag.getBoolean("CustomPose");
         CompoundTag parts = tag.getCompound("Rotations");
         for (Part part : Part.values()) {

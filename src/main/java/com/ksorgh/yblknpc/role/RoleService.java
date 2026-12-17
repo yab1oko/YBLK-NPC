@@ -42,6 +42,8 @@ public final class RoleService {
 
     public static void init() {
         NpcSquads.init();
+        PortOffice.init();
+        ShipOrders.registerScripts();
         NbtTransfer.registerServer("recruit_buy", Recruiter::buy);
         NbtTransfer.registerServer(CHANNEL_FOLLOWER_ACTION, RoleService::followerAction);
         NbtTransfer.registerServer(CHANNEL_TRAVEL, NpcServices::travel);
@@ -125,6 +127,10 @@ public final class RoleService {
     // ---- follower ----------------------------------------------------------------------------------------------
 
     public static void sendFollower(ServerPlayer player, NpcEntity npc) {
+        sendFollower(player,npc,"ok");
+    }
+
+    private static void sendFollower(ServerPlayer player, NpcEntity npc, String shipResult) {
         RoleData role = npc.role();
         HireState hire = npc.hire();
         CompoundTag tag = new CompoundTag();
@@ -140,11 +146,17 @@ public final class RoleService {
         tag.putLong("HirePrice", role.hirePrice);
         tag.putInt("HireMinutes", role.hireMinutes);
         NpcSquads.fillMenu(player,npc,tag);
+        ShipOrders.menu(player,npc,tag);
+        if (!shipResult.equals("ok")) tag.putString("ShipError",shipResult);
         NbtTransfer.sendToPlayer(player, CHANNEL_FOLLOWER, tag);
     }
 
     private static void followerAction(ServerPlayer player, CompoundTag tag) {
-        NpcEntity npc = NpcSquads.resolve(player,tag.getInt("Npc"));if(npc==null)npc=near(player,tag.getInt("Npc"));
+        NpcEntity npc = NpcSquads.resolve(player,tag.getInt("Npc"));
+        if (npc==null && "ship".equals(tag.getString("Action"))
+                && player.serverLevel().getEntity(tag.getInt("Npc")) instanceof NpcEntity captain
+                && FleetOrders.remote(player,captain)) npc=captain;
+        if(npc==null)npc=near(player,tag.getInt("Npc"));
         if (npc == null || npc.role().type != RoleTypes.FOLLOWER) {
             return;
         }
@@ -167,6 +179,10 @@ public final class RoleService {
                     hire.until = Math.max(hire.until, System.currentTimeMillis()) + role.hireMinutes * 60_000L;
                     npc.setHire(hire);
                 }
+            }
+            case "ship" -> {
+                if (mine) sendFollower(player,npc,ShipOrders.command(player,npc,tag.getString("Order"),tag));
+                return;
             }
             case "follow", "stay", "guard", "home", "attack", "leader" -> NpcSquads.command(player,npc,tag.getString("Action"),tag.getBoolean("Squad"),tag);
             case "dismiss" -> {

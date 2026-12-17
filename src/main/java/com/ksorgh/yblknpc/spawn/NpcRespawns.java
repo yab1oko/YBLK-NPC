@@ -155,6 +155,13 @@ public final class NpcRespawns extends SavedData {
         TRANSIENT_KEYS.forEach(tag::remove);
         tag.getCompound(NpcEntity.TAG_NPC).remove("PathState");
         tag.getCompound(NpcEntity.TAG_NPC).remove("Ranged");
+        // This is a private respawn snapshot, not template or permanent NPC state.
+        if (npc.spawnData().respawnAt == SpawnData.RespawnAt.DEATH_POINT
+                && com.ksorgh.yblknpc.role.ShipOrders.aboard(npc)) {
+            var ship=npc.getVehicle();
+            tag.putUUID("RespawnShip",ship.getUUID());
+            tag.putBoolean("RespawnHelm",ship.getControllingPassenger()==npc);
+        }
         npc.boss().resetSnapshot(tag);
         return tag;
     }
@@ -271,7 +278,7 @@ public final class NpcRespawns extends SavedData {
                 changed = true;
                 continue;
             }
-            if (!level.isLoaded(BlockPos.containing(entry.pos)) || !timeFits(level, entry.when)) {
+            if ((ship(level,entry)==null && !level.isLoaded(BlockPos.containing(entry.pos))) || !timeFits(level, entry.when)) {
                 continue;
             }
             Result result = spawn(level, entry);
@@ -287,6 +294,12 @@ public final class NpcRespawns extends SavedData {
 
     /** WAIT keeps the entry for later; ALIVE means the NPC is already back. */
     private enum Result { SPAWNED, ALIVE, FAILED, WAIT }
+
+    private static Entity ship(ServerLevel level, Entry entry) {
+        if(!entry.data.hasUUID("RespawnShip"))return null;
+        Entity hull=level.getEntity(entry.data.getUUID("RespawnShip"));
+        return hull!=null && hull.isAlive()?hull:null;
+    }
 
     private static Result spawn(ServerLevel level, Entry entry) {
         Entity existing = level.getEntity(entry.npc);
@@ -304,7 +317,14 @@ public final class NpcRespawns extends SavedData {
         npc.setYBodyRot(entry.yaw);
         npc.setHealth(npc.getMaxHealth());
         npc.resetLifetime();
-        return level.addFreshEntity(npc) ? Result.SPAWNED : Result.WAIT;
+        Entity hull=ship(level,entry);
+        if(hull!=null)npc.moveTo(hull.getX(),hull.getY()+1,hull.getZ(),hull.getYRot(),0);
+        if(!level.addFreshEntity(npc))return Result.WAIT;
+        if(hull!=null && !com.ksorgh.yblknpc.role.ShipOrders.restoreSeat(npc,hull,entry.data.getBoolean("RespawnHelm"))) {
+            npc.discard();
+            return Result.WAIT;
+        }
+        return Result.SPAWNED;
     }
 
     private static boolean timeFits(ServerLevel level, SpawnData.Time when) {

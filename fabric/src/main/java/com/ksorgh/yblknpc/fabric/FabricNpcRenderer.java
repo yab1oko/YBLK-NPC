@@ -40,6 +40,7 @@ final class FabricNpcRenderer extends HumanoidMobRenderer<NpcEntity, PlayerModel
         slim = new NpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
         layers.removeIf(layer -> layer instanceof ItemInHandLayer);
         addLayer(new NpcItemInHandLayer(this, context.getItemInHandRenderer()));
+        addLayer(new net.minecraft.client.renderer.entity.layers.ArrowLayer<>(context, this));
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
     }

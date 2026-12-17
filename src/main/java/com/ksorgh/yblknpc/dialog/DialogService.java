@@ -36,7 +36,7 @@ public final class DialogService {
     public static final String CHANNEL_CLOSE = "dialog_close";
     private static final double MAX_DISTANCE = 10.0;
 
-    private record Session(int npcId, String tree, String node, List<Integer> options) {
+    private record Session(int npcId, UUID npcUuid, String tree, String node, List<Integer> options) {
     }
 
     /** The conversation an NPC would start with a player: the tree and the line (empty: the tree's entry points). */
@@ -46,6 +46,20 @@ public final class DialogService {
     private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
 
     private DialogService() {
+    }
+
+    /** The last viewer leaving ends the pose. Page changes keep the same clock. */
+    @Nullable
+    public static net.minecraft.world.entity.player.Player conversationPartner(NpcEntity npc) {
+        if (SESSIONS.isEmpty()) return null;
+        for (var entry : SESSIONS.entrySet()) {
+            var session = entry.getValue();
+            if (session.npcId() != npc.getId() || !session.npcUuid().equals(npc.getUUID())) continue;
+            var viewer = npc.level().getPlayerByUUID(entry.getKey());
+            if (viewer != null && viewer.isAlive() && viewer.distanceToSqr(npc) <= MAX_DISTANCE * MAX_DISTANCE)
+                return viewer;
+        }
+        return null;
     }
 
     public static void init() {
@@ -132,7 +146,7 @@ public final class DialogService {
                 visible.add(i);
             }
         }
-        SESSIONS.put(player.getUUID(), new Session(npc.getId(), tree.id, node.id, visible));
+        SESSIONS.put(player.getUUID(), new Session(npc.getId(), npc.getUUID(), tree.id, node.id, visible));
         CompoundTag tag = new CompoundTag();
         tag.putInt("Entity", npc.getId());
         String speaker = node.speaker.resolve(language, tree.language);
@@ -144,6 +158,7 @@ public final class DialogService {
         String text = node.text.resolve(language, tree.language);
         putText(tag, "Text", text, context);
         tag.put("Options", options);
+        tag.put("Style", tree.style.toTag());
         DialogTree.Display display = tree.displayOf(node);
         NbtUtil.putEnum(tag, "Display", display);
         if (display == DialogTree.Display.IMAGE) {
@@ -176,7 +191,8 @@ public final class DialogService {
         NpcEntity npc = NpcEditing.find(player.server, session.npcId(), null);
         DialogTree tree = DialogManager.get(player.server, session.tree());
         DialogTree.Node node = tree != null ? tree.node(session.node()) : null;
-        if (npc == null || node == null || index >= node.options.size() || npc.distanceToSqr(player) > MAX_DISTANCE * MAX_DISTANCE) {
+        if (npc == null || !npc.getUUID().equals(session.npcUuid()) || npc.level() != player.level()
+                || node == null || index >= node.options.size() || npc.distanceToSqr(player) > MAX_DISTANCE * MAX_DISTANCE) {
             close(player);
             return;
         }

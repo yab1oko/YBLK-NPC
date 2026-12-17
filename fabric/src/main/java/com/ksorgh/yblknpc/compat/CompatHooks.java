@@ -51,6 +51,9 @@ public final class CompatHooks {
         BetterCombatBridge.hit(npc, (BetterCombatBridge.Swing) swing, target);
     }
 
+    // The Forge-only spellcasting integration has no Fabric entrypoint.
+    public static void addSpellGoal(NpcEntity npc) {}
+
     public static void onMeleeSwing(NpcEntity npc, int combo) {}
     public static boolean epicFightHandlesDamage(NpcEntity npc) { return false; }
 }

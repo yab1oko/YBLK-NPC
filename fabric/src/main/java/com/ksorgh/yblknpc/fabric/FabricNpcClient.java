@@ -19,6 +19,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
 public final class FabricNpcClient {
     public static void register() {
+        NbtTransfer.registerClient(com.ksorgh.yblknpc.script.MotionClip.CHANNEL,
+                com.ksorgh.yblknpc.client.render.ActorMotion::receive);
         NbtTransfer.registerClient(com.ksorgh.yblknpc.data.NpcTransfer.LIST,tag->{var mc=Minecraft.getInstance();if(mc.screen instanceof com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen browser)browser.update(tag);else {mc.setScreen(new com.ksorgh.yblknpc.client.gui.screen.ExportBrowserScreen(tag));NbtTransfer.sendToServer(com.ksorgh.yblknpc.data.NpcTransfer.REQUEST,new net.minecraft.nbt.CompoundTag());}});
         NbtTransfer.registerClient(MailManager.CHANNEL_BOX, tag -> {
             if (Minecraft.getInstance().screen instanceof MailScreen mail) {
@@ -137,6 +139,7 @@ public final class FabricNpcClient {
         EntityRendererRegistry.register(FabricNpcRegistry.MAGIC_BOLT,net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         EntityRendererRegistry.register(FabricNpcRegistry.HEALING_POTION,net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         com.ksorgh.yblknpc.network.NbtTransfer.registerClient(com.ksorgh.yblknpc.spawn.NpcSpawnerBlock.CHANNEL_OPEN,tag -> net.minecraft.client.Minecraft.getInstance().setScreen(new com.ksorgh.yblknpc.client.gui.screen.SpawnerScreen(tag)));
+        com.ksorgh.yblknpc.network.NbtTransfer.registerClient(com.ksorgh.yblknpc.role.PortOffice.CHANNEL,com.ksorgh.yblknpc.client.gui.screen.PortScreen::open);
         com.ksorgh.yblknpc.network.NbtTransfer.registerClient(com.ksorgh.yblknpc.spawn.SpawnRules.CHANNEL_RULES,tag -> net.minecraft.client.Minecraft.getInstance().setScreen(new com.ksorgh.yblknpc.client.gui.screen.SpawnRulesScreen(tag)));
         EntityRendererRegistry.register(FabricNpcRegistry.CORPSE,com.ksorgh.yblknpc.client.render.CorpseRenderer::new);
         EntityRendererRegistry.register(FabricNpcRegistry.NPC, FabricNpcRenderer::new);

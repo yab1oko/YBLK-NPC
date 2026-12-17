@@ -52,7 +52,7 @@ public final class NpcGoals {
         npc.goals().addGoal(1, new NpcDoorGoal(npc));
         if (npc.combat().enabled) {
             npc.goals().addGoal(PRIORITY_COMBAT, new NpcRetreatGoal(npc));
-            if(com.ksorgh.yblknpc.compat.CompatHooks.isLoaded("irons_spellbooks"))com.ksorgh.yblknpc.compat.irons.IronsBridge.addGoal(npc);
+            com.ksorgh.yblknpc.compat.CompatHooks.addSpellGoal(npc);
             npc.goals().addGoal(PRIORITY_COMBAT, new NpcAbilityGoal(npc));
             npc.goals().addGoal(PRIORITY_COMBAT, new com.ksorgh.yblknpc.ai.combat.NpcDisguiseLeapGoal(npc));
             npc.goals().addGoal(PRIORITY_COMBAT + 1, new NpcRangedGoal(npc));
@@ -73,6 +73,7 @@ public final class NpcGoals {
         npc.goals().addGoal(PRIORITY_MOVEMENT, new NpcPathGoal(npc));
         npc.goals().addGoal(PRIORITY_MOVEMENT, new NpcFollowGoal(npc));
         if (behavior.lookAtPlayers) {
+            npc.goals().addGoal(7, new com.ksorgh.yblknpc.dialog.DialogLookGoal(npc));
             npc.goals().addGoal(8, new LookAtPlayerGoal(npc, Player.class, behavior.lookRange));
         }
         npc.goals().addGoal(9, new RandomLookAroundGoal(npc));

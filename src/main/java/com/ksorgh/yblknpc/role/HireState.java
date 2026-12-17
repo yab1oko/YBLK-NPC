@@ -21,6 +21,14 @@ public final class HireState {
     public BlockPos home;
     @Nullable public UUID leader;
     public int formationSlot;
+    @Nullable public UUID captainShip;
+    @Nullable public BlockPos captainGoal;
+    public boolean landOnArrival;
+    public int shoreRange=7;
+    public boolean followOwner;
+    @Nullable BlockPos escortGoal;
+    long nextEscortCheck;
+    public String captainState = "idle";
 
     public HireState(UUID owner, String ownerName, BlockPos post) {
         this.owner = owner;
@@ -42,6 +50,15 @@ public final class HireState {
         NbtUtil.putPos(tag, "Post", post);
         tag.putFloat("PostYaw", postYaw);
         NbtUtil.putPos(tag,"Home",home);if(leader!=null)tag.putUUID("Leader",leader);tag.putInt("FormationSlot",formationSlot);
+        if (captainShip != null) {
+            tag.putUUID("CaptainShip",captainShip);
+            if(followOwner) tag.putBoolean("FollowOwner",true);
+            if (landOnArrival && captainGoal != null) {
+                tag.putBoolean("LandOnArrival",true);
+                tag.putInt("ShoreRange",shoreRange);
+            }
+            if (captainGoal != null) tag.putLong("CaptainGoal",captainGoal.asLong());
+        }
         return tag;
     }
 
@@ -57,6 +74,16 @@ public final class HireState {
         state.order = NbtUtil.getEnum(tag, "Order", Order.FOLLOW);
         state.postYaw = tag.getFloat("PostYaw");
         var home=NbtUtil.getPos(tag,"Home");state.home=home==null?state.post:home;state.leader=tag.hasUUID("Leader")?tag.getUUID("Leader"):null;state.formationSlot=NbtUtil.getInt(tag,"FormationSlot",0,0,63);
+        if (tag.hasUUID("CaptainShip")) {
+            state.captainShip = tag.getUUID("CaptainShip");
+            state.followOwner=tag.getBoolean("FollowOwner");
+            if (tag.contains("CaptainGoal",4)) {
+                state.captainGoal = BlockPos.of(tag.getLong("CaptainGoal"));
+                state.captainState = "sailing";
+                state.landOnArrival=tag.getBoolean("LandOnArrival");
+                state.shoreRange=NbtUtil.getInt(tag,"ShoreRange",9,7,17);
+            }
+        }
         return state;
     }
 }

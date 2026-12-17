@@ -35,6 +35,7 @@ public final class NpcMovement {
 
     /** Teleports next to a position, like tamed animals catching up with their owner. */
     public static boolean teleportNear(NpcEntity npc, Vec3 target) {
+        if (com.ksorgh.yblknpc.role.ShipOrders.aboard(npc)) return false;
         BlockPos center = BlockPos.containing(target);
         for (int i = 0; i < 12; i++) {
             int x = center.getX() + Mth.randomBetweenInclusive(npc.getRandom(), -3, 3);

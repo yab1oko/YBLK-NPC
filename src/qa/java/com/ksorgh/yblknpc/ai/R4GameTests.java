@@ -21,6 +21,76 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class R4GameTests {
     @GameTest(template="r4")
+    public static void combatReturnToPost(GameTestHelper h) {
+        NpcRegressionChecks.combatReturnToPost(h);
+    }
+
+    @GameTest(template="r4")
+    public static void dialoguePackets(GameTestHelper h) {
+        var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            var line = new com.ksorgh.yblknpc.network.SpeechPacket(1050,
+                    net.minecraft.network.chat.Component.literal("Капитан").withStyle(net.minecraft.ChatFormatting.GOLD), 72);
+            line.encode(buffer);
+            h.assertTrue(line.equals(com.ksorgh.yblknpc.network.SpeechPacket.decode(buffer)), "Styled speech changed");
+            NpcRegressionChecks.dialoguePackets(h,buffer);
+        } finally {
+            buffer.release();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="r4")
+    public static void fixedLookAndReenable(GameTestHelper h) {
+        NpcRegressionChecks.fixedLookAndReenable(h);
+    }
+
+    @GameTest(template="r4")
+    public static void modelEyesAndFlight(GameTestHelper h) {
+        NpcRegressionChecks.modelEyesAndFlight(h);
+    }
+
+    @GameTest(template="r4")
+    public static void pickupFilterAndReload(GameTestHelper h) {
+        NpcRegressionChecks.pickupFilterAndReload(h);
+    }
+
+    @GameTest(template="r4")
+    public static void eatingRestoresHandAndHealth(GameTestHelper h) {
+        NpcRegressionChecks.eatingRestoresHandAndHealth(h);
+    }
+
+    @GameTest(template="r4",timeoutTicks=320)
+    public static void swordPursuit(GameTestHelper h) {
+        NpcRegressionChecks.swordAttack(h,Items.WOODEN_SWORD,19);
+    }
+
+    @GameTest(template="r4",timeoutTicks=100)
+    public static void swordMelee(GameTestHelper h) {
+        NpcRegressionChecks.swordAttack(h,Items.IRON_SWORD,2);
+    }
+
+    private static net.minecraft.server.level.ServerPlayer questPlayer(GameTestHelper h) {
+        return net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"QuestTester"));
+    }
+
+    @GameTest(template="r4")
+    public static void questCommands(GameTestHelper h) throws Exception {
+        com.ksorgh.yblknpc.quest.QuestRegressionChecks.commands(h,questPlayer(h));
+    }
+
+    @GameTest(template="r4")
+    public static void questItemCosts(GameTestHelper h) {
+        com.ksorgh.yblknpc.quest.QuestRegressionChecks.itemCosts(h,questPlayer(h));
+    }
+
+    @GameTest(template="r4")
+    public static void boardInteractions(GameTestHelper h) {
+        com.ksorgh.yblknpc.role.BoardChecks.run(h);
+    }
+
+    @GameTest(template="r4")
     public static void potionConsumption(GameTestHelper h) {
         var npc = h.spawn(ModEntities.NPC.get(),2,2,2);
         var inventory = npc.inventory();
