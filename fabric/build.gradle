@@ -101,7 +101,7 @@ sourceSets.main.java {
             'com/ksorgh/yblknpc/fabric/**'
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-jar { from('../LICENSE') }
+jar { from('../LICENSE', '../LICENSE-assets.txt', '../LICENSING.md', '../LICENSE-previous-MIT.txt') }
 
 sourceSets.test.java {
     srcDir '../src/test/java'

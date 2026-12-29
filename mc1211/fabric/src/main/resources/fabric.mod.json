@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "YBLK NPC",
   "authors": ["yab1oko"],
-  "license": "MIT",
+  "license": "MPL-2.0 AND CC-BY-4.0",
   "environment": "*",
   "entrypoints": {
     "main": [

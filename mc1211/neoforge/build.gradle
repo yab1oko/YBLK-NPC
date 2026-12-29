@@ -91,6 +91,6 @@ tasks.withType(JavaCompile).configureEach {
 }
 jar {
     archiveFileName="YBLK NPC_neoforge_1.21.1_${version}.jar"
-    from '../../LICENSE'
+    from('../../LICENSE', '../../LICENSE-assets.txt', '../../LICENSING.md', '../../LICENSE-previous-MIT.txt')
     manifest.attributes('Implementation-Version': project.version)
 }

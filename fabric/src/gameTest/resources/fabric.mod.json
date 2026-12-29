@@ -4,7 +4,7 @@
   "name": "YBLK NPC Fabric tests",
   "version": "1.0.0",
   "environment": "*",
-  "license": "MIT",
+  "license": "MPL-2.0 AND CC-BY-4.0",
   "entrypoints": {
     "fabric-gametest": [
       "com.ksorgh.yblknpc.ai.FabricRouteTests"
